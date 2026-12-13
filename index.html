@@ -95,7 +95,10 @@
     border-radius:11px;background:var(--chipbtn);color:var(--ink);
     font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
   .ee-actions button:hover{border-color:var(--teal)}
-  /* page nav: sticky menu under the wordmark */
+  /* page nav: sticky menu under the wordmark. Each section is its
+     own page view now — only the active [data-page-view] shows,
+     the rest stay in the DOM (state intact) with [hidden]. */
+  [data-page-view][hidden]{display:none!important}
   .page-nav{position:sticky;top:0;z-index:60;display:flex;gap:6px;flex-wrap:wrap;
     padding:8px 2px;margin:0 0 12px;background:var(--bg1)}
   .page-nav button{min-height:42px;padding:7px 14px;border:2px solid var(--line);
@@ -104,6 +107,41 @@
   .page-nav button:hover{border-color:var(--teal)}
   .page-nav button[aria-current="page"]{background:var(--amber);border-color:var(--amber);color:#1c1503}
   section[id]{scroll-margin-top:64px}
+  /* header power: the rails' plug, reachable from every page */
+  .header-power{display:inline-flex;align-items:center;gap:7px;margin-left:auto;
+    min-height:42px;padding:7px 14px;border:2px solid var(--line);border-radius:999px;
+    background:var(--panel2);color:var(--ink);font:inherit;font-weight:900;
+    font-size:13.5px;cursor:pointer}
+  .header-power:hover{border-color:var(--teal)}
+  .header-power .dot{width:11px;height:11px;border-radius:50%;background:#9aa7b0;flex:none}
+  .header-power.on .dot{background:var(--amber);box-shadow:0 0 10px 3px rgba(255,183,3,.55)}
+  /* templates page */
+  .templates{margin:0 0 14px;padding:14px}
+  .templates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:12px;margin-top:12px}
+  .template-card{border:2px solid var(--line);border-radius:16px;background:var(--panel2);
+    padding:14px;display:flex;flex-direction:column;gap:7px}
+  .template-card h3{margin:0;font-size:16px;line-height:1.2}
+  .template-card .tpl-sub{font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+    font-weight:700;color:var(--muted)}
+  .template-card p{margin:0;font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .template-card .tpl-actions{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+  .template-card .tpl-actions button{min-height:42px;padding:7px 13px;border:2px solid var(--line);
+    border-radius:999px;background:var(--panel2);color:var(--ink);font:inherit;
+    font-weight:800;font-size:13px;cursor:pointer}
+  .template-card .tpl-actions button:hover{border-color:var(--teal)}
+  .template-card .tpl-actions button.primary{background:var(--amber);border-color:var(--amber);color:#1c1503}
+  /* settings as a page, not a dialog */
+  .settings-page{margin:0 0 14px;padding:18px;max-width:860px}
+  .settings-page .settings-head h2{margin:0;font-size:20px;font-weight:900}
+  .settings-page>p{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5}
+  @media (max-width:760px){
+    .page-nav button{flex:1 1 auto;padding:7px 10px;font-size:13px}
+    .header-power{margin-left:0}
+    .templates-grid{grid-template-columns:1fr}
+    .settings-page{padding:14px}
+  }
   /* output rack */
   .output-rack{display:none;flex-wrap:wrap;gap:6px;align-items:center;
     padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -1122,6 +1160,10 @@
   <header>
     <h1 aria-label="crumbs...">crumbs<span class="crumb-dots" aria-hidden="true"><i></i><i></i><i class="lit"></i></span></h1>
     <p>Build logic, leave a trail. 74-series chips, logic gates &amp; subcircuits on a flat rendered breadboard — wired like the bench.</p>
+    <button class="header-power on" id="headerPower" aria-pressed="true"
+      title="Plug / unplug the power source feeding the rails — same plug as the charger on the board">
+      <span class="dot" aria-hidden="true"></span><span id="headerPowerLabel">Power on</span>
+    </button>
   </header>
 
   <nav class="page-nav" id="pageNav" aria-label="Pages">
@@ -1135,7 +1177,7 @@
   </nav>
 
   <!-- Lessons: seven guided starter builds, checked live against behaviour -->
-  <section class="card lessons" id="page-lessons" aria-label="Lessons">
+  <section class="card lessons" id="page-lessons" data-page-view="lessons" aria-label="Lessons" hidden>
     <div class="lessons-head">
       <h2>Lessons</h2>
       <span class="lesson-progress" id="lessonProgress"></span>
@@ -1145,7 +1187,7 @@
   </section>
 
   <!-- Challenges: best-build races against BEN's par, local leaderboard -->
-  <section class="card challenges" id="page-challenges" aria-label="Challenges">
+  <section class="card challenges" id="page-challenges" data-page-view="challenges" aria-label="Challenges" hidden>
     <div class="challenges-head">
       <h2>Challenges</h2>
       <span class="lesson-progress" id="chalProgress"></span>
@@ -1155,7 +1197,7 @@
   </section>
 
   <!-- Origins: stories from the bench, each one buildable -->
-  <section class="card origins" id="page-origins" aria-label="Origins">
+  <section class="card origins" id="page-origins" data-page-view="origins" aria-label="Origins" hidden>
     <div class="lessons-head">
       <h2>Origins</h2>
       <span class="lesson-progress" id="originProgress"></span>
@@ -1164,7 +1206,7 @@
     <div id="originBody"></div>
   </section>
 
-  <div class="layout">
+  <div class="layout" data-page-view="board">
     <!-- Palette -->
     <aside class="card palette" aria-label="Parts palette">
       <div id="palette"></div>
@@ -1235,7 +1277,7 @@
         <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
         <button class="tool-btn" id="zoomOut" aria-label="Zoom out">−</button>
         <button class="tool-btn" id="zoomFit" title="Reset pan and zoom so the whole board is in view">Fit board</button>
-        <button class="tool-btn" id="settingsBtn" aria-haspopup="dialog" title="Power source, LED colour, palette, board colour, wire style, pin labels and expert mode">⚙ Settings</button>
+        <button class="tool-btn" id="settingsBtn" title="Power source, LED colour, palette, board colour, wire style, pin labels and expert mode">⚙ Settings</button>
         <button class="tool-btn" id="zoomIn" aria-label="Zoom in">＋</button>
       </div>
       <div class="expert-bar" id="expertBar" aria-live="polite"></div>
@@ -1303,7 +1345,7 @@
           <li><b>Your circuit keeps itself.</b> Every change autosaves to this browser and comes back on reload — Reset to template throws the save away and returns to the NAND starter. <b>Copy share link</b> packs the whole circuit and your settings into the link itself; whoever opens it gets exactly this board. Big circuits make long links — for those, Export JSON travels better.</li>
           <li><b>Every LED can have its own colour.</b> Settings holds the default; select an individual LED and pick from the swatches in the inspector or the action bar — red, amber, green, blue, white, pink, purple, warm white — or Default to follow Settings again. LED module boards on the panel get the same choice, and each LED's colour travels with an exported circuit.</li>
           <li><b>Constant is a tie cap.</b> It plugs into a single hole and drives that whole strip to 0 or 1 — a hardwired tie, like a jumper to GND or +5 V without running the wire. Tap the cap to flip it. A switch is a control you flip during a run; a tie cap is a value you set while building, and a screenshot tells them apart.</li>
-          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>module panel</b> below — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want.</li>
+          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>Module Panel</b> page — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want.</li>
           <li><b>Wires route around components</b>, never across them, and <b>don't layer on the same row</b> when there's room: Straight (the default) gives each run its own row or lane, Curved gives each jumper its own arc, and both hop around other wires' plugs instead of passing under them; even Spaghetti (a Big Bird's nest — same holes, same circuit, purely cosmetic) tangles in the clear space. <b>Settings</b> (⚙ in the toolbar) holds the power source, the LED colour, the palette, the breadboard colour, the wire style, and pin labels — mix and match freely. High is always the bright colour with the moving dashes, X is the trouble colour, and Z floats dashed.</li>
           <li><b>Pin names are on the chips</b> — small labels inside each DIP, beside the pin they name (1A, 1B, 1Y, VCC, GND…). With labels showing there is no hover tooltip — the names are already there. Turn them off in Settings for a clean body, and then hovering a hole (or pressing and dragging on touch) shows just its pin name — 1Y, VCC, + rail — and nothing else.</li>
           <li><b>Placement is free.</b> Switches, LEDs and gate tiles can sit up in the top strip field, on the centre spine, or down in the bottom field — drag them there, or rotate a part 180°. A DIP chip dragged off the spine shorts its opposite pins through the strips, exactly like the real board.</li>
@@ -1320,7 +1362,7 @@
   </div>
 
   <!-- Module panel: subcircuits laid out as their own boards -->
-  <section class="card panel-card" id="page-panel" aria-label="Module panel">
+  <section class="card panel-card" id="page-panel" data-page-view="panel" aria-label="Module panel" hidden>
     <div class="panel-head">
       <h2>Module panel</h2>
       <span class="pill" id="panelPowerPill"><span class="dot"></span>Panel power</span>
@@ -1354,6 +1396,44 @@
     </div>
     <div class="bus-list" id="busList"></div>
   </section>
+  <!-- Templates: every starter circuit, loadable onto the board
+       or droppable onto the module panel as its own board -->
+  <section class="card templates" id="page-templates" data-page-view="templates" aria-label="Templates" hidden>
+    <div class="lessons-head">
+      <h2>Templates</h2>
+      <p>Whole starter circuits, wired like the bench. <b>Load on board</b> puts one on the breadboard (Undo brings your circuit back); <b>Add to panel</b> drops the same circuit onto the module panel as a single board with named ports. The board toolbar's Templates menu still works too.</p>
+    </div>
+    <div class="templates-grid" id="templateGrid"></div>
+  </section>
+
+<section class="card settings settings-page" id="page-settings" data-page-view="settings" aria-labelledby="settingsTitle" hidden>
+  <div class="settings-head">
+    <h2 id="settingsTitle">Settings</h2>
+    <button class="tool-btn" id="settingsClose">Done — back to board</button>
+  </div>
+  <p>Power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
+  <h4>Power source</h4>
+  <p class="set-note">What feeds the rails, sitting at the left edge of the board. Tap it on the board to plug in or unplug — unplugged, the rails float and chips go dark.</p>
+  <div class="opt-grid" id="powerOpts" role="group" aria-label="Power source"></div>
+  <h4>LED colour (default)</h4>
+  <p class="set-note">The default for every LED that hasn't picked its own colour, lit glow and unlit tint alike. Select any individual LED on the board (or an LED module board) to give just that one a different colour — or set it back to Default to follow this again.</p>
+  <div class="opt-grid" id="ledColorOpts" role="group" aria-label="LED colour"></div>
+  <h4>Palette</h4>
+  <p class="set-note">The whole room: panels, stage, accents, and what high / trouble / floating look like.</p>
+  <div class="opt-grid" id="paletteOpts" role="group" aria-label="Palette"></div>
+  <h4>Breadboard colour</h4>
+  <p class="set-note">Just the board itself — slab, channel, holes and printing. Rails stay red and blue.</p>
+  <div class="opt-grid" id="boardColorOpts" role="group" aria-label="Breadboard colour"></div>
+  <h4>Wire style</h4>
+  <p class="set-note">How jumpers are drawn. Every style routes around components, never across them, and Curved and Straight give each wire its own arc or row when there's room.</p>
+  <div class="opt-grid" id="wireStyleOpts" role="group" aria-label="Wire style"></div>
+  <h4>Pin labels</h4>
+  <p class="set-note">Small pin names printed inside each chip, beside the pin they name — 1A, 1B, 1Y, VCC, GND. With labels on, that's the whole story — no hover tooltip. Turn them off and hovering or pressing a hole shows just its pin name.</p>
+  <div class="opt-grid" id="pinLabelOpts" role="group" aria-label="Pin labels"></div>
+  <h4>Expert mode</h4>
+  <p class="set-note">The game layer. Off (the default), parts are unlimited and nothing can die. On, you get a finite parts bin, points, a shop — and parts that fry for real: reversed power, a dollar-store 9V feeding 74-series chips, an output shorted to a rail or fighting another output, an LED straight across the rails. Enabling it checks the board exactly as it sits. Your expert profile (bin, points, fried count) is kept separately from your circuit.</p>
+  <div id="expertOpts"></div>
+</section>
 </div>
 
 <dialog id="panelPicker" aria-labelledby="panelPickerTitle">
@@ -1429,34 +1509,6 @@
   </div>
 </dialog>
 
-<dialog id="settingsDialog" class="settings" aria-labelledby="settingsTitle">
-  <div class="settings-head">
-    <h3 id="settingsTitle">Settings</h3>
-    <button class="tool-btn" id="settingsClose">Done</button>
-  </div>
-  <p>Power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
-  <h4>Power source</h4>
-  <p class="set-note">What feeds the rails, sitting at the left edge of the board. Tap it on the board to plug in or unplug — unplugged, the rails float and chips go dark.</p>
-  <div class="opt-grid" id="powerOpts" role="group" aria-label="Power source"></div>
-  <h4>LED colour (default)</h4>
-  <p class="set-note">The default for every LED that hasn't picked its own colour, lit glow and unlit tint alike. Select any individual LED on the board (or an LED module board) to give just that one a different colour — or set it back to Default to follow this again.</p>
-  <div class="opt-grid" id="ledColorOpts" role="group" aria-label="LED colour"></div>
-  <h4>Palette</h4>
-  <p class="set-note">The whole room: panels, stage, accents, and what high / trouble / floating look like.</p>
-  <div class="opt-grid" id="paletteOpts" role="group" aria-label="Palette"></div>
-  <h4>Breadboard colour</h4>
-  <p class="set-note">Just the board itself — slab, channel, holes and printing. Rails stay red and blue.</p>
-  <div class="opt-grid" id="boardColorOpts" role="group" aria-label="Breadboard colour"></div>
-  <h4>Wire style</h4>
-  <p class="set-note">How jumpers are drawn. Every style routes around components, never across them, and Curved and Straight give each wire its own arc or row when there's room.</p>
-  <div class="opt-grid" id="wireStyleOpts" role="group" aria-label="Wire style"></div>
-  <h4>Pin labels</h4>
-  <p class="set-note">Small pin names printed inside each chip, beside the pin they name — 1A, 1B, 1Y, VCC, GND. With labels on, that's the whole story — no hover tooltip. Turn them off and hovering or pressing a hole shows just its pin name.</p>
-  <div class="opt-grid" id="pinLabelOpts" role="group" aria-label="Pin labels"></div>
-  <h4>Expert mode</h4>
-  <p class="set-note">The game layer. Off (the default), parts are unlimited and nothing can die. On, you get a finite parts bin, points, a shop — and parts that fry for real: reversed power, a dollar-store 9V feeding 74-series chips, an output shorted to a rail or fighting another output, an LED straight across the rails. Enabling it checks the board exactly as it sits. Your expert profile (bin, points, fried count) is kept separately from your circuit.</p>
-  <div id="expertOpts"></div>
-</dialog>
 
 <section class="editor" id="subEditor" hidden aria-label="Subcircuit editor">
   <div class="editor-inner">
@@ -4201,8 +4253,7 @@ function expertReconcileBoard(){
   });
   if(changed){
     expertSave(); refreshPalette(); renderExpertBar();
-    var dlg=document.getElementById("settingsDialog");
-    if(dlg&&dlg.open) buildExpertSettings();
+    if(currentPage==="settings") buildExpertSettings();
     var refundTypes=Object.keys(refunds);
     if(refundTypes.length)
       toast("Back in your bin: "+refundTypes.map(function(t){
@@ -4519,12 +4570,11 @@ function renderExpertBar(){
 }
 function openExpertShop(){
   buildSettings();
-  var dlg=document.getElementById("settingsDialog");
-  if(dlg&&!dlg.open) dlg.showModal();
+  goToPage("settings");
   var host=document.getElementById("expertOpts");
   if(host) setTimeout(function(){
     host.scrollIntoView({block:"start",behavior:"smooth"});
-  },60);
+  },80);
 }
 function buildExpertSettings(){
   var host=document.getElementById("expertOpts");
@@ -4648,8 +4698,7 @@ function expertDeliverShipments(){
     expertProfile.inventory[p.type]=(expertProfile.inventory[p.type]||0)+1;
   });
   expertSave(); refreshPalette(); renderExpertBar();
-  var dlg=document.getElementById("settingsDialog");
-  if(dlg&&dlg.open) buildExpertSettings();
+  if(currentPage==="settings") buildExpertSettings();
   toast("📦 Delivered: "+delivered.map(function(p){
     return DEFS[p.type]?DEFS[p.type].label:p.type;
   }).join(", ")+" — in your bin now.");
@@ -6912,10 +6961,9 @@ function lessonIndex(id){
 }
 function lessonCollapsed(){
   if(lessonProgress.collapsed!==null) return lessonProgress.collapsed;
-  /* first visit: open on a wide screen, folded on a phone unless
-     a lesson is already under way */
-  var narrow=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;
-  return narrow&&!lessonProgress.active;
+  /* Lessons is its own page now: open by default, even on a phone.
+     An explicit Hide is still remembered. */
+  return false;
 }
 function lessonFindParts(type,labels){
   var pool=state.components.filter(function(c){ return c.type===type; });
@@ -7459,9 +7507,7 @@ function startLesson(id){
   renderOrigins(true);
   toast((lesson.track==="origins"?"Origins":"Lesson "+(lessonIndex(id)+1))+
     " starter is on the board — Undo brings your previous circuit back.");
-  if(window.innerWidth<=760)
-    document.querySelector(".stage-wrap").scrollIntoView(
-      {behavior:reducedMotion?"auto":"smooth",block:"start"});
+  goToPage("board");
 }
 function exitLesson(announce){
   if(!lessonProgress.active) return;
@@ -7964,9 +8010,9 @@ var chalRenderSig="", chalStartArm=null;
 function challengeActive(){ return !!challengeRun; }
 function chalCollapsed(){
   if(chalStore.collapsed!==null) return chalStore.collapsed;
-  var narrow=window.matchMedia&&
-    window.matchMedia("(max-width:760px)").matches;
-  return narrow&&!challengeRun;
+  /* Challenges is its own page now: open by default, even on a
+     phone. An explicit Hide is still remembered. */
+  return false;
 }
 function chalElapsedSeconds(){
   if(!challengeRun) return 0;
@@ -8085,9 +8131,7 @@ function startChallenge(id){
   renderChallenges(true);
   toast(ch.title+" — clock's running. BEN's par is "+
     challengeParScore(ch)+". Undo brings your previous circuit back.");
-  if(window.innerWidth<=760)
-    document.querySelector(".stage-wrap").scrollIntoView(
-      {behavior:reducedMotion?"auto":"smooth",block:"start"});
+  goToPage("board");
 }
 function exitChallenge(announce){
   if(!challengeRun) return;
@@ -8605,9 +8649,7 @@ function forkGhost(id){
       "Undo to get your circuit back.")){
     toast("Ghost forked: "+entry.initials+" · "+entry.score+
       " on "+ch.title+". Undo brings your circuit back.");
-    if(window.innerWidth<=760)
-      document.querySelector(".stage-wrap").scrollIntoView(
-        {behavior:reducedMotion?"auto":"smooth",block:"start"});
+    goToPage("board");
   }else{
     toast("That ghost didn't decode into a circuit — the leaderboard entry is still there.");
   }
@@ -12105,6 +12147,7 @@ function renderStatus(){
   host.innerHTML=html;
   var pp=document.getElementById("powerPill");
   if(pp) pp.addEventListener("click",togglePower);
+  syncHeaderPower();
   /* warnings under inspector heading area: append into statusbar as list below via title */
   var old=document.getElementById("warnBox");
   if(old) old.remove();
@@ -12706,10 +12749,10 @@ function setWireStyle(style,announce){
 }
 document.getElementById("settingsBtn").addEventListener("click",function(){
   buildSettings();
-  document.getElementById("settingsDialog").showModal();
+  goToPage("settings");
 });
 document.getElementById("settingsClose").addEventListener("click",function(){
-  document.getElementById("settingsDialog").close();
+  goToPage("board");
 });
 (function buildSwatches(){
   var host=document.getElementById("swatches");
@@ -12785,7 +12828,7 @@ document.getElementById("shareCopy").addEventListener("click",function(){
 document.getElementById("resetBtn").addEventListener("click",function(){
   exitLesson(false); exitChallenge(false);
   clearAutosave();
-  try{ history.replaceState(null,"",location.pathname+location.search); }catch(err){}
+  try{ history.replaceState(null,"","#/board"); }catch(err){}
   loadExample("nand",true);
   toast("Reset to the NAND starter template — the autosaved circuit is gone (Undo brings it back).");
 });
@@ -15173,70 +15216,163 @@ if(window.IntersectionObserver){
   }).observe(svgEl);
 }
 
-/* ---------- page nav ----------
-   One long page, seven named places. The menu scrolls to a
-   section without touching circuit state, highlights the page
-   you're looking at, and writes #page-<name> to the hash so a
-   place is deep-linkable (share links use #c=…, no clash).
-   Templates scrolls to the board and opens the template menu;
-   Settings scrolls to the board and opens the dialog. */
+/* ---------- pages: separate views, hash-routed ----------
+   Board, Module Panel, Lessons, Origins, Challenges, Templates
+   and Settings are separate pages now. Only the active page view
+   is shown; the others stay in the DOM with [hidden], so circuit,
+   panel, lesson and challenge state all persist across switches
+   (the clock keeps ticking, a challenge timer keeps running).
+   The header — wordmark, tagline, power plug — and this menu stay
+   visible on every page.
+
+   Routes are #/board, #/panel, #/lessons, #/origins,
+   #/challenges, #/templates, #/settings. Menu clicks pushState,
+   so Back/Forward walk the pages. Share links keep their own
+   namespace — #c=<payload> (and #/board&c=<payload> parses too) —
+   and never collide with a page route: a share hash at boot loads
+   the circuit onto the Board page, and landing back on a share
+   hash in history just shows the board without re-decoding, so
+   edits made since are never clobbered. Legacy #page-<name>
+   deep links from the scroll-menu era still land, then normalize
+   to #/<name>. */
 var PAGE_NAV=["board","panel","lessons","origins","challenges",
   "templates","settings"];
+var PAGE_TITLES={board:"Board",panel:"Module Panel",lessons:"Lessons",
+  origins:"Origins",challenges:"Challenges",templates:"Templates",
+  settings:"Settings"};
+var currentPage="board";
+function pageFromHash(){
+  var h=location.hash||"";
+  var m=/^#\/([a-z]+)(?:&.*)?$/.exec(h)||/^#page-([a-z]+)$/.exec(h);
+  return m&&PAGE_NAV.indexOf(m[1])>=0?m[1]:null;
+}
 function setCurrentPage(page){
   document.querySelectorAll("#pageNav [data-page]").forEach(function(b){
     if(b.dataset.page===page) b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   });
 }
-function goToPage(page,fromHash){
+/* Show one page, hide the rest. Nothing is torn down or rebuilt,
+   so every page resumes exactly as it was left. */
+function showPage(page){
   if(PAGE_NAV.indexOf(page)<0) page="board";
+  currentPage=page;
+  document.querySelectorAll("[data-page-view]").forEach(function(el){
+    el.hidden=el.getAttribute("data-page-view")!==page;
+  });
   setCurrentPage(page);
-  if(!fromHash){
-    try{ history.replaceState(null,"","#page-"+page); }catch(err){}
-  }
-  var target=document.getElementById(
-    page==="templates"||page==="settings"?"page-board":"page-"+page);
-  if(target) target.scrollIntoView(
-    {behavior:reducedMotion?"auto":"smooth",block:"start"});
-  if(page==="templates"){
-    var sel=document.getElementById("examples");
-    if(sel){ sel.focus({preventScroll:true});
-      if(typeof sel.showPicker==="function"){
-        try{ sel.showPicker(); }catch(err){}
-      }
+  document.title="crumbs... — "+PAGE_TITLES[page];
+  window.scrollTo(0,0);
+  /* a view that was hidden has no layout: repaint the board, and
+     redraw panel wires against real geometry, once visible */
+  requestAnimationFrame(function(){
+    if(currentPage!==page) return;
+    if(page==="board"){
+      if(typeof applyView==="function") applyView();
+      if(typeof renderDynamic==="function") renderDynamic();
+      if(typeof ensureBoardPainted==="function") ensureBoardPainted();
+    }else if(page==="panel"){
+      if(typeof drawPanelWires==="function") drawPanelWires();
+    }else if(page==="settings"){
+      buildSettings();
     }
+  });
+}
+/* Navigate, recording a history entry so Back returns here.
+   Already on the page = no-op (no duplicate history entries). */
+function goToPage(page){
+  if(PAGE_NAV.indexOf(page)<0) page="board";
+  if(page!==currentPage||pageFromHash()!==page){
+    try{ history.pushState(null,"","#/"+page); }catch(err){}
   }
-  if(page==="settings"){
-    var btn=document.getElementById("settingsBtn");
-    if(btn) btn.click();
-  }
+  showPage(page);
 }
 document.querySelectorAll("#pageNav [data-page]").forEach(function(b){
   b.addEventListener("click",function(){ goToPage(b.dataset.page); });
 });
-/* scroll-spy: highlight the section nearest the top */
-(function(){
-  var ticking=false;
-  function spy(){
-    ticking=false;
-    var best=null,bestTop=-Infinity;
-    ["board","panel","lessons","origins","challenges"].forEach(function(p){
-      var el=document.getElementById("page-"+p);
-      if(!el) return;
-      var top=el.getBoundingClientRect().top;
-      if(top<=140&&top>bestTop){ bestTop=top; best=p; }
-    });
-    if(best) setCurrentPage(best);
+/* Back / Forward / a pasted page link. A share hash (#c=…) is not
+   a page: show the board, keep the circuit as it stands. */
+function routeFromHash(){
+  var page=pageFromHash();
+  if(page){ if(page!==currentPage) showPage(page); return; }
+  if(sharePayloadFromHash()){ showPage("board"); return; }
+  showPage("board");
+}
+window.addEventListener("hashchange",routeFromHash);
+window.addEventListener("popstate",routeFromHash);
+/* First landing: a page route (or legacy #page-…) opens that page,
+   a share link opens the board with the shared circuit, and a bare
+   URL settles on #/board so Back has somewhere to go. */
+(function initPageRoute(){
+  var page=pageFromHash();
+  if(sharePayloadFromHash()){
+    showPage("board"); /* leave the share hash untouched */
+  }else if(page){
+    if((location.hash||"").indexOf("#/")!==0){
+      try{ history.replaceState(null,"","#/"+page); }catch(err){}
+    }
+    showPage(page);
+  }else{
+    try{ history.replaceState(null,"","#/board"); }catch(err){}
+    showPage("board");
   }
-  window.addEventListener("scroll",function(){
-    if(!ticking){ ticking=true; requestAnimationFrame(spy); }
-  },{passive:true});
-  spy();
 })();
-window.addEventListener("hashchange",function(){
-  var m=/^#page-([a-z]+)$/.exec(location.hash||"");
-  if(m) goToPage(m[1],true);
+
+/* header power plug: same switch as the charger on the board,
+   reachable from every page */
+function syncHeaderPower(){
+  var btn=document.getElementById("headerPower");
+  if(!btn||typeof state==="undefined") return;
+  btn.classList.toggle("on",!!state.power);
+  btn.setAttribute("aria-pressed",state.power?"true":"false");
+  var label=document.getElementById("headerPowerLabel");
+  if(label) label.textContent="Power "+(state.power?"on":"off");
+}
+document.getElementById("headerPower").addEventListener("click",function(){
+  togglePower();
+  syncHeaderPower();
 });
+syncHeaderPower();
+
+/* templates page: one card per starter circuit */
+(function buildTemplateCards(){
+  var host=document.getElementById("templateGrid");
+  if(!host||typeof TEMPLATE_BOARDS==="undefined") return;
+  host.innerHTML=TEMPLATE_BOARDS.map(function(spec){
+    var key=spec[0], ex=EXAMPLES[key];
+    var desc=ex?ex.desc:"";
+    if(desc.length>260) desc=desc.slice(0,257).replace(/\s+\S*$/,"")+"…";
+    return '<article class="template-card">'+
+      '<h3>'+escapeHtml(spec[1])+'</h3>'+
+      '<span class="tpl-sub">'+escapeHtml(spec[2])+'</span>'+
+      '<p>'+escapeHtml(desc)+'</p>'+
+      '<div class="tpl-actions">'+
+      '<button class="primary" data-template-load="'+key+'">Load on board</button>'+
+      '<button data-template-panel="'+key+'" title="Drop this whole circuit onto the module panel as one board with named ports">Add to panel</button>'+
+      '</div></article>';
+  }).join("");
+  host.querySelectorAll("[data-template-load]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=b.getAttribute("data-template-load");
+      goToPage("board");
+      /* load once the board has layout again, so fitView measures
+         a visible stage */
+      requestAnimationFrame(function(){
+        exitLesson(false); exitChallenge(false);
+        loadExample(key,true);
+      });
+    });
+  });
+  host.querySelectorAll("[data-template-panel]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=b.getAttribute("data-template-panel");
+      goToPage("panel");
+      requestAnimationFrame(function(){
+        addPanelBoard("template-"+key);
+      });
+    });
+  });
+})();
 
 /* ---------- boot ----------
    A share link in the hash wins, then the autosaved circuit,
@@ -15293,9 +15429,11 @@ if(bootPayload){
 requestAnimationFrame(function(){
   requestAnimationFrame(function(){ applyView(); renderDynamic(); ensureBoardPainted(); });
 });
+/* page routing already settled the view before boot; if the board
+   is showing, make sure it painted once layout settled */
 setTimeout(function(){
-  var m=/^#page-([a-z]+)$/.exec(location.hash||"");
-  if(m) goToPage(m[1],true);
+  if(currentPage==="board"){ applyView(); renderDynamic(); ensureBoardPainted(); }
+  if(currentPage==="panel"&&typeof drawPanelWires==="function") drawPanelWires();
 },60);
 setTimeout(ensureBoardPainted,350);
 setTimeout(ensureBoardPainted,1400);
