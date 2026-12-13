@@ -577,6 +577,28 @@
     box-shadow:0 8px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25)}
   .panel-const-cap.on{background:#d93a22}.panel-const-cap.off{background:#333333}
   .mb-const-note{font-weight:900;font-size:12.5px;color:var(--board-muted)}
+  .mb-switch{display:flex;align-items:center;gap:12px;padding:10px 12px}
+  .panel-switch-btn{width:58px;height:58px;flex:0 0 58px;border-radius:14px;border:3px solid rgba(0,0,0,.35);
+    background:linear-gradient(180deg,#e0706a,#c24a44);cursor:pointer;padding:4px;
+    box-shadow:0 8px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25)}
+  .panel-switch-btn svg{display:block;width:100%;height:100%}
+  .mb-dip{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 10px 9px}
+  .panel-dip-bank{display:flex;gap:6px;background:linear-gradient(180deg,#c0453a,#93302a);
+    border:3px solid rgba(0,0,0,.35);border-radius:12px;padding:16px 10px 6px;position:relative;
+    box-shadow:0 8px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2)}
+  .panel-dip-bank::before{content:"ON";position:absolute;top:2px;left:9px;
+    font-size:9px;font-weight:900;letter-spacing:.08em;color:rgba(255,255,255,.9)}
+  .panel-dip-lever{display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:none;border:0;padding:0;cursor:pointer;font-family:var(--font-mono)}
+  .panel-dip-slot{width:26px;height:44px;border-radius:5px;background:rgba(0,0,0,.5);
+    border:1.5px solid rgba(255,255,255,.22);position:relative;display:block}
+  .panel-dip-nub{position:absolute;left:3px;right:3px;height:19px;border-radius:3px;
+    background:#f4f6f8;border:1.5px solid rgba(0,0,0,.35);transition:top .1s ease}
+  .panel-dip-lever.on .panel-dip-nub{top:2px}
+  .panel-dip-lever.off .panel-dip-nub{top:21px}
+  .panel-dip-num{font-size:11px;font-weight:700;color:rgba(255,255,255,.92)}
+  .mb-dip-note{font-weight:900;font-size:12.5px;color:var(--board-muted);text-align:center}
+  @media (prefers-reduced-motion: reduce){ .panel-dip-nub{transition:none} }
   .port-bank{position:absolute;top:64px;display:flex;flex-direction:column;gap:6px;z-index:4}
   .port-bank.in{left:-7px;align-items:flex-start}
   .port-bank.out{right:-7px;align-items:flex-end}
@@ -934,7 +956,10 @@
         port, then tap the exact input it should drive — that's how Adder A's <b>Cout</b> feeds Adder B's
         <b>Cin</b> below, a real carry chain. One output can fan out to many inputs, every wire can be
         removed on its own, and “Wires out → / → Wires in” still quick-joins whole modules when you want
-        the positional bundle. Collapse wires into a ribbon only if you want to.</p>
+        the positional bundle. <b>Switch and DIP ×4 boards</b> are panel inputs: wire one Switch OUT to
+        every B input of a row of adders and a single lever flip drives them all, or set four bits at
+        once on the DIP levers (S1 least significant), each with its own wire. Collapse wires into a
+        ribbon only if you want to.</p>
     </div>
     <div class="panel-tools" id="panelTools"></div>
     <div class="panel-wire-hint" id="panelWireHint" aria-live="polite"></div>
@@ -3881,6 +3906,13 @@ function restore(json){
     panel.modules.forEach(function(m){
       if(m.ledColor&&!LED_COLORS[m.ledColor]) delete m.ledColor;
       if(!m.inputs) m.inputs={};
+      m.on=!!m.on;
+      if(DEFS[m.type]&&DEFS[m.type].dip){
+        var dn=DEFS[m.type].dip;
+        if(!Array.isArray(m.bits)||m.bits.length!==dn)
+          m.bits=Array.from({length:dn},function(){ return false; });
+        else m.bits=m.bits.map(function(b){ return !!b; });
+      }
     });
     /* legacy buses (no explicit pairs) expand to the positional
        pairs they used to mean, so old exports keep their wiring */
@@ -9659,7 +9691,9 @@ function makePanelModule(type,label,inputs,on){
   panelInputs(d).forEach(function(p){
     ins[p.name]=(inputs&&inputs[p.name])||(type==="sub-latch"?"1":"0");
   });
-  return {id:uid(),type:type,label:label||d.label,inputs:ins,nodes:null,on:!!on};
+  var mod={id:uid(),type:type,label:label||d.label,inputs:ins,nodes:null,on:!!on};
+  if(d.dip) mod.bits=Array.from({length:d.dip},function(){ return false; });
+  return mod;
 }
 function defaultPanel(){
   /* a real carry chain: Adder A computes 1+1 (Sum 0, Cout 1) and
@@ -9842,11 +9876,12 @@ function evalPanel(){
       var inp={};
       Object.keys(inputs[m.id]).forEach(function(k){ inp[k]=inputs[m.id][k]; });
       inp.VCC=powered[i]?"1":"Z"; inp.GND=powered[i]?"0":"Z";
-      var pseudo={id:m.id,type:m.type,state:{nodes:m.nodes,on:!!m.on}};
+      var pseudo={id:m.id,type:m.type,state:{nodes:m.nodes,on:!!m.on,bits:m.bits}};
       var out=d.cat==="sub"
         ? evalSubcircuit(d,pseudo,inp,panelOutputs(d).map(function(p){return p.name;}))
         : d.evaluate.call(d,pseudo,inp);
       m.nodes=pseudo.state.nodes;
+      if(pseudo.state.bits) m.bits=pseudo.state.bits;
       nodes[m.id]=pseudo._internal||{};
       panelOutputs(d).forEach(function(p){
         if(outputs[m.id][p.name]!==out[p.name]){
@@ -9914,6 +9949,8 @@ function renderPanel(){
   Object.keys(DEFS).filter(function(t){return DEFS[t].cat==="sub";}).forEach(function(t){
     th+='<button class="tool-btn" data-panel-add="'+t+'">+ '+escapeHtml(DEFS[t].label)+"</button>";
   });
+  th+='<button class="tool-btn" data-panel-add="switch">+ Switch</button>';
+  th+='<button class="tool-btn" data-panel-add="dip4">+ DIP ×4</button>';
   th+='<button class="tool-btn" data-panel-add="constant">+ Constant</button>';
   th+='<button class="tool-btn" data-panel-add="led">+ LED</button>';
   th+='<button class="tool-btn" id="panelPowerBtn">'+(panel.power?"Power off":"Power on")+"</button>";
@@ -9924,13 +9961,18 @@ function renderPanel(){
       /* every board gets its own name — two boards both called
          "Full Adder" are indistinguishable, so moving one looks
          exactly like its bits jumping to its neighbour */
-      var base=DEFS[b.dataset.panelAdd].label, label=base, n=2;
+      var base=b.dataset.panelAdd==="dip4"?"DIP ×4":DEFS[b.dataset.panelAdd].label,
+          label=base, n=2;
       while(panel.modules.some(function(x){return x.label===label;}))
         label=base+" "+(n++);
       var m=makePanelModule(b.dataset.panelAdd,label);
       panel.modules.push(m); panel.snapped.push(true);
       renderPanel();
-      toast(m.type==="constant"
+      toast(m.type==="switch"
+        ?"Switch board added — tap its lever to flip 0/1, then wire OUT to as many inputs as you like; one flip drives them all."
+        :m.type==="dip4"
+        ?"DIP ×4 board added — tap a lever to flip S1–S4, then wire each output where it should go."
+        :m.type==="constant"
         ?"Constant board added — tap its tie cap to flip 0/1, then wire it out to drive a module input."
         :m.type==="led"
         ?"LED board added — tap an output port, then tap its A input to wire it. K idles at 0; pick its colour on the board."
@@ -10023,6 +10065,34 @@ function renderPanel(){
         '" data-toggle-constant="'+m.id+'" aria-label="Constant tie, now '+(m.on?1:0)+
         '. Tap to flip." title="Tap to flip the tie">'+(m.on?1:0)+'</button>'+
         '<span class="mb-const-note">tie cap · tap to flip<br>drives OUT '+(m.on?"high (1)":"low (0)")+'</span></div>';
+    }else if(m.type==="switch"){
+      var tipX=m.on?1.44:0.56;
+      html+='<div class="mb-diagram mb-switch"><button class="panel-switch-btn"'+
+        ' data-toggle-switch="'+m.id+'" aria-pressed="'+!!m.on+
+        '" aria-label="Switch lever, now '+(m.on?1:0)+'. Tap to flip." title="Tap to flip the lever">'+
+        '<svg viewBox="0 0 2 2" aria-hidden="true">'+
+        '<line class="switch-slot" x1="0.32" y1="1.42" x2="1.68" y2="1.42"/>'+
+        '<line class="switch-lever" x1="1" y1="1.42" x2="'+tipX+'" y2="0.62"/>'+
+        '<circle class="switch-cap '+(m.on?"on":"off")+'" cx="'+tipX+'" cy="0.62" r="0.31"/>'+
+        '<circle class="cap-highlight" cx="'+(tipX-0.09)+'" cy="0.52" r="0.09"/></svg></button>'+
+        '<span class="mb-const-note">lever · tap to flip<br>drives OUT '+(m.on?"high (1)":"low (0)")+
+        '<br>fans out to every input<br>it is wired to</span></div>';
+    }else if(d.dip){
+      var dbits=Array.isArray(m.bits)&&m.bits.length===d.dip?m.bits
+        :Array.from({length:d.dip},function(){ return false; });
+      var dval=dbits.reduce(function(a,b,i){ return a+(b?(1<<i):0); },0);
+      var dbin=dbits.slice().reverse().map(function(b){ return b?"1":"0"; }).join("");
+      html+='<div class="mb-diagram mb-dip"><div class="panel-dip-bank" role="group"'+
+        ' aria-label="'+escapeHtml(m.label)+' levers">';
+      dbits.forEach(function(b,i){
+        html+='<button class="panel-dip-lever '+(b?"on":"off")+'" data-toggle-dip="'+m.id+":"+i+
+          '" aria-pressed="'+!!b+'" aria-label="'+escapeHtml(m.label+" switch S"+(i+1)+
+          ", now "+(b?1:0))+'. Tap to flip." title="Tap to flip S'+(i+1)+'">'+
+          '<span class="panel-dip-slot"><span class="panel-dip-nub"></span></span>'+
+          '<span class="panel-dip-num">'+(i+1)+"</span></button>";
+      });
+      html+='</div><span class="mb-dip-note">tap a lever · S1 is least significant<br>'+
+        "S"+d.dip+"…S1 = "+dbin+" · value "+dval+"</span></div>";
     }else if(m.type==="led"){
       var la=(panelSim.inputs[m.id]||{}).A||"Z", lk=(panelSim.inputs[m.id]||{}).K||"Z";
       var lst=(la==="1"&&lk==="0")?"on":(la==="0"&&lk==="1")?"reversed":(la==="X"||lk==="X")?"x":"off";
@@ -10151,6 +10221,24 @@ function wirePanelEvents(row,list){
     b.addEventListener("click",function(){
       var m=panelModuleById(+b.dataset.toggleConstant); if(!m) return;
       m.on=!m.on;
+      renderPanel();
+    });
+  });
+  row.querySelectorAll("[data-toggle-switch]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var m=panelModuleById(+b.dataset.toggleSwitch); if(!m) return;
+      m.on=!m.on;
+      renderPanel();
+    });
+  });
+  row.querySelectorAll("[data-toggle-dip]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var parts=b.dataset.toggleDip.split(":");
+      var m=panelModuleById(+parts[0]); if(!m) return;
+      var dn=DEFS[m.type].dip||4;
+      if(!Array.isArray(m.bits)||m.bits.length!==dn)
+        m.bits=Array.from({length:dn},function(){ return false; });
+      m.bits[+parts[1]]=!m.bits[+parts[1]];
       renderPanel();
     });
   });
