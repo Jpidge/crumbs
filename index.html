@@ -697,6 +697,15 @@
     font-family:var(--font-mono);font-weight:900;font-size:24px;box-shadow:0 8px 16px rgba(0,0,0,.4)}
   .mb-display{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 8px}
   .mb-display-window{background:#141414;border-radius:12px;padding:6px 14px;line-height:0}
+  .mb-template{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px;text-align:center}
+  .tpl-displays{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .tpl-display{background:#141414;border-radius:10px;padding:5px 10px 7px;display:flex;
+    flex-direction:column;align-items:center;min-width:52px}
+  .tpl-display-label{font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#b5b5b5}
+  .tpl-display-digit{font-family:var(--font-mono);font-size:26px;font-weight:900;line-height:1.05;color:#f4f6f8}
+  .tpl-leds{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center}
+  .tpl-led{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11px;color:var(--board-muted)}
+  .tpl-led-dot{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(0,0,0,.35);flex:0 0 auto}
   .mb-ctrl-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .mb-ctrl-row button{border:2px solid var(--board-edge);background:var(--panel2);color:var(--ink);
     border-radius:10px;font-family:inherit;font-weight:900;font-size:11.5px;padding:7px 10px;cursor:pointer;min-height:40px}
@@ -969,7 +978,7 @@
           <li><b>Your circuit keeps itself.</b> Every change autosaves to this browser and comes back on reload — Reset to template throws the save away and returns to the NAND starter. <b>Copy share link</b> packs the whole circuit and your settings into the link itself; whoever opens it gets exactly this board. Big circuits make long links — for those, Export JSON travels better.</li>
           <li><b>Every LED can have its own colour.</b> Settings holds the default; select an individual LED and pick from the swatches in the inspector or the action bar — red, amber, green, blue, white, pink, purple, warm white — or Default to follow Settings again. LED module boards on the panel get the same choice, and each LED's colour travels with an exported circuit.</li>
           <li><b>Constant is a tie cap.</b> It plugs into a single hole and drives that whole strip to 0 or 1 — a hardwired tie, like a jumper to GND or +5 V without running the wire. Tap the cap to flip it. A switch is a control you flip during a run; a tie cap is a value you set while building, and a screenshot tells them apart.</li>
-          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>module panel</b> below — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, and a subcircuit you define appears in that picker straight away. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want.</li>
+          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>module panel</b> below — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want.</li>
           <li><b>Wires route around components</b>, never across them, and <b>don't layer on the same row</b> when there's room: Straight (the default) gives each run its own row or lane, Curved gives each jumper its own arc, and both hop around other wires' plugs instead of passing under them; even Spaghetti (a Big Bird's nest — same holes, same circuit, purely cosmetic) tangles in the clear space. <b>Settings</b> (⚙ in the toolbar) holds the power source, the LED colour, the palette, the breadboard colour, the wire style, and pin labels — mix and match freely. High is always the bright colour with the moving dashes, X is the trouble colour, and Z floats dashed.</li>
           <li><b>Pin names are on the chips</b> — small labels inside each DIP, beside the pin they name (1A, 1B, 1Y, VCC, GND…). With labels showing there is no hover tooltip — the names are already there. Turn them off in Settings for a clean body, and then hovering a hole (or pressing and dragging on touch) shows just its pin name — 1Y, VCC, + rail — and nothing else.</li>
           <li><b>Placement is free.</b> Switches, LEDs and gate tiles can sit up in the top strip field, on the centre spine, or down in the bottom field — drag them there, or rotate a part 180°. A DIP chip dragged off the spine shorts its opposite pins through the strips, exactly like the real board.</li>
@@ -999,9 +1008,14 @@
         once on the DIP levers (S1 least significant), each with its own wire. Collapse wires into a
         ribbon only if you want to. <b>Add board</b> puts <b>any</b> circuit on the panel — your own
         defined subcircuits (they appear in the picker the moment you define them), basic gates,
-        74-series chips, displays, clocks, the lot. A chip's VCC/GND pins are not ports: they're
-        wired internally to its board's rails, so a snapped board on a powered panel is a powered
-        chip — every other pin becomes a named port you wire port to port.</p>
+        74-series chips, displays, clocks, the lot — and whole <b>templates</b> as boards: a
+        template's switches, DIP banks and clock become input ports (starting at the template's
+        own settings; tap one to flip it, or wire into it), its LEDs and displays become output
+        ports, and the circuit inside keeps its state. Wire a Switch board into the ALU
+        template's SUB, or a Clock board into the Counter template's CLK. A chip's VCC/GND pins
+        are not ports: they're wired internally to its board's rails, so a snapped board on a
+        powered panel is a powered chip — every other pin becomes a named port you wire port
+        to port.</p>
     </div>
     <div class="panel-tools" id="panelTools"></div>
     <div class="panel-wire-hint" id="panelWireHint" aria-live="polite"></div>
@@ -1019,14 +1033,16 @@
     <div>
       <h3 id="panelPickerTitle">Add a board</h3>
       <p style="margin:0">Every circuit can live on the panel: your defined subcircuits,
-      built-in modules, gates, 74-series chips, inputs, displays. Pins become named
-      ports — inputs on the left, outputs on the right. VCC/GND are wired internally
-      to the board's rails, so there's no power port to wire.</p>
+      whole templates as boards, built-in modules, gates, 74-series chips, inputs,
+      displays. Pins become named ports — inputs on the left, outputs on the right.
+      A template's switches, DIP bits and clock become its input ports, its LEDs and
+      displays its outputs. VCC/GND are wired internally to the board's rails, so
+      there's no power port to wire.</p>
     </div>
     <button class="picker-close" id="panelPickerClose">Close</button>
   </div>
   <label class="sr" for="panelPickerSearch">Search boards</label>
-  <input type="text" id="panelPickerSearch" placeholder="Search — try adder, NAND, 74LS161, counter, your subcircuit's name…"
+  <input type="text" id="panelPickerSearch" placeholder="Search — try ALU, template, NAND, 74LS161, counter, your subcircuit's name…"
     autocomplete="off">
   <div id="panelPickerList"></div>
 </dialog>
@@ -3917,7 +3933,9 @@ function restore(json){
   state.cols=Math.max(8,Math.min(48,Math.round(state.cols)||22));
   state.depth=Math.max(3,Math.min(8,Math.round(state.depth)||5));
   state.components=state.components.filter(function(c){
-    return c&&DEFS[c.type]&&isFinite(c.anchor);
+    /* template definitions are panel boards, never breadboard parts */
+    return c&&DEFS[c.type]&&DEFS[c.type].cat!=="template"&&
+      isFinite(c.anchor);
   });
   state.components.forEach(function(c){
     c.anchor=Math.max(0,Math.min(state.cols-1,Math.round(c.anchor)));
@@ -4017,6 +4035,58 @@ function restore(json){
           m.bits=Array.from({length:dn},function(){ return false; });
         else m.bits=m.bits.map(function(b){ return !!b; });
         st.bits=m.bits;
+      }
+      /* a template board's encapsulated circuit state is untrusted
+         too: keep only well-formed per-part state for parts the
+         template actually has, reset the rest to the template's
+         power-up state on first evaluate */
+      if(DEFS[m.type].cat==="template"&&st.tpl!==undefined){
+        var circuit=TEMPLATE_CIRCUITS[DEFS[m.type].templateKey];
+        var tpl=st.tpl;
+        if(!circuit||!tpl||typeof tpl!=="object"||!tpl.states||
+           typeof tpl.states!=="object"||!tpl.drivers||
+           typeof tpl.drivers!=="object"){
+          delete st.tpl;
+        }else{
+          var known={};
+          circuit.components.forEach(function(comp){
+            known[comp.id]=comp;
+            var cs=tpl.states[comp.id];
+            if(cs===undefined) return;
+            if(!cs||typeof cs!=="object"){
+              delete tpl.states[comp.id]; return;
+            }
+            if(cs.ctr&&!bitArr(cs.ctr.q,4)) delete cs.ctr;
+            if(cs.reg&&!bitArr(cs.reg.q,4)) delete cs.reg;
+            if(cs.mem&&!(Array.isArray(cs.mem)&&cs.mem.length===16&&
+               cs.mem.every(function(w){ return bitArr(w,4); })))
+              delete cs.mem;
+            if(cs.ff&&typeof cs.ff!=="object") delete cs.ff;
+            if(cs.ffs&&!(Array.isArray(cs.ffs)&&cs.ffs.every(
+               function(f){ return f&&typeof f==="object"; })))
+              delete cs.ffs;
+            if(cs.nodes&&typeof cs.nodes!=="object") delete cs.nodes;
+            if(DEFS[comp.type]&&DEFS[comp.type].dip){
+              var dnn=DEFS[comp.type].dip;
+              if(!Array.isArray(cs.bits)||cs.bits.length!==dnn)
+                cs.bits=Array.from({length:dnn},
+                  function(){ return false; });
+              else cs.bits=cs.bits.map(function(b){ return !!b; });
+            }
+          });
+          Object.keys(tpl.states).forEach(function(cid){
+            if(!known[cid]) delete tpl.states[cid];
+          });
+          Object.keys(tpl.drivers).forEach(function(cid){
+            var dv=tpl.drivers[cid];
+            if(!known[cid]||!dv||typeof dv!=="object"){
+              delete tpl.drivers[cid]; return;
+            }
+            Object.keys(dv).forEach(function(pn){
+              if(["0","1","X","Z"].indexOf(dv[pn])<0) delete dv[pn];
+            });
+          });
+        }
       }
     });
     panel.snapped=panel.snapped.slice(0,panel.modules.length)
@@ -4822,6 +4892,343 @@ function loadExample(key,recordUndo){
   afterChange(true);
   fitView();
 }
+
+/* ---------- templates as module-panel boards ----------
+   Every template can also live on the module panel as one board
+   encapsulating the whole template circuit. The board's ports
+   are derived from the template's own controls and readouts:
+   switches, pushbuttons, tie caps, DIP bits and the clock become
+   named input ports (starting at the template's own settings,
+   hand-tappable while undriven, wire wins when wired), and LEDs
+   and displays become output ports carrying the signal they
+   watch. The clock becomes a CLK port rather than free-running
+   inside the box: tap it to step, or wire a Clock board into it.
+   Inside, the captured template netlist settles with the same
+   engine rules as the breadboard (phases, seeded drivers, TTL
+   float), powered from the panel rails; sequential state (count,
+   register bits, RAM words, latch) lives in the module's state,
+   so it autosaves, shares, exports and undoes with the board.
+   A template with no controls or readouts (the blank board) is
+   still addable as a self-contained board with no ports. */
+var TEMPLATE_BOARDS=[
+  ["nand","NAND starter","template · 74LS00, one gate"],
+  ["xor","XOR from one 74LS00","template · four NANDs"],
+  ["gates","Gate playground","template · XOR tile"],
+  ["adder","Full-adder template","template · subcircuit + LEDs"],
+  ["latch","SR-latch template","template · cross-coupled NANDs"],
+  ["dff","Divide-by-2","template · D flip-flop"],
+  ["bus","Register on a bus","template · 74LS173 + 74LS245"],
+  ["counter","Counter (74LS161)","template · count, load, clear"],
+  ["ram","RAM write / read","template · 74LS189, preloaded"],
+  ["hexcount","Counter → hex","template · 74LS161 + hex display"],
+  ["dip7seg","DIP → 7-segment","template · 74LS48 + displays"],
+  ["alu","ALU add / subtract","template · 74LS283 + 74LS86"],
+  ["pc","Program counter","template · 74LS161 + 74LS245"],
+  ["output","Output register","template · 74LS173 ×2 + 74LS245"],
+  ["blank","Blank board","template · self-contained, no ports"]
+];
+/* port-name overrides where the template's own labels are auto
+   names (S1/S2/LED1) or collide across the two banks (the RAM
+   template's data switches and readout LEDs are both D0–D3) */
+var TEMPLATE_PORT_OVERRIDES={
+  nand:{"switch:S1":"A","switch:S2":"B","led:LED1":"Y"},
+  xor:{"switch:S1":"A","switch:S2":"B","led:LED1":"Y"},
+  gates:{"switch:S1":"A","switch:S2":"B","led:LED1":"Y"},
+  ram:{"led:D0":"Q0","led:D1":"Q1","led:D2":"Q2","led:D3":"Q3"}
+};
+var TEMPLATE_CIRCUITS={};
+/* Build a template in a sandbox and capture its netlist, leaving
+   the breadboard exactly as it was — adding a template board to
+   the panel must never disturb the circuit on the main board. */
+function captureTemplateCircuit(key){
+  var ex=EXAMPLES[key];
+  var saved={cols:state.cols,depth:state.depth,components:state.components,
+    wires:state.wires,counters:state.counters,wireSeq:state.wireSeq,
+    selectedId:state.selectedId,selectedWireId:state.selectedWireId,
+    pendingHole:state.pendingHole,armedWireEnd:state.armedWireEnd,
+    nextId:nextId,lastDrivers:lastDrivers};
+  try{
+    clearCircuit(ex.cols,ex.depth);
+    ex.build();
+    return {cols:ex.cols,depth:ex.depth,
+      components:cloneJSON(state.components),
+      wires:cloneJSON(state.wires)};
+  }finally{
+    state.cols=saved.cols; state.depth=saved.depth;
+    state.components=saved.components; state.wires=saved.wires;
+    state.counters=saved.counters; state.wireSeq=saved.wireSeq;
+    state.selectedId=saved.selectedId;
+    state.selectedWireId=saved.selectedWireId;
+    state.pendingHole=saved.pendingHole;
+    state.armedWireEnd=saved.armedWireEnd;
+    nextId=saved.nextId; lastDrivers=saved.lastDrivers;
+  }
+}
+function templatePorts(key,circuit){
+  var ports=[],used={};
+  var overrides=TEMPLATE_PORT_OVERRIDES[key]||{};
+  function claim(name,dir){
+    var base=name||(dir==="in"?"IN":"OUT"),n=base,i=2;
+    if(used[n]) n=base+(dir==="out"?" out":" in");
+    while(used[n]) n=base+" "+(i++);
+    used[n]=true;
+    return n;
+  }
+  circuit.components.forEach(function(comp){
+    var d=DEFS[comp.type]; if(!d) return;
+    var named=overrides[comp.type+":"+comp.label];
+    if(comp.type==="switch"||comp.type==="constant"){
+      ports.push({name:claim(named||comp.label,"in"),dir:"in",
+        compId:comp.id,pin:"OUT",
+        init:comp.state&&comp.state.on?"1":"0"});
+    }else if(comp.type==="push"){
+      ports.push({name:claim(named||comp.label,"in"),dir:"in",
+        compId:comp.id,pin:"OUT",init:"0"});
+    }else if(comp.type==="clock"){
+      ports.push({name:claim(named||"CLK","in"),dir:"in",
+        compId:comp.id,pin:"OUT",init:"0"});
+    }else if(d.dip){
+      var bits=(comp.state&&comp.state.bits)||[];
+      var stem=/^DIP\d+$/.test(comp.label)?"S":comp.label;
+      for(var i=0;i<d.dip;i++)
+        ports.push({name:claim(stem+(i+1),"in"),dir:"in",
+          compId:comp.id,pin:"S"+(i+1),init:bits[i]?"1":"0"});
+    }else if(comp.type==="led"){
+      ports.push({name:claim(named||comp.label,"out"),dir:"out",
+        compId:comp.id,pin:"A"});
+    }else if(comp.type==="hexdisp"){
+      var hstem=/^HEX\d+$/.test(comp.label)?"D":comp.label;
+      for(var j=0;j<4;j++)
+        ports.push({name:claim(hstem+j,"out"),dir:"out",
+          compId:comp.id,pin:"D"+j});
+    }else if(comp.type==="seg7"){
+      var sstem=/^SEG\d+$/.test(comp.label)?"":comp.label;
+      SEG_NAMES.concat(["dp"]).forEach(function(nm){
+        ports.push({name:claim(sstem+nm,"out"),dir:"out",
+          compId:comp.id,pin:nm});
+      });
+    }
+  });
+  return ports;
+}
+function freshTemplateState(circuit){
+  var states={};
+  circuit.components.forEach(function(comp){
+    states[comp.id]=cloneJSON(comp.state||{on:false,pressed:false});
+  });
+  return {states:states,drivers:{}};
+}
+/* Settle the encapsulated template circuit. This mirrors
+   simulate()'s engine — union-find nets, seeded drivers so
+   feedback holds, combinational phase, stateful capture from a
+   snapshot, full settle — run against the captured netlist
+   instead of the breadboard, with input ports overriding the
+   template's own switches/DIP bits/clock and the panel rails
+   feeding its power nets. */
+function evalTemplateBoard(d,c,inp){
+  var circuit=TEMPLATE_CIRCUITS[d.templateKey];
+  if(!c.state||typeof c.state!=="object") c.state={};
+  var tpl=c.state.tpl;
+  if(!tpl||typeof tpl!=="object"||!tpl.states||
+     typeof tpl.states!=="object"||!tpl.drivers||
+     typeof tpl.drivers!=="object")
+    tpl=c.state.tpl=freshTemplateState(circuit);
+  var comps=circuit.components.map(function(comp){
+    if(!tpl.states[comp.id]||typeof tpl.states[comp.id]!=="object")
+      tpl.states[comp.id]=
+        cloneJSON(comp.state||{on:false,pressed:false});
+    var w={};
+    Object.keys(comp).forEach(function(k){
+      if(k.charAt(0)!=="_") w[k]=comp[k];
+    });
+    w.state=tpl.states[comp.id];
+    return w;
+  });
+  var byId={};
+  comps.forEach(function(comp){ byId[comp.id]=comp; });
+  var overridesByComp={};
+  d.templatePorts.forEach(function(p){
+    if(p.dir!=="in") return;
+    var v=inp[p.name];
+    if(["0","1","X","Z"].indexOf(v)<0) v=p.init;
+    if(!overridesByComp[p.compId]) overridesByComp[p.compId]={};
+    overridesByComp[p.compId][p.pin]=v;
+  });
+  var powered=inp.VCC==="1"&&inp.GND==="0";
+  /* pinHole reads the board geometry from global state, so swap
+     in the template's own dimensions for the settle */
+  var savedCols=state.cols,savedDepth=state.depth;
+  state.cols=circuit.cols; state.depth=circuit.depth;
+  try{
+    var parent={};
+    function find(x){ if(parent[x]===undefined) parent[x]=x;
+      while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; }
+      return x; }
+    function union(a,b){ a=find(a); b=find(b); if(a!==b) parent[b]=a; }
+    circuit.wires.forEach(function(w){
+      union(holeNetId(w.a),holeNetId(w.b)); });
+    var drivers={};
+    if(powered){
+      drivers["rail+top"]={net:"railTopPlus",value:"1"};
+      drivers["rail-top"]={net:"railTopMinus",value:"0"};
+      drivers["rail-bot"]={net:"railBottomMinus",value:"0"};
+      drivers["rail+bot"]={net:"railBottomPlus",value:"1"};
+    }
+    function netValues(){
+      var byRoot={};
+      Object.keys(drivers).forEach(function(k){
+        var dr=drivers[k]; if(dr.value==="Z") return;
+        var r=find(dr.net);
+        byRoot[r]=byRoot[r]||{};
+        byRoot[r][dr.value]=true;
+      });
+      var vals={};
+      Object.keys(byRoot).forEach(function(r){
+        var s=byRoot[r];
+        vals[r]=(s["X"]||(s["0"]&&s["1"]))?"X":(s["1"]?"1":"0");
+      });
+      return vals;
+    }
+    function pinNet(comp,pin){ return holeNetId(pinHole(comp,pin)); }
+    function inputValue(comp,pin,vals){
+      var r=find(pinNet(comp,pin));
+      return vals[r]===undefined?"Z":vals[r];
+    }
+    function evalComp(comp,inpOverride){
+      var cd=DEFS[comp.type]; if(!cd) return false;
+      var cin=inpOverride;
+      if(!cin){
+        var vals=netValues(); cin={};
+        cd.pins.forEach(function(p){
+          cin[p.name]=inputValue(comp,p,vals); });
+      }
+      var outs=cd.evaluate.call(cd,comp,cin)||{};
+      var ov=overridesByComp[comp.id];
+      if(ov) Object.keys(ov).forEach(function(pinName){
+        outs[pinName]=ov[pinName]; });
+      var changed=false;
+      Object.keys(outs).forEach(function(name){
+        var pin=cd.pins.filter(function(p){return p.name===name;})[0];
+        if(!pin) return;
+        var key=comp.id+":"+name;
+        if(!drivers[key]||drivers[key].value!==outs[name]||
+           drivers[key].net!==pinNet(comp,pin)){
+          drivers[key]={net:pinNet(comp,pin),value:outs[name]};
+          changed=true;
+        }
+      });
+      return changed;
+    }
+    comps.forEach(function(comp){
+      if(!DEFS[comp.type]) return;
+      var seed=tpl.drivers[comp.id]||{};
+      Object.keys(seed).forEach(function(name){
+        var pin=DEFS[comp.type].pins.filter(function(p){
+          return p.name===name; })[0];
+        if(pin&&(pin.dir==="out"||pin.dir==="io")&&
+           ["0","1","X","Z"].indexOf(seed[name])>=0)
+          drivers[comp.id+":"+name]=
+            {net:pinNet(comp,pin),value:seed[name]};
+      });
+    });
+    for(var pa=0;pa<60;pa++){
+      var changedA=false;
+      comps.forEach(function(comp){
+        if(DEFS[comp.type]&&DEFS[comp.type].stateful) return;
+        if(evalComp(comp)) changedA=true;
+      });
+      if(!changedA) break;
+    }
+    var stateful=comps.filter(function(comp){
+      return DEFS[comp.type]&&DEFS[comp.type].stateful; });
+    if(stateful.length){
+      var valsB=netValues(),inputsB={};
+      stateful.forEach(function(comp){
+        var cin={};
+        DEFS[comp.type].pins.forEach(function(p){
+          cin[p.name]=inputValue(comp,p,valsB); });
+        inputsB[comp.id]=cin;
+      });
+      stateful.forEach(function(comp){
+        evalComp(comp,inputsB[comp.id]); });
+    }
+    for(var pass=0;pass<60;pass++){
+      var changed=false;
+      comps.forEach(function(comp){
+        if(evalComp(comp)) changed=true;
+      });
+      if(!changed) break;
+    }
+    tpl.drivers={};
+    comps.forEach(function(comp){
+      if(!DEFS[comp.type]) return;
+      var seed={};
+      DEFS[comp.type].pins.forEach(function(p){
+        if(p.dir!=="out"&&p.dir!=="io") return;
+        var drv=drivers[comp.id+":"+p.name];
+        if(drv) seed[p.name]=drv.value;
+      });
+      if(Object.keys(seed).length) tpl.drivers[comp.id]=seed;
+    });
+    var vals=netValues(),pinValues={};
+    comps.forEach(function(comp){
+      pinValues[comp.id]={};
+      if(!DEFS[comp.type]) return;
+      DEFS[comp.type].pins.forEach(function(p){
+        pinValues[comp.id][p.name]=inputValue(comp,p,vals);
+      });
+    });
+    var out={};
+    d.templatePorts.forEach(function(p){
+      if(p.dir!=="out") return;
+      var comp=byId[p.compId];
+      var pin=comp&&DEFS[comp.type].pins.filter(function(pp){
+        return pp.name===p.pin; })[0];
+      out[p.name]=(comp&&pin)?inputValue(comp,pin,vals):"Z";
+    });
+    /* readout for the board body: the template's own LEDs and
+       displays, live — the same things its output ports carry */
+    var readout={leds:[],hex:[],seg:[]};
+    comps.forEach(function(comp){
+      var pv=pinValues[comp.id]||{};
+      if(comp.type==="led"){
+        var a=pv.A,k=pv.K;
+        readout.leds.push({label:comp.label,ledColor:comp.ledColor||null,
+          state:(a==="1"&&k==="0")?"on":(a==="0"&&k==="1")?"reversed"
+            :(a==="X"||k==="X")?"x":"off"});
+      }else if(comp.type==="hexdisp"){
+        readout.hex.push({label:comp.label,
+          text:hexDisplayValue(comp,pv).text});
+      }else if(comp.type==="seg7"){
+        var lit=seg7Lit(comp,pv);
+        readout.seg.push({label:comp.label,
+          lit:SEG_NAMES.filter(function(nm){
+            return lit[nm]==="on"; }).join("")+
+            (lit.dp==="on"?".":"")});
+      }
+    });
+    c._tpl=readout;
+    return out;
+  }finally{
+    state.cols=savedCols; state.depth=savedDepth;
+  }
+}
+TEMPLATE_BOARDS.forEach(function(spec){
+  var key=spec[0],circuit=captureTemplateCircuit(key);
+  TEMPLATE_CIRCUITS[key]=circuit;
+  var ports=templatePorts(key,circuit);
+  def({type:"template-"+key,cat:"template",label:spec[1],sub:spec[2],
+    color:"#7b4b94",width:6,prefix:"TPL",
+    needsPower:circuit.components.some(function(comp){
+      return DEFS[comp.type]&&DEFS[comp.type].needsPower; }),
+    templateKey:key,templatePorts:ports,
+    pins:ports.map(function(p,i){
+      return {name:p.name,side:p.dir==="in"?"top":"bottom",
+        off:i,dir:p.dir};
+    }),
+    desc:EXAMPLES[key].desc,
+    evaluate:function(c,inp){ return evalTemplateBoard(this,c,inp); }});
+});
 
 
 /* ---------- lessons ----------
@@ -7097,6 +7504,17 @@ function partIcon(d){
   }
   if(d.cat==="chip"||d.cat==="sub"){
     return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="4" y="4" width="18" height="14" rx="2" fill="rgba(255,255,255,.25)"/><path d="M7 4V1M12 4V1M17 4V1M7 21v-3M12 21v-3M17 21v-3" stroke="#fff" stroke-width="2"/></svg>';
+  }
+  if(d.cat==="template"){
+    /* a whole little breadboard: rails, channel, tie points */
+    var dots="";
+    [6,11,16,21].forEach(function(x){
+      dots+='<circle cx="'+x+'" cy="7.5" r="1.4" fill="#fff"/>'+
+        '<circle cx="'+x+'" cy="14.5" r="1.4" fill="#fff"/>';
+    });
+    return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">'+
+      '<rect x="2" y="3" width="22" height="16" rx="2" fill="rgba(255,255,255,.28)"/>'+
+      '<path d="M2 11h22" stroke="rgba(0,0,0,.35)" stroke-width="2"/>'+dots+"</svg>";
   }
   if(d.display){
     /* a lit 8 (7-seg) or F (hex) in miniature segments */
@@ -9853,6 +10271,15 @@ function panelOutputs(d){ return d.pins.filter(function(p){return p.dir==="out"|
    the same values floating TTL would read. Tap any input port
    to flip it by hand, or wire it and the wire wins. */
 function panelIdleInput(type,name){
+  /* a template board's inputs idle at the template's own switch /
+     DIP settings, so the board arrives in the state the template
+     loads in on the breadboard */
+  var d=DEFS[type];
+  if(d&&d.templatePorts){
+    var port=d.templatePorts.filter(function(p){
+      return p.name===name; })[0];
+    if(port&&port.init!==undefined) return port.init;
+  }
   if(type==="sub-latch") return "1";
   if(name.indexOf("\u0304")>=0||name.indexOf("\u0112")>=0) return "1";
   if(type==="dff"&&(name==="PRE"||name==="CLR")) return "1";
@@ -9921,6 +10348,16 @@ function addPanelBoard(type){
     ?"Pushbutton board added — press and hold its cap for OUT=1, release for 0. Wire OUT wherever a momentary pulse should go."
     :m.type==="clock"
     ?"Clock board added — OUT follows the toolbar clock (Pause / Step / speed up top). Wire it into a CLK input and watch it count."
+    :d.cat==="template"
+    ?(!ins.length&&!outs.length
+      ?label+" board added — a self-contained template with no ports to wire."
+      :label+" board added — the whole "+d.label+" template circuit inside. "+
+       (ins.length?ins.join(", ")+" in":"no inputs")+", "+
+       (outs.length?outs.join(", ")+" out":"no outputs")+
+       ". Inputs start at the template's own switch/DIP settings: tap one to flip it by hand, or wire an output into it and the wire wins."+
+       (ins.indexOf("CLK")>=0
+         ?" CLK is the template's clock — tap it to step one edge at a time, or wire a Clock board into it to free-run."
+         :""))
     :d.cat==="chip"
     ?label+" board added — "+ins.join(", ")+" in, "+outs.join(", ")+" out. VCC/GND are wired internally to the rails, so it's powered while snapped on a powered panel. Tap an output port, then the exact input it should drive; undriven inputs flip by hand on tap."
     :d.cat==="gate"
@@ -9938,6 +10375,7 @@ function addPanelBoard(type){
    every open and every keystroke, so it can never lag behind
    a freshly defined subcircuit. */
 var PANEL_PICKER_GROUPS=[["sub","Subcircuits — yours & built-in"],
+  ["template","Templates — whole circuits as boards"],
   ["io","Inputs & outputs"],["gate","Logic gates"],
   ["seq","Sequential"],["chip","74-series chips"]];
 function panelPickerMeta(d){
@@ -9946,7 +10384,10 @@ function panelPickerMeta(d){
   var bits=[];
   if(ins.length) bits.push(ins.join(" ")+" in");
   if(outs.length) bits.push(outs.join(" ")+" out");
-  if(d.needsPower) bits.push("VCC/GND internal");
+  if(d.cat==="template"&&!ins.length&&!outs.length)
+    bits.push("self-contained · no ports");
+  if(d.needsPower) bits.push(d.cat==="template"
+    ?"powered from panel rails":"VCC/GND internal");
   if(d.custom) bits.push("yours");
   return bits.join(" · ");
 }
@@ -9962,7 +10403,8 @@ function renderPanelPicker(){
       if(!q) return true;
       var hay=(panelBoardBaseName(d)+" "+d.label+" "+d.sub+" "+t+" "+
         d.pins.map(function(p){return p.name;}).join(" ")+" "+
-        group[1]).toLowerCase();
+        group[1]+" "+
+        (d.cat==="template"?d.desc:"")).toLowerCase();
       return q.split(/\s+/).every(function(word){
         return hay.indexOf(word)>=0; });
     });
@@ -9984,7 +10426,7 @@ function renderPanelPicker(){
   });
   host.innerHTML=shown?html
     :'<p class="picker-empty">No circuit matches that search. '+
-     'Try a pin name (Cout, CLK, Σ1), a chip number, or clear the search to see everything.</p>';
+     'Try a pin name (Cout, CLK, Σ1), a chip number, a template name (ALU, counter), or clear the search to see everything.</p>';
   host.querySelectorAll("[data-picker-add]").forEach(function(b){
     b.addEventListener("click",function(){
       document.getElementById("panelPicker").close();
@@ -10165,7 +10607,16 @@ function evalPanel(){
   var outputs={};
   panel.modules.forEach(function(m){
     outputs[m.id]={};
-    panelOutputs(DEFS[m.type]).forEach(function(p){ outputs[m.id][p.name]="Z"; });
+    /* Seed from the previous settle, like the breadboard's
+       lastDrivers: a clock edge wired from a board later in the
+       row must still arrive as 0→1, not Z→1, or sequential
+       boards (counters, registers, template boards with a CLK
+       port) would swallow the edge depending on board order.
+       Every evaluate overwrites its pins, so no stale value
+       survives the settle. */
+    panelOutputs(DEFS[m.type]).forEach(function(p){
+      outputs[m.id][p.name]=(panelSim.outputs[m.id]||{})[p.name]||"Z";
+    });
   });
   var inputs={}, driven={}, drivenBy={}, nodes={};
   for(var pass=0;pass<24;pass++){
@@ -10211,7 +10662,7 @@ function evalPanel(){
          the module so the board body can draw what evaluate saw;
          restore() strips _-fields from snapshots */
       ["_internal","_reg","_ctr","_ram","_bus","_adder","_dec","_ff",
-       "_powered","_reversed","_tmr"].forEach(function(k){
+       "_powered","_reversed","_tmr","_tpl"].forEach(function(k){
         if(pseudo[k]!==undefined) m[k]=pseudo[k];
       });
       if(pseudo._tmrNext!==undefined) m._tmrNext=pseudo._tmrNext;
@@ -10281,7 +10732,7 @@ function renderPanel(){
      row stays for the boards people reach for most */
   var tools=document.getElementById("panelTools");
   var th='<button class="tool-btn add-board" id="panelAddBoard" '+
-    'title="Add any circuit as a board — subcircuits, gates, 74-series chips, displays, clocks">'+
+    'title="Add any circuit as a board — subcircuits, templates, gates, 74-series chips, displays, clocks">'+
     '+ Add board\u2026</button>';
   th+='<span style="font-weight:900;font-size:13px;color:var(--muted)">Quick add:</span>';
   Object.keys(DEFS).filter(function(t){return DEFS[t].cat==="sub";}).forEach(function(t){
@@ -10378,7 +10829,9 @@ function renderPanel(){
     }
     html+='<div class="mb-head" data-drag="'+m.id+'" title="Drag to reorder — boards snap into place">'+
       '<div><div class="mb-title">'+escapeHtml(m.label)+'</div>'+
-      '<div class="mb-sub">'+escapeHtml(panelBoardBaseName(d))+" board"+
+      '<div class="mb-sub">'+(d.cat==="template"
+        ?"template circuit inside"
+        :escapeHtml(panelBoardBaseName(d))+" board")+
       (needsP?" · VCC/GND on rails":"")+" · drag to move</div></div>"+
       '<span class="mb-power'+(powered||!needsP?" on":"")+'">'+
       (needsP?(powered?"powered":"no power"):"no power needed")+"</span></div>";
@@ -10486,6 +10939,50 @@ function renderPanel(){
            ((m.state&&m.state.signed)?"Signed −8…7 ⇄":"Unsigned 0–F ⇄")+
            "</button></span>":"")+
         "</div>";
+    }else if(d.cat==="template"){
+      /* the template's own readouts, live: its hex/7-segment
+         displays and LEDs, which are also the output ports */
+      var rd=m._tpl||{leds:[],hex:[],seg:[]};
+      html+='<div class="mb-diagram mb-template">';
+      if(!panelInputs(d).length&&!panelOutputs(d).length){
+        html+='<span class="mb-const-note">self-contained template —'+
+          '<br>no ports to wire</span>';
+      }else{
+        if(rd.hex.length||rd.seg.length){
+          html+='<div class="tpl-displays">';
+          rd.hex.forEach(function(h){
+            html+='<span class="tpl-display"><span class="tpl-display-label">'+
+              escapeHtml(h.label)+'</span><span class="tpl-display-digit">'+
+              escapeHtml(h.text)+"</span></span>";
+          });
+          rd.seg.forEach(function(sg){
+            html+='<span class="tpl-display"><span class="tpl-display-label">'+
+              escapeHtml(sg.label)+'</span><span class="tpl-display-digit">'+
+              escapeHtml(sg.lit||"—")+"</span></span>";
+          });
+          html+="</div>";
+        }
+        if(rd.leds.length){
+          html+='<div class="tpl-leds">';
+          rd.leds.forEach(function(ld){
+            var ldefT=ledColorDefFor({ledColor:ld.ledColor||undefined});
+            var domeT=ld.state==="on"
+              ?"radial-gradient(circle at 38% 32%,"+ldefT.on[0]+","+
+                ldefT.on[1]+" 55%,"+ldefT.on[2]+")"
+              :"radial-gradient(circle at 38% 32%,"+ldefT.off[0]+","+
+                ldefT.off[1]+")";
+            html+='<span class="tpl-led"><span class="tpl-led-dot" '+
+              'aria-hidden="true" style="background:'+domeT+
+              (ld.state==="on"?";box-shadow:0 0 12px 4px "+ldefT.glow:"")+
+              '"></span>'+escapeHtml(ld.label)+
+              (ld.state==="on"?" 1":ld.state==="x"?" X":" 0")+"</span>";
+          });
+          html+="</div>";
+        }
+        html+='<span class="mb-const-note">template circuit inside ·'+
+          '<br>inputs left, outputs right</span>';
+      }
+      html+="</div>";
     }else{
       /* gates, chips, flip-flops, subcircuits, the 555: the same
          symbol / inside-peek the inspector draws, fed with this
