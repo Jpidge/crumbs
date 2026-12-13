@@ -5291,8 +5291,9 @@ var hover={hole:null,boardX:0,boardY:0,inside:false,clientX:0,clientY:0,pointerT
 var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function powerCompact(){
-  /* narrow stage: the charger shrinks to splice + leads at the rail
-     ends so it never eats board space */
+  /* narrow stage: the power source shrinks into the left gutter
+     so it never eats board space — shrinks, never disappears:
+     the wall block stays on stage at every width */
   return !!(svgEl&&svgEl.clientWidth&&svgEl.clientWidth<600);
 }
 function boardBoundsUnits(){
@@ -6605,6 +6606,31 @@ function pwrTag(cx,cy,angle,label){
     '<path d="M '+(cx-0.34)+' '+(cy+0.17)+' Q '+cx+' '+(cy+0.23)+' '+(cx+0.36)+' '+(cy+0.15)+
     '" fill="none" stroke="#37332a" stroke-width="0.035" stroke-linecap="round"/></g>';
 }
+function pwrWallBlock(on,compact){
+  /* The white wall block itself, prongs up. Full size on a wide
+     stage; on a narrow one it shrinks into the compact gutter
+     (bounds start at x=-3.55) the way the bench PSU and 9V do —
+     it is the thing feeding the rails, so it is never dropped
+     from the drawing just because the stage got narrow. */
+  if(compact){
+    return '<rect class="pwr-shadow" x="-3.38" y="-0.96" width="1.14" height="1.52" rx="0.22"/>'+
+      '<rect class="pwr-prong" x="-3.22" y="-1.46" width="0.12" height="0.34" rx="0.03"/>'+
+      '<rect class="pwr-prong" x="-2.72" y="-1.46" width="0.12" height="0.34" rx="0.03"/>'+
+      '<rect class="pwr-block" x="-3.48" y="-1.14" width="1.14" height="1.52" rx="0.22"/>'+
+      '<rect class="pwr-block-face" x="-3.32" y="-0.98" width="0.82" height="0.90" rx="0.15"/>'+
+      '<circle class="'+(on?"pwr-led-on":"pwr-led-off")+'" cx="-2.91" cy="-0.66" r="0.08"/>'+
+      '<text class="pwr-print" x="-2.91" y="-0.30" style="font-size:0.21px">5.1V</text>'+
+      '<text class="pwr-print" x="-2.91" y="-0.06" style="font-size:0.18px">USB</text>';
+  }
+  return '<rect class="pwr-shadow" x="-4.78" y="-0.82" width="1.52" height="2.02" rx="0.30"/>'+
+    '<rect class="pwr-prong" x="-4.58" y="-1.44" width="0.15" height="0.42" rx="0.04"/>'+
+    '<rect class="pwr-prong" x="-3.92" y="-1.44" width="0.15" height="0.42" rx="0.04"/>'+
+    '<rect class="pwr-block" x="-4.88" y="-1.06" width="1.52" height="2.02" rx="0.30"/>'+
+    '<rect class="pwr-block-face" x="-4.66" y="-0.84" width="1.08" height="1.20" rx="0.20"/>'+
+    '<circle class="'+(on?"pwr-led-on":"pwr-led-off")+'" cx="-4.12" cy="-0.42" r="0.09"/>'+
+    '<text class="pwr-print" x="-4.12" y="0.02" style="font-size:0.24px">5.1V ⎓ 2.1A</text>'+
+    '<text class="pwr-print" x="-4.12" y="0.30" style="font-size:0.20px">USB</text>';
+}
 function powerSkinSVG(){
   var on=state.power, compact=powerCompact(), s="";
   var redEnd=on?{x:0,y:0}:{x:-0.68,y:-0.50};
@@ -6619,21 +6645,15 @@ function powerSkinSVG(){
        re-tapes everything exactly as it was. */
     var redTip={x:-0.66,y:0.16}, blkTip={x:-0.74,y:1.14};
     if(compact){
-      s+=pwrLead("M -3.65 3.05 C -3.05 3.22 -2.85 3.30 -2.55 3.38","#e8e4da",0.30);
+      s+=pwrWallBlock(on,true);
+      s+=pwrLead("M -2.91 0.38 C -3.22 1.35 -3.12 2.45 -2.78 3.12","#e8e4da",0.30);
       s+=pwrLead("M -2.05 3.10 C -1.45 2.95 -0.92 1.15 "+(redTip.x-0.02)+" "+(redTip.y-0.58),"#d93a22",0.17);
       s+=pwrLead("M -2.02 3.42 C -1.30 3.60 -0.88 2.35 "+(blkTip.x-0.02)+" "+(blkTip.y-0.58),"#26262a",0.17);
       s+=pwrExposedSplice(-2.32,3.26,-10);
       s+=pwrFallenTape(-2.10,4.14,22,{x:-2.48,y:3.54});
-      s+=pwrTag(-2.55,2.56,-24,"+5V");
+      s+=pwrTag(-2.72,2.05,-18,"+5V");
     }else{
-      s+='<rect class="pwr-shadow" x="-4.78" y="-0.82" width="1.52" height="2.02" rx="0.30"/>';
-      s+='<rect class="pwr-prong" x="-4.58" y="-1.44" width="0.15" height="0.42" rx="0.04"/>';
-      s+='<rect class="pwr-prong" x="-3.92" y="-1.44" width="0.15" height="0.42" rx="0.04"/>';
-      s+='<rect class="pwr-block" x="-4.88" y="-1.06" width="1.52" height="2.02" rx="0.30"/>';
-      s+='<rect class="pwr-block-face" x="-4.66" y="-0.84" width="1.08" height="1.20" rx="0.20"/>';
-      s+='<circle class="pwr-led-off" cx="-4.12" cy="-0.42" r="0.09"/>';
-      s+='<text class="pwr-print" x="-4.12" y="0.02" style="font-size:0.24px">5.1V ⎓ 2.1A</text>';
-      s+='<text class="pwr-print" x="-4.12" y="0.30" style="font-size:0.20px">USB</text>';
+      s+=pwrWallBlock(on,false);
       s+=pwrLead("M -4.12 0.96 C -4.45 2.15 -4.05 3.20 -3.30 3.62","#e8e4da",0.30);
       s+=pwrLead("M -2.12 3.58 C -1.50 3.15 -0.95 1.20 "+(redTip.x-0.02)+" "+(redTip.y-0.58),"#d93a22",0.17);
       s+=pwrLead("M -2.08 3.92 C -1.35 3.95 -0.85 2.45 "+(blkTip.x-0.02)+" "+(blkTip.y-0.58),"#26262a",0.17);
@@ -6644,24 +6664,19 @@ function powerSkinSVG(){
     s+=pwrBareEnd(redTip.x,redTip.y,"#d93a22",18)+pwrBareEnd(blkTip.x,blkTip.y,"#26262a",12);
   }else if(state.powerSkin==="ducttape"){
     if(compact){
-      /* splice + leads only, cable entering from off-stage */
-      s+=pwrLead("M -3.65 3.05 C -3.05 3.15 -2.80 3.20 -2.42 3.28","#e8e4da",0.30);
+      /* wall block shrunk into the gutter, cable drooping from
+         it to the tape splice, leads on to the rail holes */
+      s+=pwrWallBlock(on,true);
+      s+=pwrLead("M -2.91 0.38 C -3.22 1.35 -3.12 2.45 -2.78 3.12","#e8e4da",0.30);
       s+=pwrLead("M -2.05 3.10 C -1.30 2.85 -0.55 1.70 "+(redEnd.x-0.03)+" "+(redEnd.y+0.30),"#d93a22",0.17);
       s+=pwrLead("M -2.02 3.42 C -1.20 3.55 -0.50 2.55 "+(blkEnd.x-0.02)+" "+(blkEnd.y+0.30),"#26262a",0.17);
       s+=pwrSplice(-2.32,3.26,-10);
-      s+=pwrTag(-2.55,2.42,-9,"+5V");
+      s+=pwrTag(-2.72,2.05,-13,"+5V");
       s+=pwrTapeBand(redEnd.x-0.16,redEnd.y+0.52,32);
       s+=pwrTapeBand(blkEnd.x-0.14,blkEnd.y+0.55,26);
     }else{
       /* white wall block in the stage corner, prongs up */
-      s+='<rect class="pwr-shadow" x="-4.78" y="-0.82" width="1.52" height="2.02" rx="0.30"/>';
-      s+='<rect class="pwr-prong" x="-4.58" y="-1.44" width="0.15" height="0.42" rx="0.04"/>';
-      s+='<rect class="pwr-prong" x="-3.92" y="-1.44" width="0.15" height="0.42" rx="0.04"/>';
-      s+='<rect class="pwr-block" x="-4.88" y="-1.06" width="1.52" height="2.02" rx="0.30"/>';
-      s+='<rect class="pwr-block-face" x="-4.66" y="-0.84" width="1.08" height="1.20" rx="0.20"/>';
-      s+='<circle class="'+(on?"pwr-led-on":"pwr-led-off")+'" cx="-4.12" cy="-0.42" r="0.09"/>';
-      s+='<text class="pwr-print" x="-4.12" y="0.02" style="font-size:0.24px">5.1V ⎓ 2.1A</text>';
-      s+='<text class="pwr-print" x="-4.12" y="0.30" style="font-size:0.20px">USB</text>';
+      s+=pwrWallBlock(on,false);
       /* spliced cable drooping from the block to the tape bundle */
       s+=pwrLead("M -4.12 0.96 C -4.38 2.05 -3.95 3.05 -3.18 3.52","#e8e4da",0.30);
       s+=pwrLead("M -2.12 3.58 C -1.32 3.18 -0.55 1.72 "+(redEnd.x-0.03)+" "+(redEnd.y+0.30),"#d93a22",0.17);
