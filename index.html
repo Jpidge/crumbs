@@ -796,6 +796,75 @@
   .wire-preview svg{display:block}
   @media (max-width:760px){ .opt-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))} }
 
+  /* ===== expert mode: finite bin, points, shop, smoke ===== */
+  .expert-bar{display:none;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:9px 12px;border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--trouble) 9%,var(--panel));
+    font-weight:800;font-size:13px;line-height:1.45}
+  .expert-bar.show{display:flex}
+  .expert-bar .xb-title{font-weight:900;white-space:nowrap}
+  .expert-bar .xb-stat{font-family:"IBM Plex Mono",monospace;font-weight:700;
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+    padding:2px 10px;white-space:nowrap}
+  .expert-bar .xb-stat.bad{color:var(--trouble)}
+  .expert-bar button{margin-left:auto;border:2px solid var(--high);background:var(--lime);
+    color:var(--lime-ink);border-radius:999px;font-family:inherit;font-weight:900;
+    padding:7px 14px;cursor:pointer;min-height:40px}
+  .part .stock-badge{flex:0 0 auto;margin-left:auto;font-family:"IBM Plex Mono",monospace;
+    font-weight:700;font-size:11.5px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:2px 8px;color:var(--ink);white-space:nowrap}
+  .part .stock-badge.out{color:#fff;background:var(--trouble);border-color:var(--trouble)}
+  .part.out-of-stock{opacity:.55}
+  .part.out-of-stock:hover{border-color:var(--trouble)}
+  .expert-stats{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 2px}
+  .expert-stats .xb-stat{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12.5px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+  .expert-stats .xb-stat.bad{color:var(--trouble)}
+  .opt:disabled{opacity:.5;cursor:default}
+  .opt:disabled:hover{border-color:var(--line)}
+  .shop-cat{margin:14px 0 6px;font-size:12px;font-weight:900;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--muted)}
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  @media (max-width:560px){ .shop-grid{grid-template-columns:1fr} }
+  .shop-row{display:flex;align-items:center;gap:8px;border:2px solid var(--line);
+    background:var(--chipbtn);border-radius:14px;padding:7px 8px;min-width:0}
+  .shop-row .ic{flex:0 0 27px;height:27px;display:grid;place-items:center;
+    border-radius:9px;color:#fff;font-weight:900}
+  .shop-row .shop-meta{flex:1;min-width:0}
+  .shop-row .nm{font-weight:900;font-size:12.5px;line-height:1.1;overflow-wrap:break-word}
+  .shop-row .sb{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.2}
+  .shop-row .sb .out{color:var(--trouble)}
+  .shop-buy{flex:0 0 auto;border:2px solid var(--high);background:var(--lime);
+    color:var(--lime-ink);border-radius:11px;font-family:inherit;font-weight:900;
+    font-size:12.5px;padding:8px 11px;cursor:pointer;min-height:44px;white-space:nowrap}
+  .shop-buy:disabled{opacity:.4;cursor:default}
+  .ship-note{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12.5px;
+    background:color-mix(in srgb,var(--amber) 16%,transparent);
+    border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);
+    border-radius:11px;padding:7px 10px;margin:8px 0 0}
+  .fried-note{background:color-mix(in srgb,var(--trouble) 16%,transparent);
+    border:1px solid color-mix(in srgb,var(--trouble) 50%,transparent);
+    border-radius:11px;padding:8px 11px;font-size:13px;font-weight:800;
+    line-height:1.5;margin:0 0 10px}
+  .charred-overlay{fill:rgba(12,9,7,.74);pointer-events:none}
+  .char-crack{stroke:rgba(0,0,0,.85);stroke-width:.045;stroke-linecap:round;pointer-events:none}
+  .fried-label{font-family:var(--font-mono);font-weight:700;fill:#ff9a86;
+    text-anchor:middle;dominant-baseline:central;letter-spacing:.08em;pointer-events:none}
+  .hot-glow{fill:rgba(255,90,40,.38);pointer-events:none;
+    animation:hot-pulse .7s ease-in-out infinite alternate}
+  @keyframes hot-pulse{from{opacity:.45}to{opacity:1}}
+  .smoke-puff{fill:rgba(45,42,40,.6);pointer-events:none;opacity:0;
+    transform-box:fill-box;transform-origin:center;
+    animation:smoke-rise 2.8s ease-out infinite}
+  @keyframes smoke-rise{
+    0%{opacity:0;transform:translate(0,0) scale(.55)}
+    18%{opacity:.75}
+    100%{opacity:0;transform:translate(.22px,-1.35px) scale(1.5)}}
+  @media (prefers-reduced-motion: reduce){
+    .smoke-puff{animation:none;opacity:.55}
+    .hot-glow{animation:none;opacity:.8}
+  }
+
   /* ===== power source: the thing feeding the rails ===== */
   .crumb-dots i.lit.dim{background:#4a4234;box-shadow:inset 0 0 0 .045em #5a4f3d}
   #powerLayer{cursor:pointer}
@@ -946,9 +1015,10 @@
         <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
         <button class="tool-btn" id="zoomOut" aria-label="Zoom out">−</button>
         <button class="tool-btn" id="zoomFit" title="Reset pan and zoom so the whole board is in view">Fit board</button>
-        <button class="tool-btn" id="settingsBtn" aria-haspopup="dialog" title="Power source, LED colour, palette, board colour, wire style and pin labels">⚙ Settings</button>
+        <button class="tool-btn" id="settingsBtn" aria-haspopup="dialog" title="Power source, LED colour, palette, board colour, wire style, pin labels and expert mode">⚙ Settings</button>
         <button class="tool-btn" id="zoomIn" aria-label="Zoom in">＋</button>
       </div>
+      <div class="expert-bar" id="expertBar" aria-live="polite"></div>
       <div class="lesson-bar" id="lessonBar" aria-live="polite"></div>
       <div class="stage">
         <svg id="board" role="img" width="972" height="800" viewBox="-1.65 -1.5 24.3 20" aria-label="Rendered breadboard. Use the parts palette to place components, Wire mode to connect holes, and click switches and tie caps to flip them. Component states are also listed in the inspector panel." preserveAspectRatio="xMidYMid meet">
@@ -1017,6 +1087,7 @@
           <li><b>Wires move.</b> Tap a wire and its ends bloom into big handles: drag a handle (the plug floats above your finger so you can see the hole), or tap a handle then tap a destination hole. Dragging the wire body slides the whole wire.</li>
           <li><b>Wires stick to pins.</b> Drag a part and every wire plugged into one of its pin strips follows live, re-routing as it goes; rotating a part carries its wires too, and power jumpers travel to the matching rail. One wire per hole still holds: a following plug whose landing hole is taken takes the nearest free hole in the same strip, and a spot with no free hole at all is blocked — the part stays at its last clear position instead of tearing wires loose.</li>
           <li>Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin.</li>
+          <li><b>Expert mode is the game layer</b> (Settings, off by default — normal mode is unlimited and nothing dies). On, the palette shows your finite bin: placing a part takes one out, removing a healthy part you placed puts it back, and an empty bin blocks placement until you buy more with points in the Expert shop. Parts fry permanently, smoke and all: reversed power on a chip, the Dollar-Store 9V feeding 74-series parts, an output shorted to the opposite rail or fighting another output (it gets hot and warns you first — fix it within a couple of seconds), or an LED straight across the rails with no resistor. A fried part is scrap: removing it doesn't restock. Lessons pay 30 points each, first loading a template in Expert pays 5, and replacements cost points by part class. Cruelties are optional extra suffering: Shipping Delay makes bought parts take 30 seconds to arrive, and MB102 Jumper 3.3V leaves chips undervolted and sulking whenever the MB102 is feeding the rails. Parts already on the board when you enable Expert, and template/lesson starters, aren't from your bin — removing them doesn't restock, but they can still fry. Module-panel boards aren't stocked yet. Turning Expert off returns to unlimited placement, but fried parts stay dead — remove them and place a replacement. Dollar-Store 9V Sag and Floating Clear are listed as coming cruelties in Settings (the 74LS173 CLR already floats high and holds the register cleared, bench-true). Your bin, points and fried count are kept separately from the circuit.</li>
           <li>Keys: <kbd>V</kbd> select · <kbd>W</kbd> wire · <kbd>R</kbd> rotate · <kbd>Del</kbd> remove · <kbd>Esc</kbd> cancel · <kbd>F</kbd> fit · scroll or pinch to zoom, drag empty board to pan.</li>
         </ul>
       </details>
@@ -1126,7 +1197,7 @@
     <h3 id="settingsTitle">Settings</h3>
     <button class="tool-btn" id="settingsClose">Done</button>
   </div>
-  <p>Power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON.</p>
+  <p>Power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
   <h4>Power source</h4>
   <p class="set-note">What feeds the rails, sitting at the left edge of the board. Tap it on the board to plug in or unplug — unplugged, the rails float and chips go dark.</p>
   <div class="opt-grid" id="powerOpts" role="group" aria-label="Power source"></div>
@@ -1145,6 +1216,9 @@
   <h4>Pin labels</h4>
   <p class="set-note">Small pin names printed inside each chip, beside the pin they name — 1A, 1B, 1Y, VCC, GND. With labels on, that's the whole story — no hover tooltip. Turn them off and hovering or pressing a hole shows just its pin name.</p>
   <div class="opt-grid" id="pinLabelOpts" role="group" aria-label="Pin labels"></div>
+  <h4>Expert mode</h4>
+  <p class="set-note">The game layer. Off (the default), parts are unlimited and nothing can die. On, you get a finite parts bin, points, a shop — and parts that fry for real: reversed power, a dollar-store 9V feeding 74-series chips, an output shorted to a rail or fighting another output, an LED straight across the rails. Enabling it checks the board exactly as it sits. Your expert profile (bin, points, fried count) is kept separately from your circuit.</p>
+  <div id="expertOpts"></div>
 </dialog>
 
 <section class="editor" id="subEditor" hidden aria-label="Subcircuit editor">
@@ -3249,10 +3323,10 @@ var POWER_SKINS={
 function setPowerSkin(key,announce){
   if(!POWER_SKINS[key]) return;
   state.powerSkin=key; scheduleAutosave();
-  renderDynamic();
+  if(expertOn()) afterChange(true); else renderDynamic();
   if(typeof renderPanel==="function") renderPanel();
   buildSettings();
-  if(announce) toast(POWER_SKINS[key].name+" feeding the rails.");
+  if(announce&&!(expertOn()&&expertLastFried)) toast(POWER_SKINS[key].name+" feeding the rails.");
 }
 /* LED colours: on = lit dome gradient (highlight, body, deep edge),
    off = unlit tinted dome, glow = the bloom around a lit LED.
@@ -3374,6 +3448,7 @@ function setLedColor(key,announce){
 function togglePower(){
   state.power=!state.power;
   afterChange(true);
+  if(expertLastFried) return; /* the fry toast names the cause */
   if(state.power)
     toast(state.powerSkin==="ninevolt"
       ?"9V snapped on — rails live, voltage optimistic."
@@ -3495,6 +3570,7 @@ function buildSettings(){
       });
     });
   }
+  buildExpertSettings();
 }
 function setPinLabels(on,announce){
   state.pinLabels=!!on; scheduleAutosave();
@@ -3506,6 +3582,612 @@ function setPinLabels(on,announce){
     ?"Pin labels on — names inside every chip, beside their pins."
     :"Pin labels off — hover or press a hole to see just its pin name.");
 }
+
+
+
+/* ---------- expert mode: the game layer ----------
+   Off by default; normal mode is completely unaffected (unlimited
+   parts, nothing dies). On, placing a palette part takes one from
+   a finite bin, removing a healthy part you placed returns it,
+   and abuse fries parts permanently: reversed power, the
+   dollar-store 9V feeding 74-series chips, an output shorted to
+   the opposite rail or fighting another output (hot first, with
+   a warning — a couple of seconds to fix it), an LED straight
+   across the rails. Points come from lessons (30 each) and first
+   loading a template in Expert (5); the shop sells replacements
+   by part class. Cruelties: Shipping Delay (bought parts arrive
+   after 30 s) and MB102 Jumper 3.3V (chips undervolted and
+   sulking while the MB102 feeds the rails). The profile lives in
+   its own localStorage key, separate from the circuit autosave.
+   Parts already on the board when Expert is enabled, and
+   template/lesson starters, are not from the bin: removing them
+   does not restock, but they can still fry. Module-panel boards
+   are not stocked in this slice. */
+var EXPERT_KEY="crumbs.expert.v1";
+var EXPERT_LESSON_POINTS=30, EXPERT_TEMPLATE_POINTS=5, EXPERT_SHIP_MS=30000;
+var EXPERT_STARTER={switch:6,push:4,led:8,constant:8,clock:2,seg7:2,
+  hexdisp:2,dip4:3,dip8:2,dff:3,timer555:2};
+var EXPERT_PRICE={switch:8,push:8,led:5,constant:5,clock:15,seg7:20,
+  hexdisp:20,dip4:12,dip8:16,dff:18,timer555:15,
+  "74LS173":30,"74LS245":35,"74LS161":35,"74LS283":35,"74LS189":40};
+function expertDefaultProfile(){
+  return {on:false,points:100,inventory:{},friedCount:0,
+    lessonsPaid:{},templatesPaid:{},
+    cruelties:{shipping:false,mb102:false},pending:[],boardOwned:{}};
+}
+var expertProfile=(function(){
+  var p=expertDefaultProfile();
+  try{
+    var raw=localStorage.getItem(EXPERT_KEY);
+    if(raw){
+      var s=JSON.parse(raw);
+      if(s&&typeof s==="object"){
+        p.on=!!s.on;
+        if(typeof s.points==="number"&&isFinite(s.points)) p.points=Math.max(0,Math.floor(s.points));
+        if(s.inventory&&typeof s.inventory==="object") p.inventory=s.inventory;
+        if(typeof s.friedCount==="number"&&isFinite(s.friedCount)) p.friedCount=Math.max(0,Math.floor(s.friedCount));
+        if(s.lessonsPaid&&typeof s.lessonsPaid==="object") p.lessonsPaid=s.lessonsPaid;
+        if(s.templatesPaid&&typeof s.templatesPaid==="object") p.templatesPaid=s.templatesPaid;
+        if(s.cruelties&&typeof s.cruelties==="object"){
+          p.cruelties.shipping=!!s.cruelties.shipping;
+          p.cruelties.mb102=!!s.cruelties.mb102;
+        }
+        if(Array.isArray(s.pending)) p.pending=s.pending.filter(function(x){
+          return x&&typeof x.type==="string"&&typeof x.arriveAt==="number"; });
+        if(s.boardOwned&&typeof s.boardOwned==="object") p.boardOwned=s.boardOwned;
+      }
+    }
+  }catch(err){}
+  return p;
+})();
+function expertSave(){
+  try{ localStorage.setItem(EXPERT_KEY,JSON.stringify(expertProfile)); }catch(err){}
+}
+function expertOn(){ return !!expertProfile.on; }
+/* one bin entry per gate, whatever its input-count option */
+function expertBaseType(type){
+  var d=DEFS[type];
+  return (d&&d.cat==="gate")?"gate-"+d.gate:type;
+}
+function expertPaletteTypes(){
+  return Object.keys(DEFS).filter(function(t){
+    var d=DEFS[t];
+    return !d.hidden&&["io","gate","seq","chip","sub"].indexOf(d.cat)>=0;
+  });
+}
+function expertStarterFor(type){
+  if(EXPERT_STARTER[type]!==undefined) return EXPERT_STARTER[type];
+  var cat=DEFS[type]?DEFS[type].cat:"io";
+  return cat==="gate"?6:cat==="chip"?3:cat==="sub"?2:4;
+}
+function expertPriceFor(type){
+  var base=expertBaseType(type);
+  if(EXPERT_PRICE[base]!==undefined) return EXPERT_PRICE[base];
+  var cat=DEFS[base]?DEFS[base].cat:"io";
+  return cat==="gate"?10:cat==="chip"?25:cat==="sub"?30:10;
+}
+function ensureExpertStock(){
+  expertPaletteTypes().forEach(function(t){
+    var base=expertBaseType(t), v=expertProfile.inventory[base];
+    if(typeof v!=="number"||!isFinite(v))
+      expertProfile.inventory[base]=expertStarterFor(base);
+  });
+}
+function expertStock(type){
+  ensureExpertStock();
+  return expertProfile.inventory[expertBaseType(type)]||0;
+}
+function expertOutToast(type){
+  var base=expertBaseType(type), d=DEFS[base];
+  toast("Out of "+(d?d.label:base)+" in your bin — buy one for "+
+    expertPriceFor(base)+" pts in Settings → Expert shop, or remove a "+
+    "healthy one you placed to restock.");
+}
+/* placing from the palette / duplicate / first-free-slot consumes;
+   templates, lessons and panel boards do not */
+function expertConsume(type){
+  if(!expertOn()) return true;
+  ensureExpertStock();
+  var base=expertBaseType(type);
+  if((expertProfile.inventory[base]||0)<=0){ expertOutToast(base); return false; }
+  expertProfile.inventory[base]--;
+  expertSave(); refreshPalette(); renderExpertBar();
+  return true;
+}
+function expertMarkOwned(comp){
+  if(!expertOn()||!comp) return;
+  comp.expertOwned=true;
+  expertProfile.boardOwned[comp.id]={type:expertBaseType(comp.type),fried:false};
+  expertSave();
+}
+/* Ledger reconciliation: a bin part that leaves the board healthy
+   (remove, clear, template load, resize, undo) goes back in the
+   bin; a fried one is scrap and does not. A bin part that comes
+   back via undo/restore is taken out of the bin again. */
+function expertReconcileBoard(){
+  if(!expertOn()) return;
+  ensureExpertStock();
+  var changed=false, present={}, refunds={};
+  state.components.forEach(function(c){
+    present[c.id]=c;
+    if(c.expertOwned&&!expertProfile.boardOwned[c.id]){
+      var base=expertBaseType(c.type);
+      if((expertProfile.inventory[base]||0)>0) expertProfile.inventory[base]--;
+      expertProfile.boardOwned[c.id]={type:base,fried:!!c.fried};
+      changed=true;
+    }
+    var led=expertProfile.boardOwned[c.id];
+    if(led&&led.fried&&!c.fried){ led.fried=false; changed=true; }
+    if(led&&c.fried&&!led.fried){ led.fried=true; changed=true; }
+  });
+  Object.keys(expertProfile.boardOwned).forEach(function(id){
+    if(present[id]) return;
+    var led=expertProfile.boardOwned[id];
+    if(led&&!led.fried){
+      expertProfile.inventory[led.type]=(expertProfile.inventory[led.type]||0)+1;
+      refunds[led.type]=(refunds[led.type]||0)+1;
+    }
+    delete expertProfile.boardOwned[id];
+    changed=true;
+  });
+  if(changed){
+    expertSave(); refreshPalette(); renderExpertBar();
+    var dlg=document.getElementById("settingsDialog");
+    if(dlg&&dlg.open) buildExpertSettings();
+    var refundTypes=Object.keys(refunds);
+    if(refundTypes.length)
+      toast("Back in your bin: "+refundTypes.map(function(t){
+        return (DEFS[t]?DEFS[t].label:t)+" ×"+refunds[t];
+      }).join(", ")+".");
+  }
+}
+function expertUndervolt(){
+  return expertOn()&&expertProfile.cruelties.mb102&&
+    state.powerSkin==="mb102"&&state.power;
+}
+function expertFryable(d){
+  return d&&(d.cat==="chip"||d.cat==="sub"||d.cat==="gate"||d.cat==="seq");
+}
+var expertHeat={}, expertHeatLast=0, expertHeatTimer=null, expertLastFried=0;
+function expertFryCheck(){
+  expertLastFried=0;
+  expertDeliverShipments();
+  if(!expertOn()) return false;
+  expertReconcileBoard();
+  var now=Date.now();
+  var dt=expertHeatLast?Math.min(1000,now-expertHeatLast):0;
+  expertHeatLast=now;
+  /* drivers grouped by net root, so a fight names its fighters */
+  var byRoot={};
+  if(sim.drivers&&sim.rootOf) Object.keys(sim.drivers).forEach(function(key){
+    var drv=sim.drivers[key];
+    if(drv.value!=="0"&&drv.value!=="1") return;
+    var root=sim.rootOf(drv.net);
+    var colon=key.indexOf(":");
+    var entry={value:drv.value,rail:colon<0,
+      compId:colon>0?+key.slice(0,colon):null,
+      pin:colon>0?key.slice(colon+1):null};
+    (byRoot[root]=byRoot[root]||[]).push(entry);
+  });
+  var abuse={}; /* compId -> {instant:cause} | {fight:cause} */
+  var plusRoots={}, minusRoots={};
+  if(sim.rootOf){
+    plusRoots[sim.rootOf("railTopPlus")]=true;
+    plusRoots[sim.rootOf("railBottomPlus")]=true;
+    minusRoots[sim.rootOf("railTopMinus")]=true;
+    minusRoots[sim.rootOf("railBottomMinus")]=true;
+  }
+  state.components.forEach(function(comp){
+    if(comp.fried) return;
+    var d=DEFS[comp.type]; if(!d) return;
+    var pv=sim.pinValue[comp.id]||{};
+    if(d.needsPower&&(comp.dy||0)===0){
+      if(pv.VCC==="0"&&pv.GND==="1")
+        abuse[comp.id]={instant:"reversed power — VCC sat at 0 and GND at 1"};
+      else if(d.cat==="chip"&&state.power&&state.powerSkin==="ninevolt"&&
+              pv.VCC==="1"&&pv.GND==="0")
+        abuse[comp.id]={instant:"9V overvoltage — a dollar-store 9V feeding a 5V 74-series chip"};
+    }
+    if(comp.type==="led"&&state.power&&sim.rootOf){
+      var pinA=d.pins.filter(function(p){return p.name==="A";})[0];
+      var pinK=d.pins.filter(function(p){return p.name==="K";})[0];
+      var rootA=sim.rootOf(holeNetId(pinHole(comp,pinA)));
+      var rootK=sim.rootOf(holeNetId(pinHole(comp,pinK)));
+      var railsShorted=Object.keys(plusRoots).some(function(r){ return minusRoots[r]; });
+      if(!railsShorted){
+        if(plusRoots[rootA]&&minusRoots[rootK])
+          abuse[comp.id]={instant:"LED straight across the rails with no resistor — full rail current through the die"};
+        else if(minusRoots[rootA]&&plusRoots[rootK])
+          abuse[comp.id]={instant:"LED reverse-biased straight across the rails"};
+      }
+    }
+  });
+  Object.keys(byRoot).forEach(function(root){
+    var ds=byRoot[root];
+    var has0=ds.some(function(x){return x.value==="0";});
+    var has1=ds.some(function(x){return x.value==="1";});
+    if(!(has0&&has1)) return;
+    ds.forEach(function(entry){
+      if(entry.rail||!entry.compId) return;
+      var comp=compById(entry.compId);
+      if(!comp||comp.fried||abuse[comp.id]) return;
+      var d=DEFS[comp.type];
+      if(!expertFryable(d)) return;
+      if(d.needsPower&&(comp.dy||0)!==0) return; /* mis-seated: warned already */
+      var oppRail=ds.some(function(o){ return o.rail&&o.value!==entry.value; });
+      abuse[comp.id]={fight:oppRail
+        ?"output "+entry.pin+" shorted to the "+(entry.value==="1"?"−":"+")+" rail"
+        :"output "+entry.pin+" fighting another output head-on"};
+    });
+  });
+  var friedNow=[], hotAny=false;
+  state.components.forEach(function(comp){
+    if(comp.fried){ delete expertHeat[comp.id]; comp._hot=false; return; }
+    var ab=abuse[comp.id];
+    if(ab&&ab.instant){ friedNow.push({comp:comp,cause:ab.instant}); return; }
+    var heat=expertHeat[comp.id]||
+      (expertHeat[comp.id]={ms:0,warned:false,wasFighting:false,cause:""});
+    if(ab&&ab.fight){
+      hotAny=true;
+      if(heat.wasFighting) heat.ms+=dt;
+      heat.wasFighting=true; heat.cause=ab.fight; comp._hot=true;
+      if(heat.ms>=2000){
+        friedNow.push({comp:comp,cause:ab.fight+" for two seconds"});
+        delete expertHeat[comp.id]; comp._hot=false;
+      }else if(!heat.warned){
+        heat.warned=true;
+        toast("⚠ "+comp.label+" is getting hot — "+ab.fight+
+          ". Fix it within a couple of seconds or it fries.");
+      }
+    }else{
+      heat.wasFighting=false;
+      heat.ms=Math.max(0,heat.ms-dt*0.5);
+      comp._hot=heat.ms>250;
+      if(comp._hot) hotAny=true;
+      if(heat.ms===0){ heat.warned=false; comp._hot=false; }
+    }
+  });
+  if(friedNow.length){
+    friedNow.forEach(function(f){
+      f.comp.fried=true; f.comp.friedCause=f.cause; f.comp._hot=false;
+      delete expertHeat[f.comp.id];
+      expertProfile.friedCount++;
+      var led=expertProfile.boardOwned[f.comp.id];
+      if(led) led.fried=true;
+    });
+    expertLastFried=friedNow.length;
+    expertSave(); renderExpertBar();
+    if(friedNow.length===1){
+      var f0=friedNow[0];
+      toast("💨 "+f0.comp.label+" ("+DEFS[f0.comp.type].label+") fried — "+
+        f0.cause+". Dead permanently; remove it and place a replacement "+
+        "(Settings → Expert shop restocks your bin).");
+    }else{
+      toast("💨 "+friedNow.map(function(f){return f.comp.label;}).join(", ")+
+        " fried — "+friedNow.map(function(f){
+          return f.comp.label+": "+f.cause; }).join("; ")+
+        ". Dead permanently; replacements are in Settings → Expert shop.");
+    }
+  }
+  if(hotAny&&!expertHeatTimer){
+    expertHeatTimer=setTimeout(function(){
+      expertHeatTimer=null;
+      if(expertOn()) afterChange(false);
+    },400);
+  }
+  return friedNow.length>0;
+}
+/* warnings that must survive the final simulate() of a change */
+function expertAnnotateWarnings(){
+  state.components.slice().reverse().forEach(function(comp){
+    if(comp.fried)
+      sim.warnings.unshift(comp.label+" ("+DEFS[comp.type].label+
+        ") is fried — "+(comp.friedCause||"abuse")+
+        ". It's dead: remove it and place a replacement from your bin "+
+        "(Settings → Expert shop restocks). Removing it does not restock — it's scrap.");
+    else if(comp._hot&&expertHeat[comp.id])
+      sim.warnings.unshift(comp.label+" is getting hot — "+
+        expertHeat[comp.id].cause+". Fix it now or it fries.");
+  });
+  if(expertUndervolt()&&state.components.some(function(c){
+       return DEFS[c.type]&&DEFS[c.type].needsPower; }))
+    sim.warnings.unshift("MB102 jumper is on 3.3V — below TTL spec. "+
+      "Chips are sulking: outputs disconnected until the jumper reads 5V "+
+      "(turn the cruelty off in Settings → Expert mode).");
+  sim.warnings=sim.warnings.filter(function(w,i){
+    return sim.warnings.indexOf(w)===i; }).slice(0,8);
+}
+function expertLessonAward(id){
+  if(!expertOn()||expertProfile.lessonsPaid[id]) return 0;
+  expertProfile.lessonsPaid[id]=true;
+  expertProfile.points+=EXPERT_LESSON_POINTS;
+  expertSave(); renderExpertBar();
+  return EXPERT_LESSON_POINTS;
+}
+function expertBackPayLessons(){
+  if(typeof LESSONS==="undefined"||typeof lessonProgress==="undefined"||
+     !lessonProgress||!lessonProgress.done) return 0;
+  var total=0;
+  LESSONS.forEach(function(l){
+    if(lessonProgress.done[l.id]&&!expertProfile.lessonsPaid[l.id]){
+      expertProfile.lessonsPaid[l.id]=true;
+      total+=EXPERT_LESSON_POINTS;
+    }
+  });
+  if(total){ expertProfile.points+=total; expertSave(); }
+  return total;
+}
+function expertTemplateAward(key){
+  if(!expertOn()||key==="blank"||expertProfile.templatesPaid[key]) return 0;
+  expertProfile.templatesPaid[key]=true;
+  expertProfile.points+=EXPERT_TEMPLATE_POINTS;
+  expertSave(); renderExpertBar();
+  return EXPERT_TEMPLATE_POINTS;
+}
+function setExpert(on){
+  on=!!on;
+  if(on===expertProfile.on){ buildExpertSettings(); return; }
+  expertProfile.on=on;
+  if(on){
+    ensureExpertStock();
+    var back=expertBackPayLessons();
+    expertSave(); refreshPalette(); renderExpertBar(); buildExpertSettings();
+    afterChange(true); /* the board as it sits is checked — abuse fries */
+    if(!expertLastFried)
+      toast("Expert mode on — finite bin, real consequences. "+
+        (back?"Lessons already done paid out +"+back+" pts. ":"")+
+        "You have "+expertProfile.points+" pts; the shop is in Settings.");
+  }else{
+    state.components.forEach(function(c){ c._hot=false; });
+    expertHeat={};
+    expertSave(); refreshPalette(); renderExpertBar(); buildExpertSettings();
+    afterChange(true);
+    toast("Expert mode off — unlimited parts again. Fried parts stay "+
+      "dead; remove them when you're ready. Your bin, points and fried "+
+      "count are kept for next time.");
+  }
+}
+function setCruelty(key,on){
+  if(key!=="shipping"&&key!=="mb102") return;
+  expertProfile.cruelties[key]=!!on;
+  expertSave(); buildExpertSettings(); renderExpertBar();
+  if(key==="mb102"){
+    afterChange(true);
+    toast(on?"Cruelty on: the MB102 jumper sits on 3.3V. Chips sulk "+
+             "whenever the MB102 feeds the rails."
+           :"MB102 jumper back on 5V. Check the jumper. Always check the jumper.");
+  }else{
+    toast(on?"Cruelty on: bought parts ship slowly — 30 seconds in transit."
+           :"Shipping delay off — bought parts land in the bin at once.");
+  }
+}
+function expertBuy(type){
+  if(!expertOn()) return;
+  ensureExpertStock();
+  var base=expertBaseType(type), d=DEFS[base];
+  if(!d) return;
+  var price=expertPriceFor(base);
+  if(expertProfile.points<price){
+    toast("Not enough points for a "+d.label+" — it costs "+price+
+      " pts and you have "+expertProfile.points+
+      ". Lessons pay "+EXPERT_LESSON_POINTS+" pts each.");
+    return;
+  }
+  expertProfile.points-=price;
+  if(expertProfile.cruelties.shipping){
+    expertProfile.pending.push({type:base,arriveAt:Date.now()+EXPERT_SHIP_MS});
+    expertSave(); refreshPalette(); renderExpertBar(); buildExpertSettings();
+    toast("Ordered a "+d.label+" for "+price+" pts — shipping delay: "+
+      "arrives in "+(EXPERT_SHIP_MS/1000)+"s. Points left: "+
+      expertProfile.points+".");
+  }else{
+    expertProfile.inventory[base]=(expertProfile.inventory[base]||0)+1;
+    expertSave(); refreshPalette(); renderExpertBar(); buildExpertSettings();
+    toast(d.label+" added to your bin (×"+expertProfile.inventory[base]+
+      " now) for "+price+" pts. Points left: "+expertProfile.points+".");
+  }
+}
+var expertResetArmedAt=0;
+function expertResetProfile(){
+  var now=Date.now();
+  if(now-expertResetArmedAt>5000){
+    expertResetArmedAt=now; buildExpertSettings();
+    toast("Reset your expert profile? Tap the reset button again within "+
+      "5 seconds — bin, points, fried count and cruelties go back to a "+
+      "fresh start.");
+    return;
+  }
+  expertResetArmedAt=0;
+  var wasOn=expertProfile.on;
+  expertProfile=expertDefaultProfile();
+  expertProfile.on=wasOn;
+  /* lessons already done stay paid — a reset is a fresh start,
+     not a points refill */
+  if(typeof LESSONS!=="undefined"&&typeof lessonProgress!=="undefined"&&
+     lessonProgress&&lessonProgress.done)
+    LESSONS.forEach(function(l){
+      if(lessonProgress.done[l.id]) expertProfile.lessonsPaid[l.id]=true;
+    });
+  state.components.forEach(function(c){
+    delete c.expertOwned; c._hot=false; /* fried stays fried */
+  });
+  expertHeat={};
+  ensureExpertStock(); expertSave();
+  refreshPalette(); renderExpertBar(); buildExpertSettings();
+  afterChange(true);
+  toast("Expert profile reset — fresh bin, "+expertProfile.points+
+    " points, fried count zero."+(wasOn?" Expert mode stays on.":""));
+}
+function renderExpertBar(){
+  var bar=document.getElementById("expertBar");
+  if(!bar) return;
+  if(!expertOn()){ bar.className="expert-bar"; bar.innerHTML=""; return; }
+  ensureExpertStock();
+  var html='<span class="xb-title">Expert mode</span>'+
+    '<span class="xb-stat">'+expertProfile.points+' pts</span>'+
+    '<span class="xb-stat'+(expertProfile.friedCount?' bad':'')+'">fried '+
+      expertProfile.friedCount+'</span>';
+  if(expertProfile.pending.length){
+    var p=expertProfile.pending[0], d=DEFS[p.type];
+    html+='<span class="xb-stat">📦 '+(d?escapeHtml(d.label):escapeHtml(p.type))+
+      ' arrives in <span data-expert-countdown="'+p.arriveAt+'">'+
+      Math.max(0,Math.ceil((p.arriveAt-Date.now())/1000))+'s</span>'+
+      (expertProfile.pending.length>1
+        ?' +'+(expertProfile.pending.length-1)+' more':'')+'</span>';
+  }
+  html+='<span>Finite bin — parts fry for real.</span>'+
+    '<button type="button" id="expertShopBtn">Shop / cruelties</button>';
+  bar.className="expert-bar show";
+  bar.innerHTML=html;
+  document.getElementById("expertShopBtn").addEventListener("click",openExpertShop);
+}
+function openExpertShop(){
+  buildSettings();
+  var dlg=document.getElementById("settingsDialog");
+  if(dlg&&!dlg.open) dlg.showModal();
+  var host=document.getElementById("expertOpts");
+  if(host) setTimeout(function(){
+    host.scrollIntoView({block:"start",behavior:"smooth"});
+  },60);
+}
+function buildExpertSettings(){
+  var host=document.getElementById("expertOpts");
+  if(!host) return;
+  ensureExpertStock();
+  var on=expertOn();
+  var html='<div class="opt-grid" role="group" aria-label="Expert mode">';
+  html+='<button class="opt'+(!on?" sel":"")+'" data-expert-toggle="off" '+
+    'aria-pressed="'+(!on)+'"><span class="opt-name">Expert off</span>'+
+    '<span class="opt-desc">Unlimited parts, nothing dies. The sandbox as it always was.</span>'+
+    '<span class="opt-check">'+(!on?"● In use":"")+'</span></button>';
+  html+='<button class="opt'+(on?" sel":"")+'" data-expert-toggle="on" '+
+    'aria-pressed="'+on+'"><span class="opt-name">Expert on</span>'+
+    '<span class="opt-desc">Finite bin, points, a shop, and parts that fry: reversed power, 9V into 74-series, shorted or fighting outputs, LEDs across the rails.</span>'+
+    '<span class="opt-check">'+(on?"● In use":"")+'</span></button></div>';
+  html+='<div class="expert-stats"><span class="xb-stat">'+
+    expertProfile.points+' pts</span><span class="xb-stat'+
+    (expertProfile.friedCount?' bad':'')+'">fried '+
+    expertProfile.friedCount+'</span></div>';
+  if(on){
+    var ship=expertProfile.cruelties.shipping, mb=expertProfile.cruelties.mb102;
+    html+='<h4>Cruelties</h4><p class="set-note">Optional extra suffering, '+
+      'expert only. Two are simulated honestly; two are still on the bench.</p>'+
+      '<div class="opt-grid" role="group" aria-label="Cruelties">';
+    html+='<button class="opt'+(ship?" sel":"")+'" data-cruelty="shipping" '+
+      'aria-pressed="'+ship+'"><span class="opt-name">Shipping Delay</span>'+
+      '<span class="opt-desc">Bought parts take '+(EXPERT_SHIP_MS/1000)+
+      ' seconds to arrive, countdown and all. Plan your spares.</span>'+
+      '<span class="opt-check">'+(ship?"● On":"Off")+'</span></button>';
+    html+='<button class="opt'+(mb?" sel":"")+'" data-cruelty="mb102" '+
+      'aria-pressed="'+mb+'"><span class="opt-name">MB102 Jumper 3.3V</span>'+
+      '<span class="opt-desc">The jumper sits on 3.3V. Whenever the MB102 feeds the rails, chips are undervolted and their outputs disconnect.</span>'+
+      '<span class="opt-check">'+(mb?"● On":"Off")+'</span></button>';
+    html+='<button class="opt" disabled><span class="opt-name">Dollar-Store 9V Sag</span>'+
+      '<span class="opt-desc">Coming — the 9V already fries 74-series parts outright in Expert; sagging under load is next.</span>'+
+      '<span class="opt-check">Coming</span></button>';
+    html+='<button class="opt" disabled><span class="opt-name">Floating Clear</span>'+
+      '<span class="opt-desc">Coming as a toggle — the 74LS173 CLR already floats high and holds the register cleared, exactly like the bench.</span>'+
+      '<span class="opt-check">Coming</span></button></div>';
+    if(expertProfile.pending.length){
+      html+='<p class="ship-note">📦 In transit: '+
+        expertProfile.pending.map(function(p){
+          var d=DEFS[p.type];
+          return escapeHtml(d?d.label:p.type)+' — <span data-expert-countdown="'+
+            p.arriveAt+'">'+Math.max(0,Math.ceil((p.arriveAt-Date.now())/1000))+
+            's</span>';
+        }).join(" · ")+'</p>';
+    }
+    html+='<h4>Shop</h4><p class="set-note">Replacements and spares, priced '+
+      'by part class. Lessons pay '+EXPERT_LESSON_POINTS+' pts each; first '+
+      'loading a template in Expert pays '+EXPERT_TEMPLATE_POINTS+
+      ' pts. Stock shown is your bin — parts on the board are not counted.</p>';
+    var cats=(typeof CATS!=="undefined"&&CATS)?CATS:
+      [["io","Inputs & outputs"],["gate","Logic gates"],["seq","Sequential"],
+       ["chip","74-series chips"],["sub","Subcircuits"]];
+    cats.forEach(function(cat){
+      var types=expertPaletteTypes().filter(function(t){
+        return DEFS[t].cat===cat[0]; });
+      if(!types.length) return;
+      html+='<p class="shop-cat">'+escapeHtml(cat[1])+'</p><div class="shop-grid">';
+      types.forEach(function(t){
+        var d=DEFS[t], base=expertBaseType(t);
+        var stock=expertProfile.inventory[base]||0;
+        var price=expertPriceFor(base);
+        var transit=expertProfile.pending.filter(function(p){
+          return p.type===base; }).length;
+        html+='<div class="shop-row"><span class="ic" style="background:'+
+          d.color+'">'+partIcon(d)+'</span><span class="shop-meta">'+
+          '<span class="nm">'+escapeHtml(d.label)+'</span><br>'+
+          '<span class="sb">'+(stock>0?'bin ×'+stock:'<span class="out">bin empty</span>')+
+          (transit?' · '+transit+' in transit':'')+'</span></span>'+
+          '<button type="button" class="shop-buy" data-buy="'+base+'"'+
+          (expertProfile.points<price?" disabled":"")+
+          ' title="Buy a '+escapeHtml(d.label)+' for '+price+' pts">Buy · '+
+          price+' pts</button></div>';
+      });
+      html+='</div>';
+    });
+    html+='<p class="set-note" style="margin-top:12px">Parts already on the '+
+      'board when you enabled Expert, and template/lesson starters, are not '+
+      'from your bin — removing them does not restock, but they can still '+
+      'fry. Module-panel boards are not stocked yet. Turning Expert off '+
+      'returns to unlimited placement, but fried parts stay dead.</p>';
+  }
+  var armed=Date.now()-expertResetArmedAt<=5000&&expertResetArmedAt>0;
+  html+='<div class="actions"><button type="button" class="'+
+    (armed?"danger":"")+'" data-expert-reset>'+
+    (armed?"Tap again to reset expert profile":"Reset expert profile")+
+    '</button></div>';
+  host.innerHTML=html;
+  host.querySelectorAll("[data-expert-toggle]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      setExpert(btn.dataset.expertToggle==="on");
+    });
+  });
+  host.querySelectorAll("[data-cruelty]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var key=btn.dataset.cruelty;
+      setCruelty(key,!expertProfile.cruelties[key]);
+    });
+  });
+  host.querySelectorAll("[data-buy]").forEach(function(btn){
+    btn.addEventListener("click",function(){ expertBuy(btn.dataset.buy); });
+  });
+  var resetBtn=host.querySelector("[data-expert-reset]");
+  if(resetBtn) resetBtn.addEventListener("click",expertResetProfile);
+}
+/* shipments land even if you close Settings; countdowns tick in
+   place. Delivery is also checked on every board change, so a
+   throttled background timer cannot strand a parcel. */
+function expertDeliverShipments(){
+  if(!expertProfile.pending.length) return 0;
+  var now=Date.now(), delivered=[];
+  expertProfile.pending=expertProfile.pending.filter(function(p){
+    if(p.arriveAt<=now){ delivered.push(p); return false; }
+    return true;
+  });
+  if(!delivered.length) return 0;
+  ensureExpertStock();
+  delivered.forEach(function(p){
+    expertProfile.inventory[p.type]=(expertProfile.inventory[p.type]||0)+1;
+  });
+  expertSave(); refreshPalette(); renderExpertBar();
+  var dlg=document.getElementById("settingsDialog");
+  if(dlg&&dlg.open) buildExpertSettings();
+  toast("📦 Delivered: "+delivered.map(function(p){
+    return DEFS[p.type]?DEFS[p.type].label:p.type;
+  }).join(", ")+" — in your bin now.");
+  return delivered.length;
+}
+setInterval(function(){
+  expertDeliverShipments();
+  var now=Date.now();
+  document.querySelectorAll("[data-expert-countdown]").forEach(function(el){
+    var left=Math.max(0,Math.ceil(
+      (+el.getAttribute("data-expert-countdown")-now)/1000));
+    el.textContent=left+"s";
+  });
+},500);
 
 
 /* ---------- board geometry ----------
@@ -3702,7 +4384,14 @@ function simulate(){
       var vals=netValues(); inp={};
       d.pins.forEach(function(p){ inp[p.name]=inputValue(comp,p,vals); });
     }
-    var outs=d.evaluate.call(d,comp,inp)||{}, changed=false;
+    var outs, changed=false;
+    if(comp.fried||(d.needsPower&&expertUndervolt())){
+      if(d.needsPower&&expertUndervolt()&&!comp.fried) comp._powered=false;
+      outs={};
+      d.pins.forEach(function(p){
+        if(p.dir==="out"||p.dir==="io") outs[p.name]="Z";
+      });
+    }else outs=d.evaluate.call(d,comp,inp)||{};
     Object.keys(outs).forEach(function(name){
       var pin=d.pins.filter(function(p){return p.name===name;})[0];
       if(!pin) return;
@@ -3767,6 +4456,7 @@ function simulate(){
   });
 
   var vals=netValues();
+  sim.drivers=drivers;
   sim.netValue=vals; sim.passes=passes; sim.oscillating=oscillating;
   sim.pinValue={}; sim.ledState={}; sim.warnings=[];
 
@@ -3778,7 +4468,7 @@ function simulate(){
     });
     if(comp.type==="led"){
       var a=sim.pinValue[comp.id].A, k=sim.pinValue[comp.id].K;
-      sim.ledState[comp.id]=(a==="1"&&k==="0")?"on":(a==="0"&&k==="1")?"reversed":(a==="X"||k==="X")?"x":"off";
+      sim.ledState[comp.id]=comp.fried?"off":(a==="1"&&k==="0")?"on":(a==="0"&&k==="1")?"reversed":(a==="X"||k==="X")?"x":"off";
       if(sim.ledState[comp.id]==="reversed")
         sim.warnings.push(comp.label+" is wired backwards (anode low, cathode high) — it stays dark.");
     }
@@ -3799,7 +4489,7 @@ function simulate(){
     if(d.needsPower && (comp.dy||0)!==0){
       sim.warnings.push(comp.label+" ("+d.label+") is sitting in one strip field — its opposite pins share strips and short together, just like a real DIP off the centre channel. Drag it back to the spine to use it.");
     }
-    if(d.needsPower && !comp._powered && state.power){
+    if(d.needsPower && !comp._powered && state.power && !comp.fried){
       sim.warnings.push(comp.label+" ("+d.label+") has no power — wire VCC to the red + rail and GND to the blue − rail."+(comp._reversed?" It looks reversed, too.":""));
     }
     /* floating-input warnings, aggregated per part; unused chip gates
@@ -3903,7 +4593,7 @@ function simulate(){
           floating.push(p.name);
       });
     }
-    if(floating.length){
+    if(floating.length&&!comp.fried){
       if(d.cat==="chip"||(d.cat==="sub"&&d.needsPower))
         sim.warnings.push(comp.label+" input"+(floating.length>1?"s":"")+" "+floating.join(", ")+
           " floating — TTL reads "+(floating.length>1?"them":"it")+" as 1, but wire "+(floating.length>1?"them":"it")+" somewhere honest.");
@@ -4981,6 +5671,7 @@ var EXAMPLES={
 function loadExample(key,recordUndo){
   var ex=EXAMPLES[key]; if(!ex) return;
   if(recordUndo) pushUndo();
+  var award=recordUndo?expertTemplateAward(key):0;
   clearCircuit(ex.cols,ex.depth);
   ex.build();
   state.exampleDesc=ex.desc;
@@ -4988,6 +5679,8 @@ function loadExample(key,recordUndo){
   syncBoardControls();
   afterChange(true);
   fitView();
+  if(award&&!expertLastFried)
+    toast("+"+award+" pts — first time loading this template in Expert mode. Points: "+expertProfile.points+".");
 }
 
 /* ---------- templates as module-panel boards ----------
@@ -5721,7 +6414,9 @@ function lessonAfterChange(){
     lessonProgress.done[id]=true;
     lessonSave();
     var idx=lessonIndex(id);
+    var award=expertLessonAward(id);
     toast("Lesson "+(idx+1)+" complete — "+lessonById(id).title+"."+
+      (award?" +"+award+" pts (Expert).":"")+
       (idx<LESSONS.length-1?" Next lesson is ready when you are."
         :" That's all seven. The bench is yours."));
   }
@@ -6171,6 +6866,7 @@ function componentSVG(comp){
   var cx=(f.x0+f.x1)/2, cy=(f.y0+f.y1)/2, w=f.x1-f.x0, h=f.y1-f.y0;
   var bodyColor=(comp.type==="led"||d.display)?"#2b2b2b":d.color;
   if(d.needsPower&&!comp._powered) bodyColor="#6b6b6b";
+  if(comp.fried) bodyColor="#1a1512";
   var s='<g class="comp comp-'+d.cat+'" style="--comp:'+bodyColor+'">';
   if(d.cat!=="gate"){
     s+='<rect class="comp-shadow" x="'+(f.x0+0.06)+'" y="'+(f.y0+0.11)+'" width="'+w+
@@ -6200,7 +6896,7 @@ function componentSVG(comp){
     s+=txt(cx,cy-0.10,d.label,"comp-label",0.52);
     s+=txt(cx,cy+0.40,d.sub,"comp-sublabel",0.30);
     s+=pinLabelsSVG(comp,f,cy);
-    if(!comp._powered) s+=warnBadgeSVG(f.x1,f.y0);
+    if(!comp._powered&&!comp.fried) s+=warnBadgeSVG(f.x1,f.y0);
   }else if(d.cat==="sub"){
     if(!state.pinLabels){
       var stripeY=comp.rot===180?f.y1-0.24:f.y0+0.24;
@@ -6210,7 +6906,7 @@ function componentSVG(comp){
     s+=txt(cx,cy-0.12,d.label.toUpperCase(),"comp-label",Math.min(0.5,w*0.16));
     s+=txt(cx,cy+0.40,"SUBCIRCUIT","comp-sublabel",0.27);
     s+=pinLabelsSVG(comp,f,cy);
-    if(d.needsPower&&!comp._powered) s+=warnBadgeSVG(f.x1,f.y0);
+    if(d.needsPower&&!comp._powered&&!comp.fried) s+=warnBadgeSVG(f.x1,f.y0);
   }else if(d.timer){
     var tmr=timerState(comp);
     s+='<polyline class="clock-wave" points="'+(cx-0.85)+","+(cy+0.02)+" "+
@@ -6348,6 +7044,24 @@ function componentSVG(comp){
          '" x2="'+rx+'" y2="'+(f.y1-0.17)+'"/>';
     });
     s+=txt(cx,cy+0.02,con?"1":"0","const-digit",0.52);
+  }
+  if(comp.fried||comp._hot){
+    if(comp._hot&&!comp.fried)
+      s+='<ellipse class="hot-glow" cx="'+cx+'" cy="'+cy+'" rx="'+(w/2+0.18)+
+         '" ry="'+(h/2+0.18)+'"/>';
+    if(comp.fried){
+      s+='<rect class="charred-overlay" x="'+f.x0+'" y="'+f.y0+'" width="'+w+
+         '" height="'+h+'" rx="0.16"/>';
+      s+='<path class="char-crack" d="M '+(cx-w*0.28)+' '+(f.y0+0.12)+
+         ' L '+(cx-w*0.08)+' '+cy+' L '+(cx+w*0.16)+' '+(f.y1-0.14)+
+         ' M '+(cx+w*0.30)+' '+(f.y0+0.16)+' L '+(cx+w*0.10)+' '+(cy+0.08)+'"/>';
+      s+=txt(cx,cy+0.02,"FRIED","fried-label",Math.min(0.34,w*0.20));
+    }
+    [[-0.22,0.17,0],[0.05,0.23,-0.9],[0.30,0.14,-1.8]].forEach(function(puff){
+      s+='<circle class="smoke-puff" cx="'+(cx+puff[0]*Math.min(w,3))+
+         '" cy="'+(f.y0-0.08)+'" r="'+puff[1]+
+         '" style="animation-delay:'+puff[2]+'s"/>';
+    });
   }
   return s+"</g>";
 }
@@ -7750,10 +8464,14 @@ function refreshPalette(){
       var isGateOpt=d.cat==="gate"&&d.gate!=="NOT";
       var chosen=isGateOpt?gateChoice(d.gate):null;
       var placeType=isGateOpt?gateTypeFor(d.gate,chosen):t;
+      var stock=expertOn()?expertStock(t):null;
       var b=document.createElement("button");
-      b.className="part"+(state.placing===placeType?" active":"");
+      b.className="part"+(state.placing===placeType?" active":"")+
+        (stock===0?" out-of-stock":"");
       b.innerHTML='<span class="ic'+(d.cat==="gate"?" gate-ic":"")+'" style="background:'+d.color+'">'+partIcon(d)+'</span>'+
-        '<span><span class="nm">'+escapeHtml(d.label)+'</span><br><span class="sb">'+escapeHtml(d.sub)+'</span></span>';
+        '<span><span class="nm">'+escapeHtml(d.label)+'</span><br><span class="sb">'+escapeHtml(d.sub)+'</span></span>'+
+        (stock===null?"":'<span class="stock-badge'+(stock===0?" out":"")+
+          '" aria-label="Expert bin: '+stock+' in stock">×'+stock+'</span>');
       b.title="Place "+d.label+(d.cat==="sub"
         ?" — double-tap a placed copy to edit its gates"
         :isGateOpt
@@ -7770,6 +8488,9 @@ function refreshPalette(){
         ?" — sealed flip-flop; Q captures D on the rising clock edge"
         :d.cat==="chip"
         ?" — sealed chip; read-only gate peek in the inspector":"");
+      if(stock!==null) b.title+=stock>0
+        ?" · Expert bin: ×"+stock+" in stock"
+        :" · Out of stock — buy in Settings → Expert shop";
       b.addEventListener("click",function(){ startPlacing(placeType); });
       if(!isGateOpt){ grid.appendChild(b); return; }
       /* the input-count option lives on the gate's own entry:
@@ -8155,6 +8876,16 @@ function renderInspector(){
   html+="<h3>"+escapeHtml(comp.label)+' <span style="color:var(--muted);font-size:15px">· '+
     escapeHtml(d.label)+(d.cat==="gate"&&d.gate!=="NOT"?" · "+d.inputs+" inputs":"")+"</span></h3>";
   html+='<p class="desc">'+escapeHtml(d.desc)+"</p>";
+  if(comp.fried)
+    html+='<p class="fried-note">💨 Fried — '+
+      escapeHtml(comp.friedCause||"abuse")+
+      '. Dead permanently: remove it and place a replacement '+
+      'from your bin (Settings → Expert shop restocks). Removing it does '+
+      'not restock — it is scrap.</p>';
+  else if(expertOn())
+    html+='<p class="desc">'+(comp.expertOwned
+      ?"From your Expert bin — removing it healthy restocks ×1."
+      :"Not from your Expert bin (it was already here, or came with a template/lesson) — removing it will not restock, but it can still fry.")+"</p>";
   html+='<div class="rename"><input id="renameInput" value="'+escapeHtml(comp.label)+'" maxlength="18" aria-label="Rename part"><button class="tool-btn" id="renameBtn">Rename</button></div>';
   html+='<p class="desc" style="margin-top:-4px">'+(d.singleHole
     ?"Plugged into "+describeHole(pinHole(comp,d.pins[0]))+" — it drives that whole strip. Tap the cap to flip it."
@@ -8472,8 +9203,10 @@ function renderInspector(){
   document.getElementById("inspDup").addEventListener("click",function(){
     var slot=firstFreeSlot(comp.type,comp.rot||0);
     if(!slot){ toast("No room for another "+d.label+" — widen the board."); return; }
+    if(!expertConsume(comp.type)) return;
     pushUndo();
     var copy=addComponent(comp.type,slot.anchor,{on:comp.state.on,dy:slot.dy,rot:comp.rot||0,ledColor:comp.ledColor,state:comp.state});
+    expertMarkOwned(copy);
     state.selectedId=copy.id; afterChange(true);
     toast("Placed "+copy.label+" in the first free slot — drag it anywhere, wire it in Wire mode.");
   });
@@ -8656,8 +9389,10 @@ function renderActionBar(){
     btn("Duplicate","",function(){
       var slot=firstFreeSlot(comp.type,comp.rot||0);
       if(!slot){ toast("No room for another "+d.label+"."); return; }
+      if(!expertConsume(comp.type)) return;
       pushUndo();
       var copy=addComponent(comp.type,slot.anchor,{on:comp.state.on,dy:slot.dy,rot:comp.rot||0,ledColor:comp.ledColor,state:comp.state});
+      expertMarkOwned(copy);
       state.selectedId=copy.id; afterChange(true);
     });
     btn("Delete","danger",function(){
@@ -8772,6 +9507,7 @@ function renderComponentList(){
   });
 }
 function compStateText(c){
+  if(c.fried) return "FRIED";
   if(c.type==="switch"||c.type==="clock"||c.type==="constant") return c.state.on?"1":"0";
   if(c.type==="push") return c.state.pressed?"1":"0";
   if(c.type==="led") return (sim.ledState[c.id]||"off").toUpperCase();
@@ -8886,9 +9622,12 @@ function updateReadouts(){
 function afterChange(structural){
   scheduleAutosave();
   simulate();
+  var friedNow=expertFryCheck();
+  if(friedNow) simulate();
   lessonAfterChange();
+  expertAnnotateWarnings();
   renderDynamic();
-  if(structural){ renderInspector(); renderComponentList(); }
+  if(structural||friedNow){ renderInspector(); renderComponentList(); }
   updateReadouts();
   syncUndoBtn();
 }
@@ -8977,6 +9716,7 @@ function updateHint(){
 }
 function startPlacing(type){
   if(state.placing===type){ setMode("select"); return; }
+  if(expertOn()&&expertStock(type)<=0){ expertOutToast(type); return; }
   state.placing=type;
   setMode("place");
   state.placing=type; /* setMode clears unless place */
@@ -9081,14 +9821,17 @@ svgEl.addEventListener("pointerdown",function(e){
   if(state.mode==="place"&&state.placing){
     var gp=ghostPlacement();
     if(canPlace(state.placing,gp.anchor,null,gp.dy,0)){
+      if(!expertConsume(state.placing)){ setMode("select"); return; }
       pushUndo();
       var comp=addComponent(state.placing,gp.anchor,{dy:gp.dy});
+      expertMarkOwned(comp);
       state.selectedId=comp.id; state.selectedWireId=null;
       afterChange(true);
       toast("Placed "+comp.label+" ("+(DEFS[comp.type].cat==="gate"&&DEFS[comp.type].gate!=="NOT"
         ?DEFS[comp.type].inputs+"-input ":"")+DEFS[comp.type].label+") "+placementName(comp)+
-        ". Drag it anywhere, or wire it up in Wire mode.");
-      if(!e.shiftKey) setMode("select");
+        ". Drag it anywhere, or wire it up in Wire mode."+
+        (expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
+      if(!e.shiftKey||(expertOn()&&expertStock(state.placing)<=0)) setMode("select");
     }else{
       toast("No room there — that spot overlaps another part. Try another column or field.");
     }
@@ -9408,11 +10151,14 @@ document.getElementById("placeFree").addEventListener("click",function(){
   if(!state.placing) return;
   var slot=firstFreeSlot(state.placing);
   if(!slot){ toast("No free slot for a "+DEFS[state.placing].label+" — widen the board."); return; }
+  if(!expertConsume(state.placing)){ setMode("select"); return; }
   pushUndo();
   var comp=addComponent(state.placing,slot.anchor,{dy:slot.dy});
+  expertMarkOwned(comp);
   state.selectedId=comp.id;
   afterChange(true); setMode("select");
-  toast("Placed "+comp.label+" in the first free slot.");
+  toast("Placed "+comp.label+" in the first free slot."+
+    (expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
 });
 document.getElementById("examples").addEventListener("change",function(e){
   if(e.target.value){ exitLesson(false); loadExample(e.target.value,true); }
@@ -11774,6 +12520,7 @@ function finishBoot(){
   }catch(err){ console.error(err); }
   try{ renderPanel(); }catch(err){ console.error(err); }
   buildSettings();
+  renderExpertBar();
   syncClockControls();
   syncUndoBtn();
   autosaveReady=true;
