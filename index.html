@@ -536,6 +536,107 @@
     color:var(--lime-ink);border-radius:999px;font-family:inherit;font-weight:900;
     padding:7px 14px;cursor:pointer;min-height:40px}
 
+  /* ===== challenges: best build + Pac-Man leaderboard ===== */
+  .challenges{margin:0 0 14px;padding:14px}
+  .challenges-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .challenges-head h2{margin:0;font-size:20px;font-weight:900}
+  .challenges-head .tool-btn{margin-left:auto}
+  .chal-weekly{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;
+    border:2px solid var(--amber);border-radius:16px;padding:11px 13px;
+    background:color-mix(in srgb,var(--amber) 12%,var(--panel2));
+    font-weight:800;font-size:13.5px;line-height:1.5}
+  .chal-weekly .cw-tag{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:11px;
+    letter-spacing:.08em;text-transform:uppercase;background:var(--lime);
+    color:var(--lime-ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chal-weekly .cw-title{font-weight:900;font-size:15px}
+  .chal-weekly .cw-streak{font-family:"IBM Plex Mono",monospace;font-weight:700;min-width:0}
+  .chal-weekly button{margin-left:auto;border:2px solid var(--high);background:var(--lime);
+    color:var(--lime-ink);border-radius:999px;font-family:inherit;font-weight:900;
+    padding:8px 15px;cursor:pointer;min-height:44px}
+  .chal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));
+    gap:9px;margin-top:12px}
+  .chal-card{display:flex;flex-direction:column;gap:5px;text-align:left;
+    border:2px solid var(--line);background:var(--chipbtn);color:var(--ink);
+    border-radius:16px;padding:11px 13px;cursor:pointer;font-family:inherit;min-height:44px}
+  .chal-card:hover{border-color:var(--teal)}
+  .chal-card.sel{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber) inset}
+  .chal-card .cc-title{font-weight:900;font-size:15px;line-height:1.25}
+  .chal-card .cc-meta{font-family:"IBM Plex Mono",monospace;font-weight:700;
+    font-size:12px;color:var(--muted);line-height:1.55}
+  .chal-card .cc-meta b{color:var(--ink)}
+  .chal-card .cc-week{color:var(--amber)}
+  .chal-detail{margin-top:12px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:16px;padding:12px 14px}
+  .chal-detail h3{margin:0 0 4px;font-size:17px;font-weight:900}
+  .chal-bin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .chal-bin .cb-item{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .chal-bin .cb-item.out{color:var(--trouble);border-color:var(--trouble)}
+  .chal-score{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;
+    border:2px dashed var(--line);border-radius:14px;padding:10px 12px;
+    font-weight:800;font-size:13.5px;line-height:1.5}
+  .chal-score.pass{border-style:solid;border-color:var(--high);
+    background:color-mix(in srgb,var(--amber) 14%,transparent)}
+  .chal-score .cs-total{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:17px}
+  .chal-score .cs-part{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12.5px;
+    color:var(--muted);white-space:nowrap}
+  .chal-board{margin-top:14px}
+  .chal-board h4{margin:0 0 8px;font-size:14px;font-weight:900;
+    text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .lb-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+    padding:8px 11px;border-top:1px solid var(--line);font-weight:800;font-size:13.5px}
+  .lb-row:first-of-type{border-top:0}
+  .lb-rank{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--muted);
+    min-width:34px}
+  .lb-init{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:16px;
+    letter-spacing:.14em;white-space:nowrap}
+  .lb-row.ben .lb-init{color:var(--amber)}
+  .lb-row.top{background:color-mix(in srgb,var(--amber) 10%,transparent);border-radius:12px}
+  .lb-score{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px}
+  .lb-meta{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:11.5px;
+    color:var(--muted)}
+  .lb-row .lb-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+  .lb-row .lb-actions button{border:2px solid var(--line);background:var(--chipbtn);
+    color:var(--ink);border-radius:999px;font-family:inherit;font-weight:900;
+    font-size:12.5px;padding:6px 12px;cursor:pointer;min-height:40px}
+  .lb-row .lb-actions button:hover{border-color:var(--teal)}
+  .lb-empty{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.55;margin:0}
+  .chal-bar{display:none;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:9px 12px;border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--teal) 12%,var(--panel));
+    font-weight:800;font-size:13px;line-height:1.45}
+  .chal-bar.show{display:flex}
+  .chal-bar.pass{background:color-mix(in srgb,var(--amber) 22%,var(--panel))}
+  .chal-bar .cb-title{font-weight:900;white-space:nowrap}
+  .chal-bar .cb-num{font-family:"IBM Plex Mono",monospace;font-weight:700;white-space:nowrap}
+  .chal-bar button{margin-left:auto;border:2px solid var(--line);background:var(--chipbtn);
+    color:var(--ink);border-radius:999px;font-family:inherit;font-weight:900;
+    padding:7px 14px;cursor:pointer;min-height:40px}
+  /* initials ceremony */
+  dialog#initialsDialog{max-width:min(460px,94vw);text-align:center}
+  .init-slots{display:flex;justify-content:center;gap:14px;margin:16px 0 6px}
+  .init-slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .init-slot .init-step{width:52px;min-height:40px;border:2px solid var(--line);
+    background:var(--chipbtn);color:var(--amber);border-radius:11px;cursor:pointer;
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:17px;padding:2px 0}
+  .init-slot .init-step:hover{border-color:var(--amber)}
+  .init-slot input{width:64px;height:76px;text-align:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:44px;
+    text-transform:uppercase;color:var(--amber);background:var(--port-bg);
+    border:2px solid var(--line);border-radius:14px;padding:0;margin:0}
+  .init-slot input:focus{border-color:var(--amber);outline:3px solid
+    color-mix(in srgb,var(--amber) 45%,transparent);outline-offset:1px}
+  .init-score{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
+    color:var(--muted);line-height:1.7;margin:8px 0 0}
+  .init-score b{color:var(--ink);font-size:16px}
+  .init-rank{font-weight:900;font-size:15px;margin:10px 0 0}
+  .init-rank .beat{color:var(--amber)}
+  @media (max-width:560px){
+    .chal-grid{grid-template-columns:1fr}
+    .chal-weekly button{margin-left:0}
+    .lb-row .lb-actions{margin-left:0}
+  }
+
   /* ===== module panel: subcircuits as their own boards ===== */
   .panel-card{margin-top:14px;overflow:hidden}
   .panel-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px 4px}
@@ -945,6 +1046,16 @@
     <div id="lessonBody"></div>
   </section>
 
+  <!-- Challenges: best-build races against BEN's par, local leaderboard -->
+  <section class="card challenges" aria-label="Challenges">
+    <div class="challenges-head">
+      <h2>Challenges</h2>
+      <span class="lesson-progress" id="chalProgress"></span>
+      <button class="tool-btn" id="chalCollapse" aria-expanded="true" aria-controls="chalBody">Hide</button>
+    </div>
+    <div id="chalBody"></div>
+  </section>
+
   <div class="layout">
     <!-- Palette -->
     <aside class="card palette" aria-label="Parts palette">
@@ -1020,6 +1131,7 @@
       </div>
       <div class="expert-bar" id="expertBar" aria-live="polite"></div>
       <div class="lesson-bar" id="lessonBar" aria-live="polite"></div>
+      <div class="chal-bar" id="chalBar" aria-live="polite"></div>
       <div class="stage">
         <svg id="board" role="img" width="972" height="800" viewBox="-1.65 -1.5 24.3 20" aria-label="Rendered breadboard. Use the parts palette to place components, Wire mode to connect holes, and click switches and tie caps to flip them. Component states are also listed in the inspector panel." preserveAspectRatio="xMidYMid meet">
           <defs>
@@ -1064,6 +1176,7 @@
         <ul>
           <li><b>The board is wiring.</b> Each column strip (one side of the channel) is a single net, and each power rail is a net. A jumper wire merges two nets. That netlist is all the simulator ever sees — the rendered picture is just a skin over it. The templates keep the bench habit of <b>one wire per hole</b>: when a signal fans out, the extra wire takes the next hole in the same strip.</li>
           <li><b>Lessons check behaviour, not wiring.</b> The seven lessons above the board each load an unfinished starter; the live check drives the lesson switches through every input row (set → hold → reset → hold for the latch, a bus handover for the register, sixteen clock pulses for the counter), reads the LEDs, and puts your board back exactly as it was. Progress is kept in this browser. Feedback circuits hold state between settles — cross-couple two NAND tiles and the latch remembers, because each settle starts from the previous settle's driver values, like the real board.</li>
+          <li><b>Challenges are best-build races against BEN.</b> Six timed builds — Light an LED in the fewest wires, XOR from NANDs, Full adder, a 4-bit adder chain, Count to F, Register on a bus — each with a fixed parts bin (the starter counts against it, plus one spare chip where a spare matters) and the same behavioural goal check as the lessons. Score is lower-is-better: 25 per chip or gate on the board, 10 per wire, 1 per second, 150 per fried part. Parts fry during a challenge even with Expert off, but the challenge bin is its own: Expert stock, points and fried count are untouched, and exiting returns the palette to normal. BEN sits at par on every leaderboard; meet the goal and the clock stops for a three-initials ceremony. A score is verified before it posts — the goal check re-runs and chips and wires are recounted from the build itself — and the top build is kept as a ghost you can fork onto your board or copy as a share link. Leaderboards live in this browser only for now; there is no global board yet. One challenge is picked deterministically each week (UTC Monday to Sunday, same pick in every browser): post it to keep a 🔥 streak alive, with one grace week if you miss a week.</li>
           <li><b>Settle loop.</b> Every part is a little function from input nets to output nets. The engine re-evaluates parts until nothing changes (or 60 passes — then it calls it oscillation, like a NOT wired to itself).</li>
           <li><b>Values are 0, 1, X, Z.</b> X = two drivers fighting, Z = floating. 74-series inputs float <i>high</i>, like real TTL — the inspector warns you. Abstract gate tiles and custom subcircuits treat a floating input as X, like Logisim.</li>
           <li><b>Chips need power.</b> Wire VCC to the red + rail and GND to the blue − rail or a 74-series chip (and the chip-style subcircuits) won't drive anything — VCC/GND are the corner pins: 14/7 on a 14-pin DIP, 16/8 on the 16-pin parts (74LS161, 74LS173, 74LS189, 74LS283, 74LS47/48), 20/10 on the 74LS245. Gate tiles are Logisim-style: no power pins. The rails are fed by the power source at the board's left edge — the duct-taped charger, unless you pick another in Settings. <b>Tap it to unplug</b>: leads lift, rails float, chips go dark. Tap again to plug back in.</li>
@@ -1189,6 +1302,18 @@
   <div class="actions" style="justify-content:flex-end">
     <button id="shareClose">Done</button>
     <button class="primary" id="shareCopy">Copy link</button>
+  </div>
+</dialog>
+
+<dialog id="initialsDialog" aria-labelledby="initialsTitle">
+  <h3 id="initialsTitle">New best build</h3>
+  <p id="initialsSub">Three letters, arcade rules. Type, or tap ▲ ▼ to cycle.</p>
+  <div class="init-slots" id="initSlots"></div>
+  <p class="init-score" id="initScore"></p>
+  <p class="init-rank" id="initRank"></p>
+  <div class="actions" style="justify-content:center;margin-top:16px">
+    <button id="initKeep">Keep building</button>
+    <button class="primary" id="initPost">Post score</button>
   </div>
 </dialog>
 
@@ -3752,8 +3877,9 @@ var expertHeat={}, expertHeatLast=0, expertHeatTimer=null, expertLastFried=0;
 function expertFryCheck(){
   expertLastFried=0;
   expertDeliverShipments();
-  if(!expertOn()) return false;
-  expertReconcileBoard();
+  var inChallenge=typeof challengeRun!=="undefined"&&!!challengeRun;
+  if(!expertOn()&&!inChallenge) return false;
+  if(expertOn()) expertReconcileBoard();
   var now=Date.now();
   var dt=expertHeatLast?Math.min(1000,now-expertHeatLast):0;
   expertHeatLast=now;
@@ -3851,28 +3977,32 @@ function expertFryCheck(){
     friedNow.forEach(function(f){
       f.comp.fried=true; f.comp.friedCause=f.cause; f.comp._hot=false;
       delete expertHeat[f.comp.id];
-      expertProfile.friedCount++;
+      if(inChallenge) challengeRun.fried++;
+      else expertProfile.friedCount++;
       var led=expertProfile.boardOwned[f.comp.id];
-      if(led) led.fried=true;
+      if(led&&!inChallenge) led.fried=true;
     });
     expertLastFried=friedNow.length;
-    expertSave(); renderExpertBar();
+    if(!inChallenge){ expertSave(); renderExpertBar(); }
     if(friedNow.length===1){
       var f0=friedNow[0];
       toast("💨 "+f0.comp.label+" ("+DEFS[f0.comp.type].label+") fried — "+
         f0.cause+". Dead permanently; remove it and place a replacement "+
-        "(Settings → Expert shop restocks your bin).");
+        (inChallenge?"from the challenge bin — that's +150 on your score."
+          :"(Settings → Expert shop restocks your bin)."));
     }else{
       toast("💨 "+friedNow.map(function(f){return f.comp.label;}).join(", ")+
         " fried — "+friedNow.map(function(f){
           return f.comp.label+": "+f.cause; }).join("; ")+
-        ". Dead permanently; replacements are in Settings → Expert shop.");
+        (inChallenge?". Dead permanently; spares are in the challenge bin, +150 each on your score."
+          :". Dead permanently; replacements are in Settings → Expert shop."));
     }
   }
   if(hotAny&&!expertHeatTimer){
     expertHeatTimer=setTimeout(function(){
       expertHeatTimer=null;
-      if(expertOn()) afterChange(false);
+      if(expertOn()||(typeof challengeRun!=="undefined"&&challengeRun))
+        afterChange(false);
     },400);
   }
   return friedNow.length>0;
@@ -3883,8 +4013,10 @@ function expertAnnotateWarnings(){
     if(comp.fried)
       sim.warnings.unshift(comp.label+" ("+DEFS[comp.type].label+
         ") is fried — "+(comp.friedCause||"abuse")+
-        ". It's dead: remove it and place a replacement from your bin "+
-        "(Settings → Expert shop restocks). Removing it does not restock — it's scrap.");
+        ((typeof challengeRun!=="undefined"&&challengeRun)
+          ?". It's dead: remove it and place the spare from the challenge bin. It still counts +150 on your score."
+          :". It's dead: remove it and place a replacement from your bin "+
+            "(Settings → Expert shop restocks). Removing it does not restock — it's scrap."));
     else if(comp._hot&&expertHeat[comp.id])
       sim.warnings.unshift(comp.label+" is getting hot — "+
         expertHeat[comp.id].cause+". Fix it now or it fries.");
@@ -6376,6 +6508,7 @@ function evaluateLesson(id){
 function startLesson(id){
   var lesson=lessonById(id);
   if(!lesson) return;
+  if(typeof exitChallenge==="function") exitChallenge(false);
   pushUndo();
   lessonProgress.active=id;
   lessonProgress.collapsed=false;
@@ -6551,6 +6684,855 @@ document.getElementById("lessonCollapse").addEventListener("click",function(){
   lessonSave();
   renderLessons(true);
 });
+
+/* ---------- challenges: best build + leaderboard ----------
+   Six timed build races. Each loads a starter board (the lesson
+   starters, plus a 4-bit adder chain), restricts the palette to a
+   fixed parts bin — exactly what's needed plus one spare chip
+   where a spare makes sense — and checks the goal by behaviour,
+   reusing the lesson probes: drive the switches, read the LEDs.
+   Score is lower-is-better: 25 per logic part on the board, 10
+   per wire, 1 per second, 150 per part fried during the run.
+   Parts fry in a challenge even with Expert off (that's what the
+   spare is for), but the challenge bin is independent: Expert
+   stock, points and fried count are untouched by a run, and
+   normal mode is exactly as it was once you exit.
+   BEN sits on every leaderboard at par. Posting a score
+   re-verifies it first — the goal check re-runs and chips/wires
+   are recounted from the submitted build — then asks for three
+   initials, arcade style. Leaderboards, the weekly pick and the
+   streak live in this browser's localStorage only; there is no
+   server board yet. The top build's circuit is kept as a ghost
+   you can fork onto your board or copy as a share link. */
+var CHALLENGES_KEY="crumbs.challenges.v1";
+var CHAL_CHIP_PTS=25, CHAL_WIRE_PTS=10, CHAL_FRIED_PTS=150;
+function chalDefaultStore(){
+  return {boards:{},weekly:{lastWeek:null,streak:0},
+    lastInitials:"",collapsed:null,selected:null};
+}
+var chalStore=(function(){
+  var s=chalDefaultStore();
+  try{
+    var raw=localStorage.getItem(CHALLENGES_KEY);
+    if(raw){
+      var p=JSON.parse(raw);
+      if(p&&typeof p==="object"){
+        if(p.boards&&typeof p.boards==="object"){
+          Object.keys(p.boards).forEach(function(id){
+            if(!Array.isArray(p.boards[id])) return;
+            s.boards[id]=p.boards[id].filter(function(e){
+              return e&&/^[A-Z]{3}$/.test(e.initials||"")&&
+                isFinite(e.score)&&isFinite(e.chips)&&
+                isFinite(e.wires)&&isFinite(e.seconds);
+            }).slice(0,10);
+          });
+        }
+        if(p.weekly&&typeof p.weekly==="object"){
+          if(isFinite(p.weekly.lastWeek)) s.weekly.lastWeek=p.weekly.lastWeek;
+          if(isFinite(p.weekly.streak))
+            s.weekly.streak=Math.max(0,Math.floor(p.weekly.streak));
+        }
+        if(/^[A-Z]{3}$/.test(p.lastInitials||""))
+          s.lastInitials=p.lastInitials;
+        if(typeof p.collapsed==="boolean") s.collapsed=p.collapsed;
+        if(typeof p.selected==="string") s.selected=p.selected;
+      }
+    }
+  }catch(err){}
+  return s;
+})();
+function chalSave(){
+  try{ localStorage.setItem(CHALLENGES_KEY,JSON.stringify(chalStore)); return true; }
+  catch(err){
+    /* quota: ghost snapshots are the fat part — drop them and retry
+       so the scores themselves still persist */
+    try{
+      Object.keys(chalStore.boards).forEach(function(id){
+        chalStore.boards[id].forEach(function(e){ delete e.snapshot; });
+      });
+      localStorage.setItem(CHALLENGES_KEY,JSON.stringify(chalStore));
+      return true;
+    }catch(err2){ return false; }
+  }
+}
+function chalScoreValue(c){
+  return c.chips*CHAL_CHIP_PTS+c.wires*CHAL_WIRE_PTS+
+    c.seconds+(c.fried||0)*CHAL_FRIED_PTS;
+}
+function chalBreakdown(c){
+  return c.chips+(c.chips===1?" chip":" chips")+" ×"+CHAL_CHIP_PTS+
+    " + "+c.wires+(c.wires===1?" wire":" wires")+" ×"+CHAL_WIRE_PTS+
+    " + "+c.seconds+"s"+
+    ((c.fried||0)?" + "+c.fried+" fried ×"+CHAL_FRIED_PTS:"");
+}
+function chalClock(seconds){
+  var m=Math.floor(seconds/60), s=seconds%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+var CHALLENGES=[
+  {id:"led-fewest",title:"Light an LED — fewest wires",cols:18,lessonId:"led",
+   goal:"Make LED Y follow switch A. Two wires is a perfect build; everything after that is the clock. A spare tie cap is in the bin if you want to get clever — the check drives A itself, so the LED has to truly follow it.",
+   bin:{switch:1,led:2,constant:1},
+   par:{chips:0,wires:2,seconds:45,fried:0}},
+  {id:"xor-nand",title:"XOR from NANDs",cols:24,lessonId:"xor-nand",
+   goal:"All four gates of one 74LS00, wired so Y lights exactly when A and B differ. Chip power and the LED cathode are pre-wired and count in your wire total. There's a spare 74LS00 in the bin — fry the first one and BEN still expects you to finish.",
+   bin:{switch:2,"74LS00":2,led:2,constant:2},
+   par:{chips:1,wires:12,seconds:180,fried:0}},
+  {id:"full-adder",title:"Full adder",cols:30,lessonId:"full-adder",
+   goal:"A + B + Cin, Sum and Cout on the LEDs, built from gate tiles in the empty middle. The bin is the classic five gates plus spares. Input count is an option on a gate — a 3-input XOR is legal, and BEN knows it.",
+   bin:{switch:3,"gate-XOR":3,"gate-AND":3,"gate-OR":2,"gate-NOT":1,led:3,constant:2},
+   par:{chips:5,wires:14,seconds:240,fried:0}},
+  {id:"adder-chain",title:"4-bit adder chain",cols:46,
+   goal:"Chain Full Adder subcircuits Cout → Cin until A + B + Cin lands on S3…S0 with the overflow on C4. Four adders do it; the fifth in the bin is your spare. Power wires count, cathodes are pre-wired.",
+   bin:{switch:9,"sub-adder":5,led:6,constant:2},
+   par:{chips:4,wires:30,seconds:360,fried:0},
+   build:function(){
+     ["A0","A1","A2","A3"].forEach(function(lb,i){
+       addComponent("switch",i*2,{on:i===0||i===2,label:lb,dy:-3});
+     });
+     ["B0","B1","B2","B3"].forEach(function(lb,i){
+       addComponent("switch",i*2,{on:i===0||i===1,label:lb,dy:3});
+     });
+     addComponent("switch",8,{on:false,label:"Cin",dy:-3});
+     ["S0","S1","S2","S3"].forEach(function(lb,i){
+       var led=addComponent("led",38+i*2,
+         {label:lb,dy:-3,ledColor:["amber","green","blue","pink"][i]});
+       /* top-field LEDs: cathode strip is up top, so its wire
+          goes to the top − rail (ledCathodeWire is bottom-field) */
+       addWire(fanoutHole(led.anchor+1,"top"),
+         {c:led.anchor+1,zone:"railTopMinus",off:0},"#7cc4ff");
+     });
+     var c4=addComponent("led",44,{label:"C4",dy:3,ledColor:"amber"});
+     ledCathodeWire(c4);
+   },
+   check:function(){
+     var combos=[[0,0,0],[1,1,0],[5,3,0],[9,7,0],[15,1,0],
+       [15,15,1],[10,5,1],[0,0,1]];
+     var rows=combos.map(function(cb){
+       var a=cb[0],b=cb[1],cin=cb[2],sum=a+b+cin;
+       var inp=[0,1,2,3].map(function(i){ return (a>>i)&1; })
+         .concat([0,1,2,3].map(function(i){ return (b>>i)&1; }))
+         .concat([cin]);
+       var out=[0,1,2,3].map(function(i){ return (sum>>i)&1; })
+         .concat([sum>=16?1:0]);
+       return {in:inp,out:out,
+         note:a+" + "+b+" + "+cin+" = "+sum};
+     });
+     var hasAdder=state.components.some(function(c){
+       return c.type==="sub-adder"; });
+     return lessonGuarded(lessonProbe(
+       ["A0","A1","A2","A3","B0","B1","B2","B3","Cin"],
+       ["S0","S1","S2","S3","C4"],rows,
+       {passText:"Every sum lands, carry included — four adders chained Cout to Cin is a 4-bit ALU core."}),
+       hasAdder?null:"No Full Adder on the board yet — the bin has five; chain four of them Cout → Cin.");
+   }},
+  {id:"count-f",title:"Count to F",cols:34,lessonId:"count-f",
+   goal:"Wire the 74LS161 so it walks 0 → F → 0 with RCO lit only at F. Power, ENP, ENT and LOAD̄ are pre-tied; CLR̄, CLK, QA–QD and RCO are yours. The check clears it and pulses sixteen times itself.",
+   bin:{switch:2,"74LS161":2,led:6,constant:2},
+   par:{chips:1,wires:17,seconds:180,fried:0}},
+  {id:"register-bus",title:"Register on a bus",cols:38,lessonId:"register-bus",
+   goal:"The bus handover: switches drive BUS1 BUS0 through the 74LS245, the 74LS173 captures it on a CLK edge, then drives it back while the switches are disconnected. Exactly one driver at a time — short the bus and parts get hot, then fried, then expensive.",
+   bin:{switch:6,"74LS245":2,"74LS173":2,led:3,constant:2},
+   par:{chips:2,wires:22,seconds:300,fried:0}}
+];
+function challengeById(id){
+  return CHALLENGES.filter(function(c){ return c.id===id; })[0]||null;
+}
+function challengeParScore(ch){ return chalScoreValue(ch.par); }
+/* weekly pick: deterministic from the UTC Monday of this week, so
+   every browser agrees on the challenge without a server */
+function challengeWeek(now){
+  now=now||new Date();
+  var d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),
+    now.getUTCDate()));
+  var dow=(d.getUTCDay()+6)%7; /* Monday = 0 */
+  var monday=new Date(d.getTime()-dow*86400000);
+  var num=Math.round((monday.getTime()-Date.UTC(1970,0,5))/604800000);
+  var hash=(num*2654435761)>>>0;
+  var sunday=new Date(monday.getTime()+6*86400000);
+  var fmt=function(x){
+    return x.toLocaleDateString("en-US",
+      {month:"short",day:"numeric",timeZone:"UTC"}); };
+  return {num:num,monday:monday,label:fmt(monday)+" – "+fmt(sunday),
+    challenge:CHALLENGES[hash%CHALLENGES.length]};
+}
+function chalStreakState(){
+  var wk=challengeWeek(), w=chalStore.weekly;
+  if(w.lastWeek===wk.num)
+    return {streak:w.streak,done:true,grace:false,week:wk};
+  if(w.lastWeek===wk.num-1)
+    return {streak:w.streak,done:false,grace:false,week:wk};
+  if(w.lastWeek===wk.num-2)
+    return {streak:w.streak,done:false,grace:true,week:wk};
+  return {streak:0,done:false,grace:false,week:wk};
+}
+var challengeRun=null;      /* {id,startedAt,frozenAt,fried,...} */
+var chalSelected=challengeById(chalStore.selected)?chalStore.selected
+  :challengeWeek().challenge.id;
+var chalRenderSig="", chalStartArm=null;
+function challengeActive(){ return !!challengeRun; }
+function chalCollapsed(){
+  if(chalStore.collapsed!==null) return chalStore.collapsed;
+  var narrow=window.matchMedia&&
+    window.matchMedia("(max-width:760px)").matches;
+  return narrow&&!challengeRun;
+}
+function chalElapsedSeconds(){
+  if(!challengeRun) return 0;
+  var end=challengeRun.frozenAt||Date.now();
+  return Math.max(0,Math.floor((end-challengeRun.startedAt)/1000));
+}
+function chalBoardCounts(){
+  var chips=state.components.filter(function(c){
+    var d=DEFS[c.type];
+    return d&&(d.cat==="gate"||d.cat==="chip"||d.cat==="sub"||d.cat==="seq");
+  }).length;
+  return {chips:chips,wires:state.wires.length,
+    seconds:chalElapsedSeconds(),
+    fried:challengeRun?challengeRun.fried:0};
+}
+function chalBinRemaining(ch){
+  var used={};
+  state.components.forEach(function(c){
+    var base=expertBaseType(c.type);
+    used[base]=(used[base]||0)+1;
+  });
+  var rem={};
+  Object.keys(ch.bin).forEach(function(t){
+    rem[t]=ch.bin[t]-(used[t]||0);
+  });
+  return rem;
+}
+function chalBinViolation(ch){
+  var used={};
+  for(var i=0;i<state.components.length;i++){
+    var c=state.components[i], base=expertBaseType(c.type);
+    if(!(base in ch.bin))
+      return c.label+" ("+(DEFS[c.type]?DEFS[c.type].label:c.type)+
+        ") isn't in this challenge's bin.";
+    used[base]=(used[base]||0)+1;
+    if(used[base]>ch.bin[base])
+      return "Too many "+(DEFS[base]?DEFS[base].label:base)+
+        " on the board — the bin holds "+ch.bin[base]+".";
+  }
+  return null;
+}
+function challengeCanPlace(type,announce){
+  if(!challengeRun) return true;
+  var ch=challengeById(challengeRun.id);
+  var base=expertBaseType(type);
+  if(!(base in ch.bin)){
+    if(announce) toast((DEFS[base]?DEFS[base].label:base)+
+      " isn't in the "+ch.title+" bin — the palette shows what is.");
+    return false;
+  }
+  if(chalBinRemaining(ch)[base]<=0){
+    if(announce) toast("Bin's empty of "+
+      (DEFS[base]?DEFS[base].label:base)+" — remove one from the "+
+      "board to get it back"+(base==="74LS00"||base==="sub-adder"
+        ?" (a fried one is scrap; that's what the spare was for)":"")+".");
+    return false;
+  }
+  return true;
+}
+/* placement gate shared by palette, duplicate and first-free-slot:
+   a challenge run spends from its own bin and leaves the Expert
+   bin exactly as it found it */
+function placementGate(type){
+  if(challengeRun) return challengeCanPlace(type,true);
+  return expertConsume(type);
+}
+function placementMark(comp){
+  if(challengeRun) return;
+  expertMarkOwned(comp);
+}
+function evaluateChallenge(id){
+  var ch=challengeById(id);
+  if(!ch) return null;
+  try{
+    if(ch.check) return ch.check();
+    var lesson=lessonById(ch.lessonId);
+    return lesson?lesson.check():null;
+  }catch(err){
+    return {pass:false,matched:0,total:0,recognised:null,
+      detail:"The check hit a snag on this board — Restart the challenge for a clean starter."};
+  }
+}
+function chalBoardSig(){
+  return state.components.map(function(c){
+    return c.id+":"+c.type+":"+(c.anchor||0)+":"+(c.dy||0)+":"+
+      (c.rot||0)+":"+(c.fried?1:0);
+  }).join(";")+"|"+state.wires.map(function(w){
+    return w.a.c+w.a.zone+w.a.off+">"+w.b.c+w.b.zone+w.b.off;
+  }).join(";");
+}
+function startChallenge(id){
+  var ch=challengeById(id);
+  if(!ch) return;
+  exitLesson(false);
+  pushUndo();
+  clearCircuit(ch.cols,5);
+  if(ch.build) ch.build();
+  else{
+    var lesson=lessonById(ch.lessonId);
+    if(lesson) lesson.build();
+  }
+  challengeRun={id:id,startedAt:Date.now(),frozenAt:null,fried:0,
+    lastResult:null,dismissedSig:null,postedSig:null,pending:null};
+  chalSelected=id; chalStore.selected=id; chalStore.collapsed=false;
+  chalSave();
+  state.exampleDesc="Challenge · "+ch.title+" — "+ch.goal;
+  view.zoom=1; view.panX=0; view.panY=0;
+  syncBoardControls();
+  setMode("select");
+  refreshPalette();
+  afterChange(true);
+  fitView();
+  renderChallenges(true);
+  toast(ch.title+" — clock's running. BEN's par is "+
+    challengeParScore(ch)+". Undo brings your previous circuit back.");
+  if(window.innerWidth<=760)
+    document.querySelector(".stage-wrap").scrollIntoView(
+      {behavior:reducedMotion?"auto":"smooth",block:"start"});
+}
+function exitChallenge(announce){
+  if(!challengeRun) return;
+  var ch=challengeById(challengeRun.id);
+  challengeRun=null;
+  var dlg=document.getElementById("initialsDialog");
+  if(dlg&&dlg.open) dlg.close();
+  refreshPalette();
+  renderChallenges(true);
+  if(announce) toast("Challenge closed"+(ch?" — "+ch.title:"")+
+    ". The board stays as you built it; palette is back to normal.");
+}
+function challengeAfterChange(){
+  if(!challengeRun){
+    renderChallenges(false);
+    return;
+  }
+  /* palette badges track the bin; rebuild only when it changes */
+  var binSig=JSON.stringify(
+    chalBinRemaining(challengeById(challengeRun.id)));
+  if(binSig!==challengeRun.lastBinSig){
+    challengeRun.lastBinSig=binSig;
+    refreshPalette();
+  }
+  var result=evaluateChallenge(challengeRun.id);
+  challengeRun.lastResult=result;
+  renderChallenges(false);
+  if(result&&result.pass&&!challengeRun.frozenAt){
+    var sig=chalBoardSig();
+    if(sig!==challengeRun.dismissedSig&&
+       sig!==challengeRun.postedSig){
+      challengeRun.frozenAt=Date.now();
+      var counts=chalBoardCounts();
+      challengeRun.pending={sig:sig,counts:counts,
+        score:chalScoreValue(counts)};
+      renderChallenges(true);
+      openInitialsCeremony();
+    }
+  }
+}
+function chalEntries(id){
+  return (chalStore.boards[id]||[]).slice()
+    .sort(function(a,b){ return a.score-b.score||a.date-b.date; });
+}
+function chalMergedBoard(ch){
+  var rows=chalEntries(ch.id).map(function(e){
+    return {entry:e,initials:e.initials,score:e.score,ben:false}; });
+  rows.push({entry:null,initials:"BEN",score:challengeParScore(ch),
+    ben:true});
+  rows.sort(function(a,b){
+    return a.score-b.score||(a.ben?-1:b.ben?1:0);
+  });
+  return rows;
+}
+function chalBest(id){
+  var list=chalEntries(id);
+  return list.length?list[0]:null;
+}
+function chalBinHTML(ch){
+  var active=challengeRun&&challengeRun.id===ch.id;
+  var rem=active?chalBinRemaining(ch):null;
+  return '<div class="chal-bin" aria-label="Parts bin">'+
+    Object.keys(ch.bin).map(function(t){
+      var d=DEFS[t], left=active?rem[t]:ch.bin[t];
+      return '<span class="cb-item'+(active&&left<=0?" out":"")+'">'+
+        escapeHtml(d?d.label:t)+" ×"+left+
+        (active?" left":"")+"</span>";
+    }).join("")+"</div>";
+}
+function chalLeaderboardHTML(ch){
+  var rows=chalMergedBoard(ch);
+  var html='<div class="chal-board"><h4>Leaderboard · '+
+    escapeHtml(ch.title)+'</h4>';
+  if(!chalEntries(ch.id).length)
+    html+='<p class="lb-empty">Nobody has posted yet — BEN holds '+
+      'par at '+challengeParScore(ch)+'. First build on the board '+
+      'is yours to lose.</p>';
+  rows.forEach(function(row,i){
+    var e=row.entry;
+    var isTop=e&&chalEntries(ch.id)[0]===e;
+    html+='<div class="lb-row'+(row.ben?" ben":"")+
+      (isTop?" top":"")+'">'+
+      '<span class="lb-rank">#'+(i+1)+'</span>'+
+      '<span class="lb-init">'+escapeHtml(row.initials)+
+      (e&&e.streak? ' <span title="Weekly streak">🔥'+e.streak+"</span>":"")+
+      "</span>"+
+      '<span class="lb-score">'+row.score+"</span>"+
+      '<span class="lb-meta">'+(row.ben
+        ?"par · "+escapeHtml(chalBreakdown(ch.par))
+        :escapeHtml(chalBreakdown(e))+" · "+
+          new Date(e.date).toLocaleDateString("en-US",
+            {month:"short",day:"numeric"})+
+          (e.weekly?" · weekly":""))+"</span>";
+    if(e&&e.snapshot)
+      html+='<span class="lb-actions">'+
+        '<button data-ghost="'+ch.id+'" title="Load the top build onto your board as a fork — the posted entry stays untouched">Fork ghost</button>'+
+        '<button data-ghost-link="'+ch.id+'" title="Copy a share link carrying the top build">Copy ghost link</button>'+
+        "</span>";
+    else if(isTop)
+      html+='<span class="lb-meta">ghost unavailable (storage was full)</span>';
+    html+="</div>";
+  });
+  return html+"</div>";
+}
+function renderChallenges(force){
+  var body=document.getElementById("chalBody");
+  var bar=document.getElementById("chalBar");
+  var progress=document.getElementById("chalProgress");
+  var collapseBtn=document.getElementById("chalCollapse");
+  if(!body||!bar) return;
+  var wk=challengeWeek();
+  var streak=chalStreakState();
+  var beaten=CHALLENGES.filter(function(ch){
+    var best=chalBest(ch.id);
+    return best&&best.score<challengeParScore(ch);
+  }).length;
+  var sel=challengeById(chalSelected)||wk.challenge;
+  var run=challengeRun, runCh=run?challengeById(run.id):null;
+  var result=run?run.lastResult:null;
+  var counts=run?chalBoardCounts():null;
+  var sig=[chalSelected,run?run.id:"",chalCollapsed(),wk.num,
+    streak.streak,streak.done,streak.grace,beaten,
+    result?result.pass+"/"+result.matched+"/"+result.total+"/"+
+      result.detail:"",
+    counts?counts.chips+"/"+counts.wires+"/"+counts.fried:"",
+    run?JSON.stringify(chalBinRemaining(runCh)):"",
+    JSON.stringify(CHALLENGES.map(function(ch){
+      return chalEntries(ch.id).map(function(e){
+        return e.initials+e.score+(e.snapshot?"g":""); }).join(",");
+    }))].join("|");
+  if(progress) progress.textContent=
+    (streak.streak?"🔥×"+streak.streak+" · ":"")+
+    "BEN beaten on "+beaten+" / "+CHALLENGES.length;
+  var collapsed=chalCollapsed();
+  if(collapseBtn){
+    collapseBtn.textContent=collapsed?"Show":"Hide";
+    collapseBtn.setAttribute("aria-expanded",String(!collapsed));
+  }
+  body.hidden=collapsed;
+  if(force||sig!==chalRenderSig){
+    chalRenderSig=sig;
+    if(!collapsed){
+      var html='<p class="lesson-goal">Best-build races against '+
+        '<b>BEN</b>, who sits at par on every board. Fixed parts '+
+        'bin (the starter counts against it, one spare chip where '+
+        'it matters), goal checked by behaviour, clock running. '+
+        'Lower wins: <b>'+CHAL_CHIP_PTS+' per chip/gate, '+
+        CHAL_WIRE_PTS+' per wire, 1 per second, '+CHAL_FRIED_PTS+
+        ' per fried part</b> — parts fry in challenges even with '+
+        'Expert off, and the challenge bin never touches your '+
+        'Expert stock or points. Leaderboards live in <b>this '+
+        'browser only</b> for now; a score is verified before it '+
+        'posts (goal re-run, chips and wires recounted from the '+
+        'build), and the top build is kept as a ghost you can fork.</p>';
+      /* weekly */
+      html+='<div class="chal-weekly"><span class="cw-tag">Weekly</span>'+
+        '<span class="cw-title">'+escapeHtml(wk.challenge.title)+'</span>'+
+        '<span>'+escapeHtml(wk.label)+' (UTC) · BEN par '+
+        challengeParScore(wk.challenge)+'</span>'+
+        '<span class="cw-streak">'+
+        (chalStore.lastInitials?escapeHtml(chalStore.lastInitials)+" ":"")+
+        (streak.streak?"🔥×"+streak.streak:"🔥×0")+
+        (streak.done?" · posted this week ✓"
+          :streak.grace?" · grace week — post this week or the flame goes out"
+          :streak.streak?" · post this week to keep it burning"
+          :" · post the weekly to light the flame")+"</span>"+
+        '<button data-chal-start="'+wk.challenge.id+'">'+
+        (run&&run.id===wk.challenge.id?"Restart weekly":"Start weekly")+
+        "</button></div>";
+      /* challenge cards */
+      html+='<div class="chal-grid" role="group" aria-label="Choose a challenge">';
+      CHALLENGES.forEach(function(ch){
+        var best=chalBest(ch.id);
+        html+='<button class="chal-card'+(sel.id===ch.id?" sel":"")+
+          '" data-chal="'+ch.id+'" aria-pressed="'+
+          String(sel.id===ch.id)+'">'+
+          '<span class="cc-title">'+escapeHtml(ch.title)+
+          (wk.challenge.id===ch.id?' <span class="cc-week">· weekly</span>':"")+
+          (run&&run.id===ch.id?' <span class="cc-week">· running</span>':"")+
+          "</span>"+
+          '<span class="cc-meta">BEN par <b>'+challengeParScore(ch)+
+          "</b> · "+escapeHtml(chalBreakdown(ch.par))+"<br>"+
+          (best?"best <b>"+escapeHtml(best.initials)+" "+best.score+
+              "</b>"+(best.score<challengeParScore(ch)
+                ?" — BEN beaten":" — BEN still ahead")
+            :"no posted build yet")+"</span></button>";
+      });
+      html+="</div>";
+      /* detail for the selected challenge */
+      var selActive=run&&run.id===sel.id;
+      html+='<div class="chal-detail"><h3>'+escapeHtml(sel.title)+
+        (wk.challenge.id===sel.id?" · this week's challenge":"")+"</h3>"+
+        '<p class="lesson-goal">'+escapeHtml(sel.goal)+"</p>"+
+        chalBinHTML(sel);
+      if(selActive&&counts){
+        html+='<div class="chal-score'+(result&&result.pass?" pass":"")+
+          '" aria-live="polite">'+
+          '<span class="lc-badge">'+(result&&result.pass?"Goal met":"Live check")+"</span>"+
+          (result&&result.total?'<span class="cs-part">'+result.matched+
+            " / "+result.total+" rows</span>":"")+
+          '<span class="cs-total" data-chal-live-score>'+
+          chalScoreValue(counts)+"</span>"+
+          '<span class="cs-part">'+counts.chips+" chips ×"+CHAL_CHIP_PTS+
+          " + "+counts.wires+" wires ×"+CHAL_WIRE_PTS+
+          ' + <span data-chal-seconds>'+counts.seconds+"</span>s"+
+          (counts.fried?" + "+counts.fried+" fried ×"+CHAL_FRIED_PTS:"")+
+          " · BEN "+challengeParScore(sel)+"</span>"+
+          (result?"<span>"+escapeHtml(result.detail)+"</span>":"")+
+          "</div>";
+      }
+      html+='<div class="lesson-actions">';
+      if(selActive)
+        html+='<button class="primary" data-chal-act="restart">Restart (clock resets)</button>'+
+          '<button data-chal-act="exit">Exit challenge</button>';
+      else
+        html+='<button class="primary" data-chal-start="'+sel.id+'">'+
+          (run?"Start this instead":"Start challenge")+" — BEN par "+
+          challengeParScore(sel)+"</button>"+
+          (run?'<button data-chal-act="exit">Exit current run</button>':"");
+      html+="</div>"+chalLeaderboardHTML(sel)+"</div>";
+      body.innerHTML=html;
+      body.querySelectorAll("[data-chal]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          chalSelected=btn.dataset.chal;
+          chalStore.selected=chalSelected; chalSave();
+          renderChallenges(true);
+        });
+      });
+      body.querySelectorAll("[data-chal-start]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var id=btn.dataset.chalStart;
+          if(challengeRun&&challengeRun.id!==id&&
+             !(chalStartArm&&chalStartArm.id===id&&
+               Date.now()-chalStartArm.at<5000)){
+            chalStartArm={id:id,at:Date.now()};
+            toast("A run is already going ("+
+              challengeById(challengeRun.id).title+
+              ") — tap Start again within 5 seconds to abandon it.");
+            return;
+          }
+          chalStartArm=null;
+          startChallenge(id);
+        });
+      });
+      body.querySelectorAll("[data-chal-act]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          if(btn.dataset.chalAct==="restart"&&challengeRun)
+            startChallenge(challengeRun.id);
+          else if(btn.dataset.chalAct==="exit")
+            exitChallenge(true);
+        });
+      });
+      body.querySelectorAll("[data-ghost]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          forkGhost(btn.dataset.ghost);
+        });
+      });
+      body.querySelectorAll("[data-ghost-link]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          copyGhostLink(btn.dataset.ghostLink);
+        });
+      });
+    }
+  }
+  /* slim bar above the board while a run is live */
+  if(run&&runCh){
+    bar.className="chal-bar show"+(result&&result.pass?" pass":"");
+    var barSig=run.id+"|"+(result?result.pass+"/"+result.matched:"")+
+      "|"+(counts?counts.chips+"/"+counts.wires+"/"+counts.fried:"");
+    if(bar.dataset.sig!==barSig){
+      bar.dataset.sig=barSig;
+      bar.innerHTML='<span class="cb-title">🏁 '+escapeHtml(runCh.title)+
+        '</span><span class="cb-num" data-chal-clock>'+
+        chalClock(chalElapsedSeconds())+"</span>"+
+        (result&&result.total?'<span class="cb-num">'+result.matched+
+          " / "+result.total+" rows</span>":"")+
+        '<span class="cb-num">score <span data-chal-live-score>'+
+        (counts?chalScoreValue(counts):0)+"</span> · BEN "+
+        challengeParScore(runCh)+"</span>"+
+        "<span>"+(result?escapeHtml(result.pass
+          ?"Goal met — initials time.":result.detail):"")+"</span>"+
+        '<button data-chal-bar-exit>Exit</button>';
+      var exitBtn=bar.querySelector("[data-chal-bar-exit]");
+      if(exitBtn) exitBtn.addEventListener("click",function(){
+        exitChallenge(true); });
+    }
+  }else{
+    bar.className="chal-bar"; bar.innerHTML=""; bar.dataset.sig="";
+  }
+}
+document.getElementById("chalCollapse").addEventListener("click",function(){
+  chalStore.collapsed=!chalCollapsed();
+  chalSave();
+  renderChallenges(true);
+});
+/* the clock: tick the readouts without rebuilding the panel, and
+   notice if the week rolls over while the page sits open */
+var chalWeekSeen=challengeWeek().num;
+setInterval(function(){
+  var wk=challengeWeek();
+  if(wk.num!==chalWeekSeen){
+    chalWeekSeen=wk.num;
+    renderChallenges(true);
+  }
+  if(!challengeRun||challengeRun.frozenAt) return;
+  var secs=chalElapsedSeconds();
+  var counts=chalBoardCounts();
+  document.querySelectorAll("[data-chal-clock]").forEach(function(el){
+    el.textContent=chalClock(secs); });
+  document.querySelectorAll("[data-chal-seconds]").forEach(function(el){
+    el.textContent=secs; });
+  document.querySelectorAll("[data-chal-live-score]").forEach(function(el){
+    el.textContent=chalScoreValue(counts); });
+},500);
+/* ---------- initials ceremony ---------- */
+var initSlots=[];
+(function buildInitials(){
+  var host=document.getElementById("initSlots");
+  if(!host) return;
+  for(var i=0;i<3;i++){
+    (function(idx){
+      var wrap=document.createElement("div");
+      wrap.className="init-slot";
+      var up=document.createElement("button");
+      up.type="button"; up.className="init-step"; up.textContent="▲";
+      up.setAttribute("aria-label","Letter "+(idx+1)+" up");
+      var input=document.createElement("input");
+      input.type="text"; input.maxLength=1; input.value="A";
+      input.setAttribute("aria-label","Initial "+(idx+1)+" of 3");
+      input.setAttribute("autocomplete","off");
+      input.setAttribute("autocapitalize","characters");
+      var down=document.createElement("button");
+      down.type="button"; down.className="init-step"; down.textContent="▼";
+      down.setAttribute("aria-label","Letter "+(idx+1)+" down");
+      var cycle=function(dir){
+        var cur=(input.value||"A").toUpperCase().charCodeAt(0);
+        if(cur<65||cur>90) cur=65;
+        input.value=String.fromCharCode(65+((cur-65+dir+26)%26));
+        input.focus(); input.select();
+      };
+      up.addEventListener("click",function(){ cycle(1); });
+      down.addEventListener("click",function(){ cycle(-1); });
+      input.addEventListener("input",function(){
+        var v=input.value.toUpperCase().replace(/[^A-Z]/g,"");
+        input.value=v.slice(-1);
+        if(input.value&&idx<2){ initSlots[idx+1].focus();
+          initSlots[idx+1].select(); }
+      });
+      input.addEventListener("keydown",function(e){
+        if(e.key==="ArrowUp"){ e.preventDefault(); cycle(1); }
+        else if(e.key==="ArrowDown"){ e.preventDefault(); cycle(-1); }
+        else if(e.key==="Backspace"&&!input.value&&idx>0){
+          e.preventDefault(); initSlots[idx-1].focus();
+          initSlots[idx-1].select();
+        }else if(e.key==="Enter"){
+          e.preventDefault(); postChallengeScore();
+        }
+      });
+      input.addEventListener("focus",function(){ input.select(); });
+      wrap.appendChild(up); wrap.appendChild(input); wrap.appendChild(down);
+      host.appendChild(wrap);
+      initSlots.push(input);
+    })(i);
+  }
+})();
+function chalInitialsValue(){
+  return initSlots.map(function(el){
+    var v=(el.value||"").toUpperCase().replace(/[^A-Z]/g,"");
+    return v?v[0]:"A";
+  }).join("");
+}
+function openInitialsCeremony(){
+  if(!challengeRun||!challengeRun.pending) return;
+  var ch=challengeById(challengeRun.id);
+  var pending=challengeRun.pending;
+  var initials=chalStore.lastInitials||"AAA";
+  initSlots.forEach(function(el,i){ el.value=initials[i]||"A"; });
+  document.getElementById("initialsTitle").textContent=
+    ch.title+" — goal met";
+  document.getElementById("initialsSub").textContent=
+    "Clock stopped at "+chalClock(pending.counts.seconds)+
+    ". Three letters, arcade rules. Type, or tap ▲ ▼ to cycle.";
+  document.getElementById("initScore").innerHTML=
+    escapeHtml(chalBreakdown(pending.counts))+
+    " = <b>"+pending.score+"</b>";
+  var rows=chalMergedBoard(ch);
+  var rank=1+rows.filter(function(r){
+    return r.score<pending.score||(r.ben&&r.score===pending.score);
+  }).length;
+  var par=challengeParScore(ch);
+  document.getElementById("initRank").innerHTML=
+    "That posts at <b>#"+rank+"</b> — "+
+    (pending.score<par
+      ?'<span class="beat">you beat BEN ('+par+")</span>."
+      :pending.score===par
+        ?"dead level with BEN ("+par+"). Ties don't take par."
+        :"BEN ("+par+") still holds par.");
+  var dlg=document.getElementById("initialsDialog");
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  if(initSlots[0]){ initSlots[0].focus(); initSlots[0].select(); }
+}
+function chalResumeClock(){
+  if(!challengeRun) return;
+  if(challengeRun.frozenAt){
+    challengeRun.startedAt+=Date.now()-challengeRun.frozenAt;
+    challengeRun.frozenAt=null;
+  }
+  challengeRun.pending=null;
+}
+document.getElementById("initKeep").addEventListener("click",function(){
+  if(challengeRun&&challengeRun.pending)
+    challengeRun.dismissedSig=challengeRun.pending.sig;
+  chalResumeClock();
+  document.getElementById("initialsDialog").close();
+  renderChallenges(true);
+  toast("Clock's running again — shave a wire, beat your own score, "+
+    "and the ceremony comes back.");
+});
+document.getElementById("initialsDialog")
+  .addEventListener("cancel",function(){
+    if(challengeRun&&challengeRun.pending)
+      challengeRun.dismissedSig=challengeRun.pending.sig;
+    chalResumeClock();
+    renderChallenges(true);
+  });
+document.getElementById("initPost").addEventListener("click",
+  postChallengeScore);
+function postChallengeScore(){
+  if(!challengeRun||!challengeRun.pending) return;
+  var ch=challengeById(challengeRun.id);
+  var pending=challengeRun.pending;
+  /* verification: re-run the goal check on the build as it stands,
+     recount chips and wires from the board itself, and confirm
+     the bin was honoured — the posted score comes from that
+     recount, never from the number on screen */
+  var result=evaluateChallenge(ch.id);
+  var violation=chalBinViolation(ch);
+  if(!result||!result.pass||violation){
+    toast("Score not posted — verification failed: "+
+      (violation||(result?result.detail:"goal check failed"))+
+      " The clock is running again.");
+    challengeRun.dismissedSig=pending.sig;
+    chalResumeClock();
+    document.getElementById("initialsDialog").close();
+    renderChallenges(true);
+    return;
+  }
+  var counts=chalBoardCounts();
+  counts.seconds=pending.counts.seconds;
+  counts.fried=pending.counts.fried;
+  var score=chalScoreValue(counts);
+  var initials=chalInitialsValue();
+  var wk=challengeWeek();
+  var isWeekly=wk.challenge.id===ch.id;
+  var streak=0;
+  if(isWeekly){
+    var w=chalStore.weekly;
+    if(w.lastWeek===wk.num) streak=w.streak;
+    else{
+      streak=(w.lastWeek===wk.num-1||w.lastWeek===wk.num-2)
+        ?w.streak+1:1;
+      w.lastWeek=wk.num; w.streak=streak;
+    }
+  }
+  var entry={initials:initials,score:score,chips:counts.chips,
+    wires:counts.wires,seconds:counts.seconds,fried:counts.fried,
+    date:Date.now(),weekly:isWeekly||undefined,
+    streak:streak||undefined,snapshot:cleanSnapshotJSON()};
+  var list=chalEntries(ch.id);
+  list.push(entry);
+  list.sort(function(a,b){ return a.score-b.score||a.date-b.date; });
+  list=list.slice(0,10);
+  /* only the top build keeps its circuit, as the ghost */
+  list.forEach(function(e,i){ if(i>0) delete e.snapshot; });
+  chalStore.boards[ch.id]=list;
+  chalStore.lastInitials=initials;
+  var saved=chalSave();
+  var rank=1+chalMergedBoard(ch).filter(function(r){
+    return r.entry!==entry&&
+      (r.score<score||(r.ben&&r.score===score));
+  }).length;
+  challengeRun.postedSig=pending.sig;
+  chalResumeClock();
+  document.getElementById("initialsDialog").close();
+  chalSelected=ch.id;
+  renderChallenges(true);
+  toast(initials+" posts "+score+" on "+ch.title+" — #"+rank+
+    (score<challengeParScore(ch)?", BEN beaten":"")+
+    (isWeekly&&streak?" · 🔥×"+streak+" weekly streak":"")+
+    (saved?". Leaderboard is in this browser."
+      :". Storage was full, so it may not survive a reload.")+
+    " Keep building to improve it, or exit the challenge.");
+}
+/* ---------- ghost build ---------- */
+function chalGhostEntry(id){
+  var list=chalEntries(id);
+  return list.length&&list[0].snapshot?list[0]:null;
+}
+function forkGhost(id){
+  var ch=challengeById(id), entry=chalGhostEntry(id);
+  if(!ch||!entry){
+    toast("No ghost stored for that board yet — post the top score and yours becomes it.");
+    return;
+  }
+  exitLesson(false);
+  exitChallenge(false);
+  pushUndo();
+  if(tryRestoreJSON(entry.snapshot,
+      "Ghost build — "+entry.initials+"'s "+entry.score+" on "+
+      ch.title+" ("+chalBreakdown(entry)+"), forked onto your "+
+      "board. The posted entry is untouched; rewire freely, or "+
+      "Undo to get your circuit back.")){
+    toast("Ghost forked: "+entry.initials+" · "+entry.score+
+      " on "+ch.title+". Undo brings your circuit back.");
+    if(window.innerWidth<=760)
+      document.querySelector(".stage-wrap").scrollIntoView(
+        {behavior:reducedMotion?"auto":"smooth",block:"start"});
+  }else{
+    toast("That ghost didn't decode into a circuit — the leaderboard entry is still there.");
+  }
+}
+function copyGhostLink(id){
+  var ch=challengeById(id), entry=chalGhostEntry(id);
+  if(!ch||!entry){
+    toast("No ghost stored for that board yet.");
+    return;
+  }
+  encodeShare(entry.snapshot).then(function(payload){
+    var url=location.href.split("#")[0]+"#c="+payload;
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(url).then(function(){
+        toast("Ghost link copied — it carries "+entry.initials+
+          "'s "+entry.score+" build on "+ch.title+".");
+      });
+    openShareDialog(url,url.length>6000);
+  }).catch(function(){
+    toast("Couldn't build a ghost link for that build.");
+  });
+}
 
 /* ---------- board resizing ---------- */
 function resizeBoard(cols,depth,announce){
@@ -8434,10 +9416,20 @@ function togglePaletteSection(key){
 function refreshPalette(){
   var host=document.getElementById("palette");
   host.innerHTML="";
+  /* during a challenge run the palette IS the challenge bin:
+     only bin parts, counts are what's left to place, sections
+     stay open, and defining a subcircuit is off the table */
+  var chal=(typeof challengeRun!=="undefined"&&challengeRun)
+    ?challengeById(challengeRun.id):null;
+  var chalRem=chal?chalBinRemaining(chal):null;
+  var defineBtn=document.getElementById("defineSub");
+  if(defineBtn) defineBtn.style.display=chal?"none":"";
   CATS.forEach(function(cat){
     var types=Object.keys(DEFS).filter(function(t){
-      return DEFS[t].cat===cat[0]&&!DEFS[t].hidden; });
-    var open=paletteSectionOpen(cat[0]);
+      return DEFS[t].cat===cat[0]&&!DEFS[t].hidden&&
+        (!chal||(expertBaseType(t) in chal.bin)); });
+    if(chal&&!types.length) return;
+    var open=chal?true:paletteSectionOpen(cat[0]);
     var section=document.createElement("section");
     section.className="pal-section"; section.setAttribute("data-pal-section",cat[0]);
     var placingHere=state.placing&&DEFS[state.placing]&&
@@ -8464,14 +9456,16 @@ function refreshPalette(){
       var isGateOpt=d.cat==="gate"&&d.gate!=="NOT";
       var chosen=isGateOpt?gateChoice(d.gate):null;
       var placeType=isGateOpt?gateTypeFor(d.gate,chosen):t;
-      var stock=expertOn()?expertStock(t):null;
+      var stock=chal?chalRem[expertBaseType(t)]
+        :expertOn()?expertStock(t):null;
       var b=document.createElement("button");
       b.className="part"+(state.placing===placeType?" active":"")+
-        (stock===0?" out-of-stock":"");
+        (stock!==null&&stock<=0?" out-of-stock":"");
       b.innerHTML='<span class="ic'+(d.cat==="gate"?" gate-ic":"")+'" style="background:'+d.color+'">'+partIcon(d)+'</span>'+
         '<span><span class="nm">'+escapeHtml(d.label)+'</span><br><span class="sb">'+escapeHtml(d.sub)+'</span></span>'+
-        (stock===null?"":'<span class="stock-badge'+(stock===0?" out":"")+
-          '" aria-label="Expert bin: '+stock+' in stock">×'+stock+'</span>');
+        (stock===null?"":'<span class="stock-badge'+(stock<=0?" out":"")+
+          '" aria-label="'+(chal?"Challenge bin: ":"Expert bin: ")+
+          stock+' left">×'+stock+'</span>');
       b.title="Place "+d.label+(d.cat==="sub"
         ?" — double-tap a placed copy to edit its gates"
         :isGateOpt
@@ -8488,7 +9482,10 @@ function refreshPalette(){
         ?" — sealed flip-flop; Q captures D on the rising clock edge"
         :d.cat==="chip"
         ?" — sealed chip; read-only gate peek in the inspector":"");
-      if(stock!==null) b.title+=stock>0
+      if(chal) b.title+=stock>0
+        ?" · Challenge bin: ×"+stock+" left to place"
+        :" · Challenge bin empty — remove one from the board to get it back";
+      else if(stock!==null) b.title+=stock>0
         ?" · Expert bin: ×"+stock+" in stock"
         :" · Out of stock — buy in Settings → Expert shop";
       b.addEventListener("click",function(){ startPlacing(placeType); });
@@ -9203,10 +10200,10 @@ function renderInspector(){
   document.getElementById("inspDup").addEventListener("click",function(){
     var slot=firstFreeSlot(comp.type,comp.rot||0);
     if(!slot){ toast("No room for another "+d.label+" — widen the board."); return; }
-    if(!expertConsume(comp.type)) return;
+    if(!placementGate(comp.type)) return;
     pushUndo();
     var copy=addComponent(comp.type,slot.anchor,{on:comp.state.on,dy:slot.dy,rot:comp.rot||0,ledColor:comp.ledColor,state:comp.state});
-    expertMarkOwned(copy);
+    placementMark(copy);
     state.selectedId=copy.id; afterChange(true);
     toast("Placed "+copy.label+" in the first free slot — drag it anywhere, wire it in Wire mode.");
   });
@@ -9389,10 +10386,10 @@ function renderActionBar(){
     btn("Duplicate","",function(){
       var slot=firstFreeSlot(comp.type,comp.rot||0);
       if(!slot){ toast("No room for another "+d.label+"."); return; }
-      if(!expertConsume(comp.type)) return;
+      if(!placementGate(comp.type)) return;
       pushUndo();
       var copy=addComponent(comp.type,slot.anchor,{on:comp.state.on,dy:slot.dy,rot:comp.rot||0,ledColor:comp.ledColor,state:comp.state});
-      expertMarkOwned(copy);
+      placementMark(copy);
       state.selectedId=copy.id; afterChange(true);
     });
     btn("Delete","danger",function(){
@@ -9625,6 +10622,7 @@ function afterChange(structural){
   var friedNow=expertFryCheck();
   if(friedNow) simulate();
   lessonAfterChange();
+  if(typeof challengeAfterChange==="function") challengeAfterChange();
   expertAnnotateWarnings();
   renderDynamic();
   if(structural||friedNow){ renderInspector(); renderComponentList(); }
@@ -9716,7 +10714,9 @@ function updateHint(){
 }
 function startPlacing(type){
   if(state.placing===type){ setMode("select"); return; }
-  if(expertOn()&&expertStock(type)<=0){ expertOutToast(type); return; }
+  if(typeof challengeRun!=="undefined"&&challengeRun){
+    if(!challengeCanPlace(type,true)) return;
+  }else if(expertOn()&&expertStock(type)<=0){ expertOutToast(type); return; }
   state.placing=type;
   setMode("place");
   state.placing=type; /* setMode clears unless place */
@@ -9821,17 +10821,17 @@ svgEl.addEventListener("pointerdown",function(e){
   if(state.mode==="place"&&state.placing){
     var gp=ghostPlacement();
     if(canPlace(state.placing,gp.anchor,null,gp.dy,0)){
-      if(!expertConsume(state.placing)){ setMode("select"); return; }
+      if(!placementGate(state.placing)){ setMode("select"); return; }
       pushUndo();
       var comp=addComponent(state.placing,gp.anchor,{dy:gp.dy});
-      expertMarkOwned(comp);
+      placementMark(comp);
       state.selectedId=comp.id; state.selectedWireId=null;
       afterChange(true);
       toast("Placed "+comp.label+" ("+(DEFS[comp.type].cat==="gate"&&DEFS[comp.type].gate!=="NOT"
         ?DEFS[comp.type].inputs+"-input ":"")+DEFS[comp.type].label+") "+placementName(comp)+
         ". Drag it anywhere, or wire it up in Wire mode."+
-        (expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
-      if(!e.shiftKey||(expertOn()&&expertStock(state.placing)<=0)) setMode("select");
+        (challengeRun?" Challenge bin: ×"+chalBinRemaining(challengeById(challengeRun.id))[expertBaseType(comp.type)]+" left.":expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
+      if(!e.shiftKey||(challengeRun?!challengeCanPlace(state.placing,false):expertOn()&&expertStock(state.placing)<=0)) setMode("select");
     }else{
       toast("No room there — that spot overlaps another part. Try another column or field.");
     }
@@ -10151,17 +11151,17 @@ document.getElementById("placeFree").addEventListener("click",function(){
   if(!state.placing) return;
   var slot=firstFreeSlot(state.placing);
   if(!slot){ toast("No free slot for a "+DEFS[state.placing].label+" — widen the board."); return; }
-  if(!expertConsume(state.placing)){ setMode("select"); return; }
+  if(!placementGate(state.placing)){ setMode("select"); return; }
   pushUndo();
   var comp=addComponent(state.placing,slot.anchor,{dy:slot.dy});
-  expertMarkOwned(comp);
+  placementMark(comp);
   state.selectedId=comp.id;
   afterChange(true); setMode("select");
   toast("Placed "+comp.label+" in the first free slot."+
-    (expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
+    (challengeRun?" Challenge bin: ×"+chalBinRemaining(challengeById(challengeRun.id))[expertBaseType(comp.type)]+" left.":expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
 });
 document.getElementById("examples").addEventListener("change",function(e){
-  if(e.target.value){ exitLesson(false); loadExample(e.target.value,true); }
+  if(e.target.value){ exitLesson(false); exitChallenge(false); loadExample(e.target.value,true); }
   e.target.value="";
 });
 document.getElementById("undoBtn").addEventListener("click",doUndo);
@@ -10174,7 +11174,7 @@ document.getElementById("zoomIn").addEventListener("click",function(){ view.zoom
 document.getElementById("zoomOut").addEventListener("click",function(){ view.zoom=Math.max(0.7,view.zoom/1.25); fitView(); });
 document.getElementById("zoomFit").addEventListener("click",function(){ view.zoom=1; view.panX=0; view.panY=0; fitView(); });
 document.getElementById("clearBtn").addEventListener("click",function(){
-  exitLesson(false);
+  exitLesson(false); exitChallenge(false);
   pushUndo();
   var cols=state.cols,depth=state.depth;
   clearCircuit(cols,depth);
@@ -10200,7 +11200,7 @@ document.getElementById("shareCopy").addEventListener("click",function(){
   }
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
-  exitLesson(false);
+  exitLesson(false); exitChallenge(false);
   clearAutosave();
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(err){}
   loadExample("nand",true);
@@ -10222,7 +11222,7 @@ document.getElementById("importFile").addEventListener("change",function(e){
     try{
       var s=JSON.parse(text);
       if(!Array.isArray(s.components)||!Array.isArray(s.wires)) throw new Error("shape");
-      exitLesson(false);
+      exitLesson(false); exitChallenge(false);
       pushUndo();
       restore(text);
       state.exampleDesc="Imported circuit.";
@@ -10401,6 +11401,10 @@ document.getElementById("subOutPlus").addEventListener("click",function(){
   subSpecSetOutputs(subSpec.outputs.length+1); renderSubTT();
 });
 document.getElementById("defineSub").addEventListener("click",function(){
+  if(typeof challengeRun!=="undefined"&&challengeRun){
+    toast("No defining subcircuits mid-challenge — the bin is fixed.");
+    return;
+  }
   renderSubTT();
   document.getElementById("subDialog").showModal();
 });
@@ -10618,6 +11622,11 @@ function edColor(v){ return valueColor(v); }
 function openSubEditor(type,instance){
   var d=DEFS[type];
   if(!d||d.cat!=="sub") return;
+  if(typeof challengeRun!=="undefined"&&challengeRun){
+    toast("Subcircuit insides are sealed during a challenge run — "+
+      "the bin is the bin. Exit the challenge to open it up.");
+    return;
+  }
   editor.type=type;
   editor.instanceId=instance?instance.id:null;
   editor.selectedGateId=null; editor.pending=null; editor.seed=null;
@@ -12515,6 +13524,7 @@ panel=defaultPanel();
 function finishBoot(){
   renderAll();
   try{ renderLessons(true); }catch(err){ console.error(err); }
+  try{ renderChallenges(true); }catch(err){ console.error(err); }
   try{ refreshPalette();
     setPaletteSection("board",paletteSectionOpen("board"),false);
   }catch(err){ console.error(err); }
