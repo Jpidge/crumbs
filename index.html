@@ -394,6 +394,26 @@
     --strip-top:rgba(0,158,115,.32); --strip-bottom:rgba(0,114,178,.30);
   }
   svg#board{display:block;width:100%;height:clamp(360px,38vw,540px);min-height:340px;max-height:72vh;touch-action:none;cursor:grab}
+  /* Wide plane: the stage takes the full page width and grows
+     taller, palette and inspector drop below it. A long bench
+     (the SAP-1 is 344 columns) becomes a landscape plane you
+     pan along at readable size instead of a letterboxed strip
+     shrunk to fit between the side columns. */
+  body.board-wide .layout{grid-template-columns:minmax(0,1fr)}
+  body.board-wide .stage-wrap{order:1}
+  body.board-wide .palette{order:2;position:static;max-height:none}
+  body.board-wide .inspector{order:3;position:static;max-height:none;grid-column:auto}
+  body.board-wide svg#board{height:clamp(400px,52vw,640px);max-height:80vh}
+  @media (max-width:760px){
+    body.board-wide svg#board{height:clamp(360px,112vw,560px)}
+  }
+  .layout-opts{display:flex;gap:6px;margin-top:10px}
+  .layout-opts button{flex:1;border:2px solid var(--line);background:var(--chipbtn);border-radius:11px;font-family:inherit;font-weight:900;cursor:pointer;color:var(--ink);padding:7px 2px}
+  .layout-opts button.active{border-color:var(--teal);color:var(--teal)}
+  /* hundreds of pulsing flow dashes / LED blooms repaint the
+     whole SVG every frame; past a size threshold they hold
+     still (the colours still read live) so the clock can run */
+  svg#board.many-wires .wire-flow,svg#board.many-wires .led-glow{animation:none}
   svg#board.wiring{cursor:crosshair}
   svg#board.placing{cursor:copy}
   svg#board text{user-select:none;-webkit-user-select:none}
@@ -1250,6 +1270,10 @@
           <button data-preset="medium" class="active">Medium</button>
           <button data-preset="large">Large</button>
         </div>
+        <div class="layout-opts" id="boardLayoutOpts" role="group" aria-label="Board layout">
+          <button data-layout="fit" title="Whole board in view, palette and inspector beside it">Fit board</button>
+          <button data-layout="wide" title="Stage takes the full width and grows taller; pan along a long bench at readable size">Wide plane</button>
+        </div>
         <div class="slider-row">
           <label for="colsRange">Columns</label>
           <input type="range" id="colsRange" min="12" max="380" step="1" value="22">
@@ -1260,7 +1284,7 @@
           <input type="range" id="depthRange" min="3" max="6" step="1" value="5">
           <output id="depthOut">5</output>
         </div>
-        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">The board is a grid formula in a box: resize it and the holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed.</p>
+        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">The board is a grid formula in a box: resize it and the holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed. <b>Wide plane</b> gives the stage the full width — a long bench like the SAP-1 pans sideways at readable size instead of shrinking to a strip. The SAP-1 template opens in Wide plane on its own.</p>
         </div>
       </div>
     </aside>
@@ -1329,6 +1353,7 @@
           <g id="powerLayer"></g>
           <g id="compLayer"></g>
           <g id="wireLayer"></g>
+          <g id="glowLayer"></g>
           <g id="overlayLayer"></g>
         </svg>
         <div class="pin-tip" id="pinTip" aria-hidden="true"></div>
@@ -1442,7 +1467,10 @@
     <h2 id="settingsTitle">Settings</h2>
     <button class="tool-btn" id="settingsClose">Done — back to board</button>
   </div>
-  <p>Power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
+  <p>Board layout, power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
+  <h4>Board layout</h4>
+  <p class="set-note">Fit board keeps the whole bench in view with the palette and inspector beside it. Wide plane gives the stage the full page width and a taller window, so a long project — the SAP-1's 344 columns — pans sideways at a size you can actually read, palette and inspector below. The SAP-1 template (and SAP-1 Golf) open in Wide plane automatically; your choice here is remembered with the circuit.</p>
+  <div class="opt-grid" id="boardLayoutOptsSettings" role="group" aria-label="Board layout"></div>
   <h4>Power source</h4>
   <p class="set-note">What feeds the rails, sitting at the left edge of the board. Tap it on the board to plug in or unplug — unplugged, the rails float and chips go dark.</p>
   <div class="opt-grid" id="powerOpts" role="group" aria-label="Power source"></div>
@@ -3685,7 +3713,7 @@ var state={
   counters:{}, customDefs:[], customSeq:0, subEdits:{}, subNames:{},
   mode:"select", placing:null, wireColor:"auto", wireSeq:0, wireStyle:"straight",
   palette:"charcoal", boardColor:"bone", power:true, powerSkin:"ducttape", ledColor:"red",
-  pinLabels:true, paletteSections:defaultPaletteSections(),
+  pinLabels:true, boardLayout:"fit", paletteSections:defaultPaletteSections(),
   clockRate:1, clockPaused:false, gateInputChoice:{}, busWidthChoice:4,
   selectedId:null, selectedWireId:null, pendingHole:null, armedWireEnd:null,
   exampleDesc:""
@@ -4115,6 +4143,41 @@ function buildSettings(){
     pinHost.querySelectorAll("[data-pin-opt]").forEach(function(btn){
       btn.addEventListener("click",function(){
         setPinLabels(btn.dataset.pinOpt==="on",true);
+      });
+    });
+  }
+  var layoutHost=document.getElementById("boardLayoutOptsSettings");
+  if(layoutHost){
+    var layoutOpts=[
+      {key:"fit",name:"Fit board",
+       desc:"Whole bench in view, palette and inspector beside the stage. Right for boards up to a few dozen columns."},
+      {key:"wide",name:"Wide plane",
+       desc:"Stage takes the full width and grows taller; a long bench pans sideways at readable size, palette and inspector below. The SAP-1 opens this way."}];
+    layoutHost.innerHTML=layoutOpts.map(function(o){
+      var sel=state.boardLayout===o.key;
+      var preview=o.key==="wide"
+        ? '<span class="wire-preview"><svg width="80" height="36" viewBox="0 0 80 36" aria-hidden="true">'+
+          '<rect x="2" y="4" width="76" height="20" rx="3" fill="var(--board-top)" stroke="var(--board-edge)"/>'+
+          '<line x1="6" y1="9" x2="74" y2="9" stroke="#d93a22" stroke-width="2"/>'+
+          '<line x1="6" y1="19" x2="74" y2="19" stroke="#1464b4" stroke-width="2"/>'+
+          '<rect x="10" y="11" width="16" height="6" rx="1.5" fill="#262626"/>'+
+          '<rect x="34" y="11" width="16" height="6" rx="1.5" fill="#262626"/>'+
+          '<path d="M58 14 h14 m-4 -3 l4 3 l-4 3" fill="none" stroke="var(--teal)" stroke-width="2.4"/></svg></span>'
+        : '<span class="wire-preview"><svg width="80" height="36" viewBox="0 0 80 36" aria-hidden="true">'+
+          '<rect x="2" y="6" width="14" height="24" rx="3" fill="var(--panel2)" stroke="var(--line)"/>'+
+          '<rect x="20" y="6" width="40" height="24" rx="3" fill="var(--board-top)" stroke="var(--board-edge)"/>'+
+          '<line x1="24" y1="12" x2="56" y2="12" stroke="#d93a22" stroke-width="2"/>'+
+          '<line x1="24" y1="24" x2="56" y2="24" stroke="#1464b4" stroke-width="2"/>'+
+          '<rect x="32" y="15" width="16" height="6" rx="1.5" fill="#262626"/>'+
+          '<rect x="64" y="6" width="14" height="24" rx="3" fill="var(--panel2)" stroke="var(--line)"/></svg></span>';
+      return '<button class="opt'+(sel?" sel":"")+'" data-layout-opt="'+o.key+'" aria-pressed="'+sel+'">'+
+        preview+
+        '<span class="opt-name">'+o.name+'</span><span class="opt-desc">'+o.desc+'</span>'+
+        '<span class="opt-check">'+(sel?"● In use":"")+'</span></button>';
+    }).join("");
+    layoutHost.querySelectorAll("[data-layout-opt]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        setBoardLayout(btn.dataset.layoutOpt,true);
       });
     });
   }
@@ -4772,7 +4835,10 @@ function holeNetId(h){
   if(h.zone==="bottom") return "B"+h.c;
   return h.zone; /* each rail is one continuous net */
 }
+var allHolesCache={key:null,holes:null};
 function allHoles(){
+  var cacheKey=state.cols+"x"+state.depth;
+  if(allHolesCache.key===cacheKey) return allHolesCache.holes;
   var holes=[],c,off;
   for(c=0;c<state.cols;c++){
     holes.push({c:c,zone:"railTopPlus",off:0});
@@ -4782,10 +4848,13 @@ function allHoles(){
     holes.push({c:c,zone:"railBottomMinus",off:0});
     holes.push({c:c,zone:"railBottomPlus",off:0});
   }
+  allHolesCache={key:cacheKey,holes:holes};
   return holes;
 }
+var holeRowsCache={depth:null,rows:null};
 function holeRows(){
   /* absolute y of every row that actually has holes, mapped to zone/off */
+  if(holeRowsCache.depth===state.depth) return holeRowsCache.rows;
   var L=layout(), rows={};
   rows[0]={zone:"railTopPlus",off:0}; rows[1]={zone:"railTopMinus",off:0};
   for(var off=0;off<state.depth;off++){
@@ -4794,6 +4863,7 @@ function holeRows(){
   }
   rows[L.railBottomMinus]={zone:"railBottomMinus",off:0};
   rows[L.railBottomPlus]={zone:"railBottomPlus",off:0};
+  holeRowsCache={depth:state.depth,rows:rows};
   return rows;
 }
 function holeFromXY(x,y){
@@ -4823,9 +4893,21 @@ function pinBoardXY(comp,pin){
   return {x:comp.anchor+(d.width-1)/2+localX, y:cy+pinLocalY(comp.type,pin,comp.rot)};
 }
 function pinHole(comp,pin){
+  /* A pin's hole only moves when the part or the board does.
+     Memoized on the component (runtime _-field, stripped from
+     snapshots) — the settle loop asks this for every pin of
+     every part on every pass. */
+  var sig=comp.anchor+"|"+(comp.dy||0)+"|"+(comp.rot||0)+"|"+
+    state.cols+"x"+state.depth;
+  if(comp._pinHoleSig!==sig){ comp._pinHoleSig=sig; comp._pinHoles={}; }
+  var hit=comp._pinHoles[pin.name];
+  if(hit) return hit;
   var xy=pinBoardXY(comp,pin);
-  return holeFromXY(xy.x,xy.y)||{c:Math.max(0,Math.min(state.cols-1,Math.round(xy.x))),
-    zone:pin.side,off:0};
+  var hole=holeFromXY(xy.x,xy.y)||
+    {c:Math.max(0,Math.min(state.cols-1,Math.round(xy.x))),
+     zone:pin.side,off:0};
+  comp._pinHoles[pin.name]=hole;
+  return hole;
 }
 function bodyHeight(type){
   var d=DEFS[type];
@@ -4892,36 +4974,84 @@ function simulate(){
   sim.rootOf=function(netId){ return find(netId); };
 
   var drivers={}; /* key -> {net,value} */
-  if(state.power){
-    drivers["rail+top"]={net:"railTopPlus",value:"1"};
-    drivers["rail-top"]={net:"railTopMinus",value:"0"};
-    drivers["rail-bot"]={net:"railBottomMinus",value:"0"};
-    drivers["rail+bot"]={net:"railBottomPlus",value:"1"};
+  /* Net values are maintained incrementally: each root keeps a
+     count of its drivers by value, and a driver change updates
+     one root in O(1). Rebuilding every net from every driver
+     for every component on every settle pass was the SAP-1
+     freeze — ~90 parts x ~400 drivers x up to 120 passes per
+     clock edge. Semantics are unchanged: a root reads 1/0 from
+     agreeing drivers, X from a fight or an X driver, a lone
+     bus value as itself, and nothing (Z) when undriven. */
+  var rootCounts={}, vals={}, conflictRoots={};
+  function refreshRoot(r){
+    var c=rootCounts[r];
+    if(!c||(!c["0"]&&!c["1"]&&!c["X"]&&!c.busKinds)){
+      delete vals[r]; delete conflictRoots[r]; return;
+    }
+    if(c.busKinds===1&&!c["0"]&&!c["1"]&&!c["X"])
+      vals[r]=c.busVal;
+    else
+      vals[r]=(c["X"]||(c["0"]&&c["1"])||c.busKinds)?"X":(c["1"]?"1":"0");
+    if((c["0"]&&c["1"])||(c.busKinds&&(c["0"]||c["1"]||c["X"]||c.busKinds>1)))
+      conflictRoots[r]=true;
+    else delete conflictRoots[r];
   }
-
-  function netValues(){
-    var byRoot={};
-    Object.keys(drivers).forEach(function(k){
-      var d=drivers[k]; if(d.value==="Z") return;
-      var r=find(d.net);
-      byRoot[r]=byRoot[r]||{};
-      byRoot[r][d.value]=true;
-    });
-    var vals={};
-    netValues.conflicts=[];
-    Object.keys(byRoot).forEach(function(r){
-      var s=byRoot[r];
-      if(s["0"]&&s["1"]) netValues.conflicts.push(r);
-      var busVals=Object.keys(s).filter(isBusValue);
-      if(busVals.length&&!s["0"]&&!s["1"]&&!s["X"]&&busVals.length===1)
-        vals[r]=busVals[0];
+  function bumpDriver(net,value,delta){
+    if(value==="Z") return;
+    var r=find(net);
+    var c=rootCounts[r]||(rootCounts[r]=
+      {"0":0,"1":0,"X":0,busKinds:0,busVal:null,busCounts:{}});
+    if(isBusValue(value)){
+      var n=(c.busCounts[value]||0)+delta;
+      if(n<=0){ delete c.busCounts[value]; c.busKinds--; }
       else{
-        if(busVals.length&&netValues.conflicts) netValues.conflicts.push(r);
-        vals[r]=(s["X"]||(s["0"]&&s["1"])||busVals.length)?"X":(s["1"]?"1":"0");
+        if(!c.busCounts[value]) c.busKinds++;
+        c.busCounts[value]=n;
       }
-    });
+      c.busVal=c.busKinds===1?Object.keys(c.busCounts)[0]:null;
+    }else if(c[value]!==undefined) c[value]+=delta;
+    refreshRoot(r);
+  }
+  function setDriver(key,net,value){
+    var old=drivers[key];
+    if(old&&old.net===net&&old.value===value) return false;
+    if(old) bumpDriver(old.net,old.value,-1);
+    drivers[key]={net:net,value:value};
+    bumpDriver(net,value,1);
+    return true;
+  }
+  if(state.power){
+    setDriver("rail+top","railTopPlus","1");
+    setDriver("rail-top","railTopMinus","0");
+    setDriver("rail-bot","railBottomMinus","0");
+    setDriver("rail+bot","railBottomPlus","1");
+  }
+  function netValues(){
+    netValues.conflicts=Object.keys(conflictRoots);
     return vals;
   }
+  /* which roots anything connects to, for connectedPin and the
+     floating-input warnings: a wire end, or a pin of some other
+     part. Built once per settle instead of rescanning every
+     wire and part for every pin asked about. */
+  var connByRoot={};
+  function noteConn(root,compId){
+    var e=connByRoot[root]||(connByRoot[root]={wire:false,first:null,multi:false});
+    if(compId===null) e.wire=true;
+    else if(e.first===null) e.first=compId;
+    else if(e.first!==compId) e.multi=true;
+  }
+  state.wires.forEach(function(w){
+    noteConn(find(holeNetId(w.a)),null);
+    noteConn(find(holeNetId(w.b)),null);
+  });
+  state.components.forEach(function(comp){
+    if(!DEFS[comp.type]) return;
+    DEFS[comp.type].pins.forEach(function(pin){
+      noteConn(find(holeNetId(pinHole(comp,pin))),comp.id);
+    });
+  });
+  sim._conn=connByRoot;
   function inputValue(comp,pin,vals){
     var r=find(holeNetId(pinHole(comp,pin)));
     return vals[r]===undefined?"Z":vals[r];
@@ -4943,7 +5073,7 @@ function simulate(){
     var d=DEFS[comp.type]; if(!d) return false;
     var inp=inpOverride;
     if(!inp){
-      var vals=netValues(); inp={};
+      inp={};
       d.pins.forEach(function(p){ inp[p.name]=inputValue(comp,p,vals); });
     }
     var outs, changed=false;
@@ -4957,12 +5087,8 @@ function simulate(){
     Object.keys(outs).forEach(function(name){
       var pin=d.pins.filter(function(p){return p.name===name;})[0];
       if(!pin) return;
-      var key=comp.id+":"+name;
-      if(!drivers[key]||drivers[key].value!==outs[name]||
-         drivers[key].net!==holeNetId(pinHole(comp,pin))){
-        drivers[key]={net:holeNetId(pinHole(comp,pin)),value:outs[name]};
+      if(setDriver(comp.id+":"+name,holeNetId(pinHole(comp,pin)),outs[name]))
         changed=true;
-      }
     });
     return changed;
   }
@@ -4973,8 +5099,8 @@ function simulate(){
     var seed=lastDrivers[comp.id]||{};
     Object.keys(seed).forEach(function(name){
       var pin=DEFS[comp.type].pins.filter(function(p){return p.name===name;})[0];
-      if(pin&&(pin.dir==="out"||pin.dir==="io")) drivers[comp.id+":"+name]=
-        {net:holeNetId(pinHole(comp,pin)),value:seed[name]};
+      if(pin&&(pin.dir==="out"||pin.dir==="io"))
+        setDriver(comp.id+":"+name,holeNetId(pinHole(comp,pin)),seed[name]);
     });
   });
   for(var pa=0;pa<60;pa++){
@@ -4986,11 +5112,11 @@ function simulate(){
     if(!changedA) break;
   }
   if(stateful.length){
-    var valsB=netValues(), inputsB={};
+    var inputsB={};
     stateful.forEach(function(comp){
       var inp={};
       DEFS[comp.type].pins.forEach(function(p){
-        inp[p.name]=inputValue(comp,p,valsB); });
+        inp[p.name]=inputValue(comp,p,vals); });
       inputsB[comp.id]=inp;
     });
     stateful.forEach(function(comp){ evalComp(comp,inputsB[comp.id]); });
@@ -5017,7 +5143,7 @@ function simulate(){
     if(Object.keys(seed).length) lastDrivers[comp.id]=seed;
   });
 
-  var vals=netValues();
+  netValues();
   sim.drivers=drivers;
   sim.netValue=vals; sim.passes=passes; sim.oscillating=oscillating;
   sim.pinValue={}; sim.ledState={}; sim.warnings=[];
@@ -5067,12 +5193,7 @@ function simulate(){
     if(d.cat==="chip"&&d.gates){
       d.gates.forEach(function(gt){
         var outPin=d.pins.filter(function(p){return p.num===gt.out;})[0];
-        var outRoot=find(holeNetId(pinHole(comp,outPin)));
-        var used=state.wires.some(function(w){
-          return find(holeNetId(w.a))===outRoot||find(holeNetId(w.b))===outRoot; }) ||
-          state.components.some(function(other){
-            return other.id!==comp.id&&DEFS[other.type].pins.some(function(p){
-              return find(holeNetId(pinHole(other,p)))===outRoot; }); });
+        var used=rootConnected(find(holeNetId(pinHole(comp,outPin))),comp.id);
         if(!used) return;
         gt.ins.forEach(function(n){
           var nm=d.pins.filter(function(p){return p.num===n;})[0].name;
@@ -5085,12 +5206,7 @@ function simulate(){
       d.flipflops.forEach(function(f){
         var used=[f.q,f.qbar].some(function(nm){
           var pin=d.pins.filter(function(p){return p.name===nm;})[0];
-          var root=find(holeNetId(pinHole(comp,pin)));
-          return state.wires.some(function(w){
-            return find(holeNetId(w.a))===root||find(holeNetId(w.b))===root; }) ||
-            state.components.some(function(other){
-              return other.id!==comp.id&&DEFS[other.type].pins.some(function(p){
-                return find(holeNetId(pinHole(other,p)))===root; }); });
+          return rootConnected(find(holeNetId(pinHole(comp,pin))),comp.id);
         });
         if(!used) return;
         [f.d,f.clk].forEach(function(nm){
@@ -5202,13 +5318,15 @@ function snapshot(){
     subEdits:state.subEdits,subNames:state.subNames,nextId:nextId,wireStyle:state.wireStyle,
     palette:state.palette,boardColor:state.boardColor,
     power:state.power,powerSkin:state.powerSkin,ledColor:state.ledColor,
-    pinLabels:state.pinLabels,paletteSections:state.paletteSections,
+    pinLabels:state.pinLabels,boardLayout:state.boardLayout,
+    paletteSections:state.paletteSections,
     clockRate:state.clockRate,clockPaused:state.clockPaused,
     gateInputChoice:state.gateInputChoice,busWidthChoice:state.busWidthChoice,panel:panel});
 }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>60) undoStack.shift(); syncUndoBtn(); }
 function restore(json){
   lastDrivers={};
+  var prevCols=state.cols;
   var s=JSON.parse(json);
   state.cols=s.cols; state.depth=s.depth; state.components=s.components; state.wires=s.wires;
   state.counters=s.counters||{}; state.customDefs=s.customDefs||[]; state.customSeq=s.customSeq; nextId=s.nextId;
@@ -5480,6 +5598,14 @@ function restore(json){
   if(s.powerSkin&&POWER_SKINS[s.powerSkin]) state.powerSkin=s.powerSkin;
   if(s.ledColor&&LED_COLORS[s.ledColor]) state.ledColor=s.ledColor;
   if(typeof s.pinLabels==="boolean") state.pinLabels=s.pinLabels;
+  /* Board layout travels with the circuit. A save from before
+     layouts existed migrates by size: a bench too long to read
+     fitted (the SAP-1) opens in the wide plane, the rest fit. */
+  state.boardLayout=["fit","wide"].indexOf(s.boardLayout)>=0
+    ?s.boardLayout:(state.cols>90?"wide":"fit");
+  if(typeof applyBoardLayoutClass==="function") applyBoardLayoutClass();
+  if(prevCols!==state.cols&&typeof defaultViewForLayout==="function")
+    defaultViewForLayout();
   if(TIMER_RATES.indexOf(s.clockRate)>=0) state.clockRate=s.clockRate;
   if(typeof s.clockPaused==="boolean") state.clockPaused=s.clockPaused;
   state.busWidthChoice=[2,4,8].indexOf(s.busWidthChoice)>=0?s.busWidthChoice:4;
@@ -5541,12 +5667,15 @@ function setAutosaveStatus(text){
   var el=document.getElementById("autosaveStatus");
   if(el) el.textContent=text;
 }
+var lastAutosaveAt=0;
 function scheduleAutosave(){
   if(!autosaveReady) return;
   clearTimeout(autosaveTimer);
-  autosaveTimer=setTimeout(writeAutosave,500);
+  var wait=Math.max(500,lastAutosaveAt+4000-Date.now());
+  autosaveTimer=setTimeout(writeAutosave,wait);
 }
 function writeAutosave(){
+  lastAutosaveAt=Date.now();
   try{
     var json=cleanSnapshotJSON();
     if(json!==lastAutosave){
@@ -5558,6 +5687,14 @@ function writeAutosave(){
     setAutosaveStatus("Autosave unavailable here — Export JSON to keep this circuit");
   }
 }
+function flushAutosave(){
+  if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer=null;
+    if(autosaveReady) writeAutosave(); }
+}
+window.addEventListener("pagehide",flushAutosave);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) flushAutosave();
+});
 function readAutosave(){
   try{ return localStorage.getItem(AUTOSAVE_KEY); }
   catch(err){ return null; }
@@ -6260,7 +6397,7 @@ var EXAMPLES={
       powerWires(xc); powerWires(hi); powerWires(lo);
       state.selectedId=hi.id;
     }},
-  sap1:{cols:344,depth:5,desc:"The full SAP-1: Ben Eater's 8-bit computer assembled chip by chip on one long bench — clock, program counter (74LS161 + 74LS245), MAR, 16-byte RAM (two 74LS189s, outputs re-inverted), instruction register, control unit (T-step counter + two 28C16 EEPROMs holding the microcode), A and B registers, ALU (two 74LS283s + two 74LS86s for subtract), flags, output register and decimal display, all sharing one 8-bit bus through tri-state 74LS245s. The RAM holds a program: LDA 14, ADD 15, OUT, HLT, with 28 and 14 in the last two words — run it and the display lands on 042, then HLT gates the clock off. Every instruction is five beats: T0/T1 fetch (FETCH LED lit, CO|MI then RO|II|CE), T2–T4 execute; the sixteen control LEDs in the indicator annex past the FLAGS register show the microcode word live, BUS0–BUS7 watch the bus, T1/T2/T4 read the step in binary — pan right to the annex, or watch the output rack. Use the toolbar: Pause, then Step beat by beat, or Run at 2–8 Hz. Flip RESET on and off to clear every register and run again. ISA: NOP 0, LDA 1, ADD 2, SUB 3, STA 4, LDI 5, JMP 6, JC 7, JZ 8, OUT E, HLT F (high nibble opcode, low nibble address/immediate). Select a RAM chip to edit program nibbles in the inspector, select a CTRL ROM to edit microcode bytes — enable two bus drivers at once and the bus goes X, a real fight. It also lives on the module panel: Add board → SAP-1, wire a Clock board into CLK, tap RESET to flip it.",
+  sap1:{cols:344,depth:5,desc:"The full SAP-1: Ben Eater's 8-bit computer assembled chip by chip on one long bench — clock, program counter (74LS161 + 74LS245), MAR, 16-byte RAM (two 74LS189s, outputs re-inverted), instruction register, control unit (T-step counter + two 28C16 EEPROMs holding the microcode), A and B registers, ALU (two 74LS283s + two 74LS86s for subtract), flags, output register and decimal display, all sharing one 8-bit bus through tri-state 74LS245s. The RAM holds a program: LDA 14, ADD 15, OUT, HLT, with 28 and 14 in the last two words — run it and the display lands on 042, then HLT gates the clock off. Every instruction is five beats: T0/T1 fetch (FETCH LED lit, CO|MI then RO|II|CE), T2–T4 execute; the sixteen control LEDs in the indicator annex past the FLAGS register show the microcode word live, BUS0–BUS7 watch the bus, T1/T2/T4 read the step in binary — pan right to the annex, or watch the output rack. It opens in the Wide plane — the stage takes the full width and you drag sideways along the bench at readable size (Fit board, top right, shows the whole machine at once; switch layouts any time in Breadboard size or Settings). Use the toolbar: Pause, then Step beat by beat, or Run at 2–8 Hz. Flip RESET on and off to clear every register and run again. ISA: NOP 0, LDA 1, ADD 2, SUB 3, STA 4, LDI 5, JMP 6, JC 7, JZ 8, OUT E, HLT F (high nibble opcode, low nibble address/immediate). Select a RAM chip to edit program nibbles in the inspector, select a CTRL ROM to edit microcode bytes — enable two bus drivers at once and the bus goes X, a real fight. It also lives on the module panel: Add board → SAP-1, wire a Clock board into CLK, tap RESET to flip it.",
     build:function(){
       /* Wiring helpers: every wire lands in a free hole of the
          pin's own strip (one wire per hole, pin legs reserved),
@@ -6589,7 +6726,13 @@ function loadExample(key,recordUndo){
   clearCircuit(ex.cols,ex.depth);
   ex.build();
   state.exampleDesc=ex.desc;
-  view.zoom=1; view.panX=0; view.panY=0;
+  /* a bench this long cannot be read fitted between the side
+     columns — it opens in the wide plane, panned to its left
+     end; smaller templates keep whatever layout you chose */
+  if(ex.cols>90) state.boardLayout="wide";
+  if(typeof applyBoardLayoutClass==="function") applyBoardLayoutClass();
+  if(typeof defaultViewForLayout==="function") defaultViewForLayout();
+  else { view.zoom=1; view.panX=0; view.panY=0; }
   syncBoardControls();
   afterChange(true);
   fitView();
@@ -6770,42 +6913,66 @@ function evalTemplateBoard(d,c,inp){
   var savedCols=state.cols,savedDepth=state.depth;
   state.cols=circuit.cols; state.depth=circuit.depth;
   try{
-    var parent={};
+    if(!circuit._parent){
+      var parent0={};
+      var find0=function(x){ if(parent0[x]===undefined) parent0[x]=x;
+        while(parent0[x]!==x){ parent0[x]=parent0[parent0[x]]; x=parent0[x]; }
+        return x; };
+      circuit.wires.forEach(function(w){
+        var a=find0(holeNetId(w.a)), b=find0(holeNetId(w.b));
+        if(a!==b) parent0[b]=a;
+      });
+      circuit._parent=parent0;
+    }
+    var parent=circuit._parent;
     function find(x){ if(parent[x]===undefined) parent[x]=x;
       while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; }
       return x; }
-    function union(a,b){ a=find(a); b=find(b); if(a!==b) parent[b]=a; }
-    circuit.wires.forEach(function(w){
-      union(holeNetId(w.a),holeNetId(w.b)); });
-    var drivers={};
-    if(powered){
-      drivers["rail+top"]={net:"railTopPlus",value:"1"};
-      drivers["rail-top"]={net:"railTopMinus",value:"0"};
-      drivers["rail-bot"]={net:"railBottomMinus",value:"0"};
-      drivers["rail+bot"]={net:"railBottomPlus",value:"1"};
-    }
-    function netValues(){
-      var byRoot={};
-      Object.keys(drivers).forEach(function(k){
-        var dr=drivers[k]; if(dr.value==="Z") return;
-        var r=find(dr.net);
-        byRoot[r]=byRoot[r]||{};
-        byRoot[r][dr.value]=true;
-      });
-      var vals={};
-      Object.keys(byRoot).forEach(function(r){
-        var s=byRoot[r];
-        var busVals=Object.keys(s).filter(isBusValue);
-      if(busVals.length&&!s["0"]&&!s["1"]&&!s["X"]&&busVals.length===1)
-        vals[r]=busVals[0];
-      else{
-        if(busVals.length&&netValues.conflicts) netValues.conflicts.push(r);
-        vals[r]=(s["X"]||(s["0"]&&s["1"])||busVals.length)?"X":(s["1"]?"1":"0");
+    var drivers={}, rootCounts={}, vals={};
+    function refreshRoot(r){
+      var c=rootCounts[r];
+      if(!c||(!c["0"]&&!c["1"]&&!c["X"]&&!c.busKinds)){
+        delete vals[r]; return;
       }
-      });
-      return vals;
+      vals[r]=(c.busKinds===1&&!c["0"]&&!c["1"]&&!c["X"])
+        ?c.busVal
+        :(c["X"]||(c["0"]&&c["1"])||c.busKinds)?"X":(c["1"]?"1":"0");
     }
-    function pinNet(comp,pin){ return holeNetId(pinHole(comp,pin)); }
+    function bumpDriver(net,value,delta){
+      if(value==="Z") return;
+      var r=find(net);
+      var c=rootCounts[r]||(rootCounts[r]=
+        {"0":0,"1":0,"X":0,busKinds:0,busVal:null,busCounts:{}});
+      if(isBusValue(value)){
+        var n=(c.busCounts[value]||0)+delta;
+        if(n<=0){ delete c.busCounts[value]; c.busKinds--; }
+        else{
+          if(!c.busCounts[value]) c.busKinds++;
+          c.busCounts[value]=n;
+        }
+        c.busVal=c.busKinds===1?Object.keys(c.busCounts)[0]:null;
+      }else if(c[value]!==undefined) c[value]+=delta;
+      refreshRoot(r);
+    }
+    function setDriver(key,net,value){
+      var old=drivers[key];
+      if(old&&old.net===net&&old.value===value) return false;
+      if(old) bumpDriver(old.net,old.value,-1);
+      drivers[key]={net:net,value:value};
+      bumpDriver(net,value,1);
+      return true;
+    }
+    if(powered){
+      setDriver("rail+top","railTopPlus","1");
+      setDriver("rail-top","railTopMinus","0");
+      setDriver("rail-bot","railBottomMinus","0");
+      setDriver("rail+bot","railBottomPlus","1");
+    }
+    function pinNet(comp,pin){
+      var cache=circuit._pinNets||(circuit._pinNets={});
+      var key=comp.id+":"+pin.name;
+      return cache[key]||(cache[key]=holeNetId(pinHole(comp,pin)));
+    }
     function inputValue(comp,pin,vals){
       var r=find(pinNet(comp,pin));
       return vals[r]===undefined?"Z":vals[r];
@@ -6814,7 +6981,7 @@ function evalTemplateBoard(d,c,inp){
       var cd=DEFS[comp.type]; if(!cd) return false;
       var cin=inpOverride;
       if(!cin){
-        var vals=netValues(); cin={};
+        cin={};
         cd.pins.forEach(function(p){
           cin[p.name]=inputValue(comp,p,vals); });
       }
@@ -6826,12 +6993,8 @@ function evalTemplateBoard(d,c,inp){
       Object.keys(outs).forEach(function(name){
         var pin=cd.pins.filter(function(p){return p.name===name;})[0];
         if(!pin) return;
-        var key=comp.id+":"+name;
-        if(!drivers[key]||drivers[key].value!==outs[name]||
-           drivers[key].net!==pinNet(comp,pin)){
-          drivers[key]={net:pinNet(comp,pin),value:outs[name]};
+        if(setDriver(comp.id+":"+name,pinNet(comp,pin),outs[name]))
           changed=true;
-        }
       });
       return changed;
     }
@@ -6843,8 +7006,7 @@ function evalTemplateBoard(d,c,inp){
           return p.name===name; })[0];
         if(pin&&(pin.dir==="out"||pin.dir==="io")&&
            (["0","1","X","Z"].indexOf(seed[name])>=0||isBusValue(seed[name])))
-          drivers[comp.id+":"+name]=
-            {net:pinNet(comp,pin),value:seed[name]};
+          setDriver(comp.id+":"+name,pinNet(comp,pin),seed[name]);
       });
     });
     for(var pa=0;pa<60;pa++){
@@ -6858,11 +7020,11 @@ function evalTemplateBoard(d,c,inp){
     var stateful=comps.filter(function(comp){
       return DEFS[comp.type]&&DEFS[comp.type].stateful; });
     if(stateful.length){
-      var valsB=netValues(),inputsB={};
+      var inputsB={};
       stateful.forEach(function(comp){
         var cin={};
         DEFS[comp.type].pins.forEach(function(p){
-          cin[p.name]=inputValue(comp,p,valsB); });
+          cin[p.name]=inputValue(comp,p,vals); });
         inputsB[comp.id]=cin;
       });
       stateful.forEach(function(comp){
@@ -6886,7 +7048,7 @@ function evalTemplateBoard(d,c,inp){
       });
       if(Object.keys(seed).length) tpl.drivers[comp.id]=seed;
     });
-    var vals=netValues(),pinValues={};
+    var pinValues={};
     comps.forEach(function(comp){
       pinValues[comp.id]={};
       if(!DEFS[comp.type]) return;
@@ -8153,7 +8315,10 @@ function startChallenge(id){
   chalSelected=id; chalStore.selected=id; chalStore.collapsed=false;
   chalSave();
   state.exampleDesc="Challenge · "+ch.title+" — "+ch.goal;
-  view.zoom=1; view.panX=0; view.panY=0;
+  if(ch.cols>90) state.boardLayout="wide";
+  if(typeof applyBoardLayoutClass==="function") applyBoardLayoutClass();
+  if(typeof defaultViewForLayout==="function") defaultViewForLayout();
+  else { view.zoom=1; view.panX=0; view.panY=0; }
   syncBoardControls();
   setMode("select");
   refreshPalette();
@@ -8782,6 +8947,28 @@ function boardBoundsUnits(){
   var L=layout();
   return {minX:powerCompact()?-3.55:-5.25,minY:-1.5,maxX:state.cols+0.65,maxY:L.maxY+1.5};
 }
+/* The viewBox always matches the stage's own aspect, so the
+   board fills the window instead of letterboxing inside it.
+   Zoom 1 fits the whole bench; zooming in narrows the window
+   (in board units) and pan slides it along the bench. A
+   344-column SAP-1 at fit zoom is a thread — in the wide plane
+   it opens zoomed until the board's height fills the stage,
+   a landscape window you pan across at readable size. */
+function stageAspect(){
+  var w=svgEl?svgEl.clientWidth:0, h=svgEl?svgEl.clientHeight:0;
+  return (w>40&&h>40)?w/h:1.6;
+}
+function fitSpanUnits(){
+  var b=boardBoundsUnits();
+  return Math.max(b.maxX-b.minX,(b.maxY-b.minY)*stageAspect());
+}
+function clampZoom(z){
+  /* never narrower than an 8-unit window, never wider than a
+     little past fit */
+  var maxZ=Math.max(3.5,fitSpanUnits()/8);
+  if(!isFinite(z)||z<=0) z=1;
+  return Math.max(0.85,Math.min(maxZ,z));
+}
 function applyView(){
   var b=boardBoundsUnits(), w=b.maxX-b.minX, h=b.maxY-b.minY;
   /* The board can never leave the stage. Pan is clamped by zoom:
@@ -8790,18 +8977,64 @@ function applyView(){
      own edges. A mouse drag meant to scroll the page — the desktop
      gesture — can no longer throw the board off-screen and leave
      an empty gradient that looks like a rendering failure. */
-  if(!isFinite(view.zoom)||view.zoom<=0) view.zoom=1;
-  view.zoom=Math.max(0.7,Math.min(3.5,view.zoom));
+  view.zoom=clampZoom(view.zoom);
   if(!isFinite(view.panX)) view.panX=0;
   if(!isFinite(view.panY)) view.panY=0;
-  var vw=w/view.zoom, vh=h/view.zoom;
+  var vw=fitSpanUnits()/view.zoom, vh=vw/stageAspect();
   var maxPanX=Math.max(0,(w-vw)/2), maxPanY=Math.max(0,(h-vh)/2);
   view.panX=Math.max(-maxPanX,Math.min(maxPanX,view.panX));
   view.panY=Math.max(-maxPanY,Math.min(maxPanY,view.panY));
   var cx=(b.minX+b.maxX)/2+view.panX, cy=(b.minY+b.maxY)/2+view.panY;
+  view.vw=vw; view.vh=vh; view.cx=cx; view.cy=cy;
   svgEl.setAttribute("viewBox",(cx-vw/2)+" "+(cy-vh/2)+" "+vw+" "+vh);
+  /* the static board layer only draws the columns in (or near)
+     this window — panning a long bench repaints its holes */
+  if(typeof renderBoardLayer==="function") renderBoardLayer();
 }
 function fitView(){ applyView(); }
+function defaultViewForLayout(){
+  if(state.boardLayout==="wide"){
+    var b=boardBoundsUnits(), h=b.maxY-b.minY;
+    /* board height fills the stage; start at the left end of
+       the bench (clock and program counter on the SAP-1) */
+    view.zoom=clampZoom(Math.max(1,fitSpanUnits()/(h*stageAspect())));
+    var vw=fitSpanUnits()/view.zoom;
+    view.panX=-Math.max(0,((b.maxX-b.minX)-vw)/2);
+    view.panY=0;
+  }else{
+    view.zoom=1; view.panX=0; view.panY=0;
+  }
+}
+function applyBoardLayoutClass(){
+  document.body.classList.toggle("board-wide",state.boardLayout==="wide");
+  document.querySelectorAll("#boardLayoutOpts [data-layout]").forEach(function(btn){
+    btn.classList.toggle("active",btn.dataset.layout===state.boardLayout);
+    btn.setAttribute("aria-pressed",String(btn.dataset.layout===state.boardLayout));
+  });
+}
+function setBoardLayout(key,announce){
+  if(key!=="fit"&&key!=="wide") return;
+  state.boardLayout=key;
+  applyBoardLayoutClass();
+  scheduleAutosave();
+  /* the stage just changed shape; let it settle, then frame
+     the board for the new plane */
+  requestAnimationFrame(function(){
+    defaultViewForLayout();
+    applyView();
+    renderDynamic();
+  });
+  if(typeof buildSettings==="function"&&
+     document.getElementById("boardLayoutOptsSettings")&&
+     document.getElementById("boardLayoutOptsSettings").children.length)
+    buildSettings();
+  if(announce) toast(key==="wide"
+    ?"Wide plane — the stage takes the full width. Drag to pan along the bench, pinch or scroll to zoom, Fit board to see it all."
+    :"Fit board — the whole bench in view, palette and inspector beside it.");
+}
+document.querySelectorAll("#boardLayoutOpts [data-layout]").forEach(function(btn){
+  btn.addEventListener("click",function(){ setBoardLayout(btn.dataset.layout,true); });
+});
 function ensureBoardPainted(){
   /* Self-healing paint check for embedded frames: if the stage has
      size but the board slab does not actually intersect it (stale
@@ -8818,22 +9051,23 @@ function ensureBoardPainted(){
   var r=slab.getBoundingClientRect();
   var ix=Math.max(0,Math.min(r.right,stage.right)-Math.max(r.left,stage.left));
   var iy=Math.max(0,Math.min(r.bottom,stage.bottom)-Math.max(r.top,stage.top));
-  if(ix*iy<0.18*stage.width*stage.height){
-    view.zoom=1; view.panX=0; view.panY=0;
+  if(ix<=2||iy<=2){
+    defaultViewForLayout();
     applyView(); renderDynamic();
   }
 }
 function compFootprint(comp){
   return footprintFor(comp.type,comp.anchor,comp.dy||0);
 }
+function rootConnected(root,compId){
+  /* anything on this net besides compId's own pins: a wire end
+     or another part's pin (precomputed each settle) */
+  var e=sim._conn&&sim._conn[root];
+  return !!(e&&(e.wire||e.multi||(e.first!==null&&e.first!==compId)));
+}
 function connectedPin(comp,p){
   if(!sim.rootOf) return true;
-  var root=sim.rootOf(holeNetId(pinHole(comp,p)));
-  return state.wires.some(function(w){
-      return sim.rootOf(holeNetId(w.a))===root||sim.rootOf(holeNetId(w.b))===root; }) ||
-    state.components.some(function(other){
-      return other.id!==comp.id&&DEFS[other.type].pins.some(function(op){
-        return sim.rootOf(holeNetId(pinHole(other,op)))===root; }); });
+  return rootConnected(sim.rootOf(holeNetId(pinHole(comp,p))),comp.id);
 }
 function txt(x,y,str,cls,size,extra){
   return '<text x="'+x+'" y="'+y+'" class="'+cls+'"'+
@@ -8851,7 +9085,20 @@ function warnBadgeSVG(x,y){
 /* ---------- static board layer (cached; only grid size changes it) ---------- */
 var boardLayerKey="";
 function renderBoardLayer(){
-  var key=state.cols+"x"+state.depth;
+  /* Only the columns inside (or just beside) the current window
+     get holes, strips and numbers. A 344-column bench fitted
+     whole would otherwise be ~12,000 SVG circles a phone has
+     to paint every frame, for holes smaller than a pixel;
+     panning the wide plane repaints the window as it moves.
+     Detail follows zoom: fitted far out, slab and rails only. */
+  var vw=view.vw||fitSpanUnits();
+  var cx=(view.cx===undefined)?state.cols/2:view.cx;
+  var pxPerUnit=(svgEl&&svgEl.clientWidth)?svgEl.clientWidth/vw:20;
+  var detail=pxPerUnit<4.5?0:pxPerUnit<9?1:2;
+  var cMin=Math.max(0,Math.floor((cx-vw/2-4)/4)*4);
+  var cMax=Math.min(state.cols-1,Math.ceil((cx+vw/2+4)/4)*4);
+  if(detail===0){ cMin=0; cMax=-1; }
+  var key=state.cols+"x"+state.depth+"|"+detail+"|"+cMin+"-"+cMax;
   if(key===boardLayerKey) return;
   boardLayerKey=key;
   var L=layout(), s="";
@@ -8864,10 +9111,12 @@ function renderBoardLayer(){
      '" height="'+(L.bottomInner-L.topInner-1.1)+'" rx="0.18"/>';
   s+='<rect class="bb-channel-deep" x="'+(x0+0.25)+'" y="'+(L.topInner+0.9)+'" width="'+(x1-x0-0.5)+
      '" height="'+(L.bottomInner-L.topInner-1.8)+'" rx="0.14"/>';
-  /* strip connector lines: each 5-hole strip is one net, drawn like it */
-  for(var c=0;c<state.cols;c++){
-    s+='<line class="bb-strip strip-top" x1="'+c+'" y1="3" x2="'+c+'" y2="'+L.topInner+'"/>';
-    s+='<line class="bb-strip strip-bottom" x1="'+c+'" y1="'+L.bottomInner+'" x2="'+c+'" y2="'+L.bottomOuter+'"/>';
+  if(detail>0){
+    /* strip connector lines: each 5-hole strip is one net, drawn like it */
+    for(var c=cMin;c<=cMax;c++){
+      s+='<line class="bb-strip strip-top" x1="'+c+'" y1="3" x2="'+c+'" y2="'+L.topInner+'"/>';
+      s+='<line class="bb-strip strip-bottom" x1="'+c+'" y1="'+L.bottomInner+'" x2="'+c+'" y2="'+L.bottomOuter+'"/>';
+    }
   }
   /* printed rail lines */
   function railLine(y,cls){
@@ -8881,10 +9130,12 @@ function renderBoardLayer(){
    [-0.95,L.railBottomMinus,"−","minus"],[-0.95,L.railBottomPlus,"+","plus"],
    [state.cols-0.05,L.railBottomMinus,"−","minus"],[state.cols-0.05,L.railBottomPlus,"+","plus"]
   ].forEach(function(r){ s+=txt(r[0],r[1],r[2],"bb-rail-sign "+r[3],0.58); });
-  /* column numbers, every column, above and below the strips */
-  for(var n=0;n<state.cols;n++){
-    s+=txt(n,2,String(n+1),"bb-num",0.34);
-    s+=txt(n,L.bottomOuter+1,String(n+1),"bb-num",0.34);
+  if(detail===2){
+    /* column numbers, above and below the strips, in the window */
+    for(var n=cMin;n<=cMax;n++){
+      s+=txt(n,2,String(n+1),"bb-num",0.34);
+      s+=txt(n,L.bottomOuter+1,String(n+1),"bb-num",0.34);
+    }
   }
   /* row letters: f–j above the channel (f innermost), a–e below (e innermost) */
   for(var off=0;off<state.depth;off++){
@@ -8895,15 +9146,22 @@ function renderBoardLayer(){
       s+=txt(lx,by,botLetter,"bb-letter",0.38);
     });
   }
-  /* holes */
-  allHoles().forEach(function(h){
-    var xy=holeXY(h);
-    if(h.zone.indexOf("rail")===0)
-      s+='<circle class="bb-rail-ring '+(h.zone.indexOf("Plus")>=0?"plus":"minus")+
-         '" cx="'+xy.x+'" cy="'+xy.y+'" r="0.21"/>';
-    s+='<circle class="bb-hole-rim" cx="'+xy.x+'" cy="'+xy.y+'" r="0.165"/>';
-    s+='<circle class="bb-hole" cx="'+xy.x+'" cy="'+(xy.y-0.015)+'" r="0.11"/>';
-  });
+  if(detail>0){
+    /* holes in the window; the rim/ring detail only when zoomed
+       in enough to see it */
+    var rows=holeRows();
+    for(var hc=cMin;hc<=cMax;hc++){
+      Object.keys(rows).forEach(function(yKey){
+        var y=+yKey, zone=rows[yKey].zone;
+        if(detail===2&&zone.indexOf("rail")===0)
+          s+='<circle class="bb-rail-ring '+(zone.indexOf("Plus")>=0?"plus":"minus")+
+             '" cx="'+hc+'" cy="'+y+'" r="0.21"/>';
+        if(detail===2)
+          s+='<circle class="bb-hole-rim" cx="'+hc+'" cy="'+y+'" r="0.165"/>';
+        s+='<circle class="bb-hole" cx="'+hc+'" cy="'+(y-0.015)+'" r="0.11"/>';
+      });
+    }
+  }
   document.getElementById("boardLayer").innerHTML=s;
 }
 
@@ -9019,7 +9277,8 @@ function componentSVG(comp){
   var bodyColor=(comp.type==="led"||d.display)?"#2b2b2b":d.color;
   if(d.needsPower&&!comp._powered) bodyColor="#6b6b6b";
   if(comp.fried) bodyColor="#1a1512";
-  var s='<g class="comp comp-'+d.cat+'" style="--comp:'+bodyColor+'">';
+  var s='<g class="comp comp-'+d.cat+'" data-comp-id="'+comp.id+
+    '" style="--comp:'+bodyColor+'">';
   if(d.cat!=="gate"){
     s+='<rect class="comp-shadow" x="'+(f.x0+0.06)+'" y="'+(f.y0+0.11)+'" width="'+w+
        '" height="'+h+'" rx="0.16"/>';
@@ -9747,10 +10006,15 @@ function wireGeometryCore(a,b,seed,amp,style,axis,obstacles,bounds,clearance,sca
   }
   return {d:roundedPolylineD(route,0.14*scale),points:samplePolyline(route,40),path:route};
 }
+var boardWireOptsCache={token:-1,opts:null};
 function boardWireOpts(){
+  if(boardWireOptsCache.token===routeToken&&boardWireOptsCache.opts)
+    return boardWireOptsCache.opts;
   var L=layout();
-  return {obstacles:state.components.map(compFootprint),
+  var opts={obstacles:state.components.map(compFootprint),
           bounds:{x0:-1.15,y0:-0.95,x1:state.cols+0.15,y1:L.maxY+0.95}};
+  boardWireOptsCache={token:routeToken,opts:opts};
+  return opts;
 }
 /* ---------- board wires, routed together (Curved & Straight) ----------
    One wire at a time, every jumper between two holes on the same
@@ -9770,7 +10034,13 @@ function boardWireOpts(){
    crossed, and the whole set is cached on the circuit signature
    so clock ticks and repaints don't re-route. Spaghetti keeps
    its per-wire tangle on purpose. */
-var boardRouteCache={key:null,routes:null};
+var boardRouteCache={key:null,routes:null,style:null,token:-1};
+var routeToken=0; /* bumped once per renderDynamic; routes are
+  then reused for every wire in that render and for hit-tests
+  until the next render. Rebuilding the cache key (a JSON
+  string of every wire and footprint) inside boardRoutes()
+  meant doing it once per wire — 451 times per frame on the
+  SAP-1, which froze the page on load and on every clock edge. */
 function boardWireGeometry(w){
   if(state.wireStyle!=="straight"&&state.wireStyle!=="curved")
     return wireGeometry(holeXY(w.a),holeXY(w.b),w.id,1.4,state.wireStyle,null,boardWireOpts());
@@ -9790,18 +10060,30 @@ function largeBoardRoutes(){
   /* channel-crossing columns, scored by how many bodies a
      full-height vertical there would clip (spine gaps score 0;
      a column through a field LED scores for that LED) */
-  var gapXs=[];
-  for(var gx=-0.5;gx<=state.cols-0.5;gx+=0.5){
-    var clips=0;
-    obstacles.forEach(function(r){
-      if(gx>r.x0+0.02&&gx<r.x1-0.02) clips++;
-    });
-    gapXs.push({x:gx,clips:clips});
+  /* gap columns via a difference sweep over the half-unit grid
+     (the naive columns x bodies scan is 688x90 on the SAP-1) */
+  var gapDiff=new Array(2*state.cols+3).fill(0);
+  obstacles.forEach(function(r){
+    var iMin=Math.max(0,Math.floor(2*(r.x0+0.52))+1);
+    var iMax=Math.min(2*state.cols,Math.ceil(2*(r.x1+0.48))-1);
+    if(iMax>=iMin){ gapDiff[iMin]++; gapDiff[iMax+1]--; }
+  });
+  var gapXs=[], running=0;
+  for(var gi=0;gi<=2*state.cols;gi++){
+    running+=gapDiff[gi];
+    gapXs.push({x:gi/2-0.5,clips:running});
   }
   function stubClear(a,laneY,dx){
     var pts=[a,{x:a.x+dx,y:a.y},{x:a.x+dx,y:laneY}];
-    return !pathCrossesAny(pts,obstacles.map(function(r){
-      return rectInflate(r,0.04); }));
+    /* only bodies that could touch this stub's bounding box */
+    var loX=Math.min(a.x,a.x+dx)-0.06, hiX=Math.max(a.x,a.x+dx)+0.06;
+    var loY=Math.min(a.y,laneY)-0.06, hiY=Math.max(a.y,laneY)+0.06;
+    var near=[];
+    obstacles.forEach(function(r){
+      if(r.x1>=loX&&r.x0<=hiX&&r.y1>=loY&&r.y0<=hiY)
+        near.push(rectInflate(r,0.04));
+    });
+    return !pathCrossesAny(pts,near);
   }
   var routes={};
   state.wires.forEach(function(w){
@@ -9839,13 +10121,19 @@ function largeBoardRoutes(){
   return routes;
 }
 function boardRoutes(style){
+  if(boardRouteCache.routes&&boardRouteCache.style===style&&
+     boardRouteCache.token===routeToken)
+    return boardRouteCache.routes;
   var obstacles=state.components.map(compFootprint);
   var key=JSON.stringify([style,state.cols,state.depth,
     state.wires.map(function(w){ return [w.id,w.a,w.b]; }),obstacles]);
-  if(boardRouteCache.key===key) return boardRouteCache.routes;
+  if(boardRouteCache.key===key){
+    boardRouteCache.style=style; boardRouteCache.token=routeToken;
+    return boardRouteCache.routes;
+  }
   if(state.wires.length>150||state.cols>90){
     var large=largeBoardRoutes();
-    boardRouteCache={key:key,routes:large};
+    boardRouteCache={key:key,routes:large,style:style,token:routeToken};
     return large;
   }
   var L=layout(), routes={}, routedSegs=[], routedPolys=[];
@@ -9887,7 +10175,7 @@ function boardRoutes(style){
     for(var s2=1;s2<path.length;s2++)
       routedSegs.push([path[s2-1],path[s2]]);
   });
-  boardRouteCache={key:key,routes:routes};
+  boardRouteCache={key:key,routes:routes,style:style,token:routeToken};
   return routes;
 }
 function distPointSeg(p,u,v){
@@ -10113,7 +10401,8 @@ function wireSVG(w){
   if(state.selectedWireId===w.id) cls+=" wire-selected";
   var dAttr=boardWireGeometry(w).d;
   var c={a:a,b:b};
-  var s='<g class="bb-wire '+cls+'" style="--wire:'+w.color+'">';
+  var s='<g class="bb-wire '+cls+'" data-wire-id="'+w.id+
+    '" style="--wire:'+w.color+'">';
   s+='<path class="wire-shadow" d="'+dAttr+'" transform="translate(0 0.08)"/>';
   s+='<path class="wire-outline" d="'+dAttr+'"/>';
   s+='<path class="wire-body" d="'+dAttr+'"/>';
@@ -10357,9 +10646,11 @@ function powerSkinSVG(){
       ?", unplugged — the duct tape fell off and the bare leads are dangling"
       :", unplugged")+'">'+s+"</g>";
 }
+var powerSvgCache=null;
 function renderPowerLayer(){
   var host=document.getElementById("powerLayer");
-  if(host) host.innerHTML=powerSkinSVG();
+  var svg=powerSkinSVG();
+  if(host&&svg!==powerSvgCache){ host.innerHTML=svg; powerSvgCache=svg; }
   var dot=document.querySelector(".crumb-dots i.lit");
   if(dot) dot.classList.toggle("dim",!state.power);
 }
@@ -10400,21 +10691,62 @@ function powerSkinIcon(key){
   return '<svg width="80" height="52" viewBox="0 0 80 52" aria-hidden="true">'+inner+"</svg>";
 }
 
+/* Diffed SVG layers: each part/wire keeps its DOM node while
+   its drawn SVG is unchanged, so a clock edge only repaints
+   the handful of parts and wires whose state actually moved
+   instead of re-parsing ~550 groups (the SAP-1) per toggle. */
+var compSvgCache={}, wireSvgCache={}, glowSvgCache={}, layerOrderKey={};
+function syncSvgLayer(layerId,items,cache){
+  var layer=document.getElementById(layerId);
+  if(!layer) return;
+  var seen={};
+  items.forEach(function(it){ seen[it.key]=true; });
+  Object.keys(cache).forEach(function(k){
+    if(!seen[k]){
+      if(cache[k].el&&cache[k].el.parentNode===layer)
+        layer.removeChild(cache[k].el);
+      delete cache[k];
+    }
+  });
+  var orderKey=items.map(function(it){ return it.key; }).join(",");
+  var reorder=layerOrderKey[layerId]!==orderKey;
+  items.forEach(function(it){
+    var entry=cache[it.key];
+    if(!entry||entry.svg!==it.svg||!entry.el||entry.el.parentNode!==layer){
+      var tmp=document.createElementNS("http://www.w3.org/2000/svg","g");
+      tmp.innerHTML=it.svg;
+      var el=tmp.firstChild;
+      if(entry&&entry.el&&entry.el.parentNode===layer&&!reorder)
+        layer.replaceChild(el,entry.el);
+      cache[it.key]={svg:it.svg,el:el};
+      entry=cache[it.key];
+    }
+    if(reorder) layer.appendChild(entry.el);
+  });
+  layerOrderKey[layerId]=orderKey;
+}
 function renderDynamic(){
+  routeToken++;
   renderBoardLayer();
   renderPowerLayer();
+  if(svgEl) svgEl.classList.toggle("many-wires",state.wires.length>150);
   var sorted=state.components.slice().sort(function(a,b){return (a.dy||0)-(b.dy||0)||a.anchor-b.anchor;});
-  document.getElementById("compLayer").innerHTML=sorted.map(componentSVG).join("");
-  var wires=state.wires.map(wireSVG).join("");
+  syncSvgLayer("compLayer",sorted.map(function(c){
+    return {key:c.id,svg:componentSVG(c)}; }),compSvgCache);
+  syncSvgLayer("wireLayer",state.wires.map(function(w){
+    return {key:w.id,svg:wireSVG(w)}; }),wireSvgCache);
   /* LED bloom above the wires */
+  var glows=[];
   sorted.forEach(function(c){
     if(c.type==="led"&&sim.ledState[c.id]==="on"){
       var f=compFootprint(c);
-      wires+='<circle class="led-glow" cx="'+((f.x0+f.x1)/2)+'" cy="'+((f.y0+f.y1)/2-0.14)+
-             '" r="1.35" fill="url(#'+ledGradientId("Glow",ledColorKeyFor(c))+')"/>';
+      glows.push({key:c.id,
+        svg:'<circle class="led-glow" cx="'+((f.x0+f.x1)/2)+
+          '" cy="'+((f.y0+f.y1)/2-0.14)+'" r="1.35" fill="url(#'+
+          ledGradientId("Glow",ledColorKeyFor(c))+')"/>'});
     }
   });
-  document.getElementById("wireLayer").innerHTML=wires;
+  syncSvgLayer("glowLayer",glows,glowSvgCache);
   renderOverlay();
 }
 
@@ -12175,26 +12507,32 @@ function renderStatus(){
   html+='<span class="pill">'+state.components.length+" parts · "+state.wires.length+" wires · "+state.cols+"×"+state.depth+" grid</span>";
   if(sim.warnings.length)
     html+='<span class="pill warn">'+sim.warnings.length+" warning"+(sim.warnings.length>1?"s":"")+"</span>";
-  host.innerHTML=html;
-  var pp=document.getElementById("powerPill");
-  if(pp) pp.addEventListener("click",togglePower);
+  if(html!==renderStatus._cache){
+    renderStatus._cache=html;
+    host.innerHTML=html;
+    var pp=document.getElementById("powerPill");
+    if(pp) pp.addEventListener("click",togglePower);
+  }
   syncHeaderPower();
-  /* warnings under inspector heading area: append into statusbar as list below via title */
-  var old=document.getElementById("warnBox");
-  if(old) old.remove();
-  if(sim.warnings.length){
-    var box=document.createElement("div");
-    box.id="warnBox"; box.style.cssText="padding:0 12px 10px;background:var(--panel)";
-    box.innerHTML='<ul class="warnlist">'+sim.warnings.map(function(w){
-      return "<li>"+escapeHtml(w)+"</li>"; }).join("")+"</ul>";
-    host.parentNode.insertBefore(box,host.nextSibling);
+  var warnKey=sim.warnings.join("\n");
+  if(warnKey!==renderStatus._warnCache){
+    renderStatus._warnCache=warnKey;
+    var old=document.getElementById("warnBox");
+    if(old) old.remove();
+    if(sim.warnings.length){
+      var box=document.createElement("div");
+      box.id="warnBox"; box.style.cssText="padding:0 12px 10px;background:var(--panel)";
+      box.innerHTML='<ul class="warnlist">'+sim.warnings.map(function(w){
+        return "<li>"+escapeHtml(w)+"</li>"; }).join("")+"</ul>";
+      host.parentNode.insertBefore(box,host.nextSibling);
+    }
   }
 }
 function locateComp(comp){
   if(!comp) return;
   state.selectedId=comp.id; state.selectedWireId=null;
   var d=DEFS[comp.type];
-  view.zoom=state.cols>60?3.5:Math.max(view.zoom,1.4);
+  view.zoom=clampZoom(Math.max(view.zoom,fitSpanUnits()/26));
   view.panX=(comp.anchor+d.width/2)-state.cols/2;
   view.panY=0;
   applyView();
@@ -12210,7 +12548,7 @@ function renderOutputRack(){
   var outs=state.components.filter(function(c){
     return c.type==="led"||DEFS[c.type].display; });
   host.className="output-rack"+(outs.length?" show":"");
-  if(!outs.length){ host.innerHTML=""; return; }
+  if(!outs.length){ host.innerHTML=""; renderOutputRack._cache=""; return; }
   var html='<span class="rack-title">Outputs</span>';
   outs.forEach(function(c){
     var d=DEFS[c.type], val, dotCls="";
@@ -12228,6 +12566,8 @@ function renderOutputRack(){
       '<span class="rack-dot'+dotCls+'"></span>'+escapeHtml(c.label)+
       '<span class="rack-val">'+escapeHtml(val)+"</span></button>";
   });
+  if(html===renderOutputRack._cache) return;
+  renderOutputRack._cache=html;
   host.innerHTML=html;
   host.querySelectorAll("[data-rack]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -12273,6 +12613,12 @@ function afterChange(structural){
   lessonAfterChange();
   if(typeof challengeAfterChange==="function") challengeAfterChange();
   expertAnnotateWarnings();
+  if(document.hidden&&!structural&&!friedNow){
+    /* clock ticking in a backgrounded frame: keep simulating
+       (state stays true), paint once when it returns */
+    syncUndoBtn();
+    return;
+  }
   renderDynamic();
   if(structural||friedNow){ renderInspector(); renderComponentList(); }
   updateReadouts();
@@ -12411,11 +12757,19 @@ function boardPos(e){
   return {x:p.x,y:p.y};
 }
 function nearestHole(bx,by){
-  var best=null,bestD=1e9;
-  allHoles().forEach(function(h){
-    var xy=holeXY(h), d=Math.hypot(xy.x-bx,xy.y-by);
-    if(d<bestD){ bestD=d; best=h; }
-  });
+  /* holes sit on integer columns and known rows, so the nearest
+     is one of the columns beside bx — no scan of the whole
+     bench (4,800 holes on the SAP-1) per pointer move */
+  var rows=holeRows(), best=null, bestD=1e9;
+  var c0=Math.round(bx);
+  for(var c=c0-1;c<=c0+1;c++){
+    if(c<0||c>=state.cols) continue;
+    Object.keys(rows).forEach(function(yKey){
+      var y=+yKey, d=Math.hypot(c-bx,y-by);
+      if(d<bestD){ bestD=d;
+        best={c:c,zone:rows[yKey].zone,off:rows[yKey].off}; }
+    });
+  }
   return bestD<=0.8?best:null;
 }
 function compAt(bx,by){
@@ -12576,7 +12930,7 @@ svgEl.addEventListener("pointermove",function(e){
   if(drag&&drag.kind==="pinch"&&Object.keys(pointers).length===2){
     var pts=Object.values(pointers);
     var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-    view.zoom=Math.max(0.7,Math.min(3.5,drag.zoom*d/Math.max(1,drag.dist)));
+    view.zoom=clampZoom(drag.zoom*d/Math.max(1,drag.dist));
     applyView(); return;
   }
   if(drag&&drag.kind==="wireCreate"){
@@ -12758,7 +13112,7 @@ svgEl.addEventListener("dblclick",function(e){
 });
 svgEl.addEventListener("wheel",function(e){
   e.preventDefault();
-  view.zoom=Math.max(0.7,Math.min(3.5,view.zoom*(e.deltaY<0?1.12:0.89)));
+  view.zoom=clampZoom(view.zoom*(e.deltaY<0?1.12:0.89));
   applyView();
 },{passive:false});
 
@@ -12827,8 +13181,8 @@ function doUndo(){
   restore(undoStack.pop()); syncUndoBtn(); fitView();
   toast("Undone.");
 }
-document.getElementById("zoomIn").addEventListener("click",function(){ view.zoom=Math.min(3.5,view.zoom*1.25); fitView(); });
-document.getElementById("zoomOut").addEventListener("click",function(){ view.zoom=Math.max(0.7,view.zoom/1.25); fitView(); });
+document.getElementById("zoomIn").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom*1.25); fitView(); });
+document.getElementById("zoomOut").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom/1.25); fitView(); });
 document.getElementById("zoomFit").addEventListener("click",function(){ view.zoom=1; view.panX=0; view.panY=0; fitView(); });
 document.getElementById("clearBtn").addEventListener("click",function(){
   exitLesson(false); exitChallenge(false);
@@ -15227,7 +15581,11 @@ window.addEventListener("load",function(){ applyView(); ensureBoardPainted(); })
    library iframe sizes and scales differently from the phone
    webview, so watch the stage itself, not just the window. */
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden){ applyView(); renderDynamic(); ensureBoardPainted(); }
+  if(!document.hidden){
+    applyView(); renderDynamic();
+    if(typeof updateReadouts==="function") updateReadouts();
+    ensureBoardPainted();
+  }
 });
 if(document.fonts&&document.fonts.ready)
   document.fonts.ready.then(function(){ applyView(); renderDynamic(); ensureBoardPainted(); });
