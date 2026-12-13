@@ -87,6 +87,20 @@
   .part>span:last-child{min-width:0}
   .part .nm{font-weight:900;font-size:12.5px;line-height:1.1;overflow-wrap:break-word}
   .part .sb{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.15}
+  .part-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .part-wrap .part{flex:1}
+  .gate-counts{display:flex;align-items:center;gap:4px}
+  .gate-counts .gc-label{font-size:10px;font-weight:900;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.05em}
+  .gate-counts button{flex:1;min-height:34px;border:2px solid var(--line);
+    background:var(--chipbtn);color:var(--ink);border-radius:9px;
+    font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;padding:4px 0}
+  .gate-counts button:hover{border-color:var(--teal)}
+  .gate-counts button.sel{border-color:var(--coral);
+    background:color-mix(in srgb,var(--coral) 16%,var(--chipbtn))}
+  .insp-row button.gc-opt{width:52px;font-size:15px}
+  .insp-row button.gc-opt.sel{border-color:var(--coral);
+    background:color-mix(in srgb,var(--coral) 16%,var(--panel2))}
   .wide-btn{width:100%;margin-top:8px;border:2px dashed var(--plum);color:var(--plum);background:transparent;border-radius:14px;font-family:inherit;font-weight:900;cursor:pointer;padding:9px}
   .wide-btn:hover{background:color-mix(in srgb,var(--plum) 10%,transparent)}
   .boardctl{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
@@ -709,6 +723,10 @@
   .mb-ctrl-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .mb-ctrl-row button{border:2px solid var(--board-edge);background:var(--panel2);color:var(--ink);
     border-radius:10px;font-family:inherit;font-weight:900;font-size:11.5px;padding:7px 10px;cursor:pointer;min-height:40px}
+  .mb-ctrl-row button.sel{border-color:var(--coral);
+    background:color-mix(in srgb,var(--coral) 18%,var(--panel2))}
+  .mb-ctrl-label{font-weight:900;font-size:11.5px;color:var(--board-muted);
+    align-self:center}
   .panel-dip-bank{flex-wrap:wrap;justify-content:center;max-width:100%}
   /* Add board picker */
   dialog#panelPicker{max-width:min(640px,94vw)}
@@ -727,6 +745,19 @@
   .picker-item>span:last-child{min-width:0}
   .picker-item .nm{font-weight:900;font-size:13px;line-height:1.15;overflow-wrap:break-word}
   .picker-item .sb{display:block;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.3}
+  .picker-item.gate-picker{flex-direction:column;align-items:stretch;cursor:default}
+  .picker-item.gate-picker:hover{border-color:var(--line)}
+  .picker-main{display:flex;align-items:center;gap:8px;text-align:left;border:0;
+    background:transparent;cursor:pointer;color:var(--ink);font-family:inherit;
+    padding:0;min-width:0;width:100%}
+  .picker-main .ic{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:9px;color:#fff;font-weight:900}
+  .picker-main>span:last-child{min-width:0}
+  .picker-main .nm{font-weight:900;font-size:13px;line-height:1.15;overflow-wrap:break-word}
+  .picker-main .sb{display:block;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.3}
+  .mb-osc{margin:6px 8px 0;padding:7px 9px;border-radius:10px;font-weight:900;
+    font-size:11.5px;line-height:1.35;color:var(--ink);
+    background:color-mix(in srgb,var(--trouble) 16%,var(--panel2));
+    border:2px solid var(--trouble)}
   .picker-empty{font-weight:800;color:var(--muted);padding:14px 2px}
   @media (max-width:760px){
     .module-board{flex-basis:248px;min-width:228px;padding-left:42px;padding-right:42px}
@@ -967,7 +998,8 @@
           <li><b>Values are 0, 1, X, Z.</b> X = two drivers fighting, Z = floating. 74-series inputs float <i>high</i>, like real TTL — the inspector warns you. Abstract gate tiles and custom subcircuits treat a floating input as X, like Logisim.</li>
           <li><b>Chips need power.</b> Wire VCC to the red + rail and GND to the blue − rail or a 74-series chip (and the chip-style subcircuits) won't drive anything — VCC/GND are the corner pins: 14/7 on a 14-pin DIP, 16/8 on the 16-pin parts (74LS161, 74LS173, 74LS189, 74LS283, 74LS47/48), 20/10 on the 74LS245. Gate tiles are Logisim-style: no power pins. The rails are fed by the power source at the board's left edge — the duct-taped charger, unless you pick another in Settings. <b>Tap it to unplug</b>: leads lift, rails float, chips go dark. Tap again to plug back in.</li>
           <li><b>Gate tiles are their symbols — and they're sealed primitives.</b> AND is the D, OR the pointed shield, XOR the shield with the extra curved back, NOT the triangle — and a bubble on the tip always means “not”: NAND, NOR, XNOR. Inputs enter the back edge, the output leaves the tip, leads run to the real holes. The same shapes appear in the palette and inside subcircuits. A basic gate has no editable inside to open — its truth table is its definition, and a real one's inside is transistors. 74-series chips are sealed too, with a read-only peek at their true gate-level layout in the inspector. Only subcircuits open up: you built those from gates, so their insides are real.</li>
-          <li><b>Gate tiles take 2, 3 or 4 inputs.</b> Select an AND/OR/NAND/NOR/XOR/XNOR tile and use the Inputs stepper in the action bar or inspector — the symbol grows its leads and the truth table follows. Multi-input XOR is parity (odd number of 1s). The 74LS11 in the palette is the chip version: three 3-input ANDs.</li>
+          <li><b>Input count is an option on a gate, not a separate gate.</b> There's one AND, one OR, one NAND… in the palette and in the panel's Add board picker; each carries a 2 / 3 / 4 inputs choice you set when you place it (NOT stays 1-input). Change it later in the inspector, the action bar, or on the gate's panel board — the symbol grows or sheds leads, wires to surviving pins stay put, and a wire to a dropped input is called out. Multi-input XOR is parity (odd number of 1s). The 74LS11 in the palette is the chip version: three 3-input ANDs.</li>
+          <li><b>Outputs can point back at their own inputs.</b> Feedback is allowed everywhere: wire a gate's Y back to its own A on the breadboard, a chip output to its own input, a subcircuit or template board's output port into its own input port on the panel, or cross-couple two NANDs into a latch that holds. A NOT wired to itself never settles — the board says it's oscillating and the panel board flags it and reads X. Clocked feedback works too: Q wired back to D toggles on every rising edge.</li>
           <li><b>Flip-flops remember on the edge.</b> The D flip-flop tile and both halves of the 74LS74 capture D only when CLK rises 0→1; D changing at any other time does nothing, and Q holds until the next edge. PRE/CLR are asynchronous, active-low overrides. Q̄ wired back to D toggles every edge — try the Divide-by-2 template. Their state persists with the circuit, export included.</li>
           <li><b>Registers and buses speak tri-state.</b> The 74LS173 is a 4-bit register: with both G enables low, a rising CLK edge loads 1D–4D into 1Q–4Q; CLR high clears it at once; M or N high disconnects the Q pins entirely (Z — high impedance, driving nothing, not even 0). The 74LS245 is an octal bus transceiver: OĒ low connects A1–A8 to B1–B8 in the direction DIR picks (1 = A→B, 0 = B→A), OĒ high disconnects both sides. That's how several parts share one bus: exactly one driver enabled at a time, everyone else at Z. Enable two drivers that disagree and the net goes X — the fight is real. Try the Register-on-a-bus template.</li>
           <li><b>Counters count edges, RAM answers levels.</b> The 74LS161 adds one on each rising CLK edge while ENP and ENT are high; LOAD̄ low loads A–D on the next edge instead (synchronous), CLR̄ low clears instantly (asynchronous), and RCO lights at 1111 with ENT high — the carry into the next counter. The 74LS189 is 16 words × 4 bits with no clock at all: CS̄ low + WĒ high reads the addressed word on O0̄–O3̄ <i>inverted</i> (the real chip's party trick — re-invert with a 74LS04), CS̄ low + WĒ low writes D0–D3 into it for as long as WĒ stays low with the outputs disconnected, and CS̄ high deselects to Z. Try the Counter and RAM templates.</li>
@@ -1278,11 +1310,17 @@ def({type:"hexdisp",cat:"io",label:"Hex Display",sub:"4-bit · 0–F",color:"#f1
    not a little gate network. Only subcircuits (cat:"sub"), which
    the user built from gates, open up. */
 var GATE_COLORS={AND:"#177e9c",OR:"#12836f",NOT:"#b97a06",NAND:"#4a5fa5",NOR:"#2e7d5b",XOR:"#9c4a7d",XNOR:"#b23a48"};
-/* Multi-input tiles are sibling defs (gate-AND, gate-AND3,
-   gate-AND4): the stepper swaps the component's type, so pins,
-   footprint, export and duplicate all follow for free. Only the
-   2-input tile shows in the palette. XOR/XNOR are parity gates,
-   as in Logisim: Y=1 when an odd number of inputs are 1. */
+/* Input count is an OPTION on the gate, not a separate gate:
+   one palette/picker entry per gate type, with a 2/3/4 choice
+   at placement and in the inspector. Underneath, sibling defs
+   (gate-AND, gate-AND3, gate-AND4) carry the pin sets, so
+   footprint, wiring and duplicate follow the chosen count; the
+   count itself is stored on the part/board as gateInputs and
+   normalizeGateOption() re-derives the def from it, which also
+   migrates old saves that only knew the variant type. Only the
+   base entry shows in the palette and picker. XOR/XNOR are
+   parity gates, as in Logisim: Y=1 when an odd number of
+   inputs are 1. NOT stays 1-input. */
 ["AND","OR","NOT","NAND","NOR","XOR","XNOR"].forEach(function(g){
   var counts=g==="NOT"?[1]:[2,3,4];
   counts.forEach(function(n){
@@ -1292,11 +1330,11 @@ var GATE_COLORS={AND:"#177e9c",OR:"#12836f",NOT:"#b97a06",NAND:"#4a5fa5",NOR:"#2
     pins.push({name:"Y",side:"bottom",off:n,dir:"out"});
     def({type:"gate-"+g+(n>2?n:""),cat:"gate",label:g,
       sub:g==="NOT"?"inverter · sealed"
-        :n===2?"primitive · sealed":n+"-input · sealed",
+        :n===2?"2–4 inputs · sealed":n+" inputs · sealed",
       color:GATE_COLORS[g],width:n+1,prefix:"G",gate:g,inputs:n,
       hidden:n>2,pins:pins,
       desc:"Sealed primitive "+(n>2?n+"-input ":"")+g+" gate, Logisim-style: inputs on top, output below, no power pins."+
-        (g==="NOT"?"":" Select it and use the Inputs stepper to give it 2, 3 or 4 inputs — the symbol grows its leads.")+
+        (g==="NOT"?"":" Input count is an option on this gate: pick 2, 3 or 4 when you place it, or change it in the inspector — the symbol grows its leads.")+
         ((g==="XOR"||g==="XNOR")&&n>2?" With more than two inputs it's a parity gate: Y is 1 when an odd number of inputs are 1.":"")+
         " Its symbol and truth table are the whole definition — there's no editable inside to open. A floating input reads as X here. Want one you can rewire? Define your own subcircuit; that one opens.",
       evaluate:function(c,inp){
@@ -1307,6 +1345,32 @@ var GATE_COLORS={AND:"#177e9c",OR:"#12836f",NOT:"#b97a06",NAND:"#4a5fa5",NOR:"#2
   });
 });
 function gateTypeFor(g,n){ return "gate-"+g+(n>2?n:""); }
+/* The gate's input-count option, stored on the placed part or
+   panel board as gateInputs (2/3/4; NOT is always 1). The def
+   (pins, width) is derived from it here, so a save written
+   before the option existed — type gate-AND3, no gateInputs —
+   migrates to the same AND gate with the option set to 3, and
+   a save carrying gateInputs with the base type resolves to
+   the matching pin set. Anything malformed falls back to the
+   count the type already implies. */
+function normalizeGateOption(obj){
+  if(!obj||!DEFS[obj.type]) return obj;
+  var d=DEFS[obj.type];
+  if(d.cat!=="gate") { delete obj.gateInputs; return obj; }
+  if(d.gate==="NOT"){ obj.gateInputs=1; return obj; }
+  var n=[2,3,4].indexOf(obj.gateInputs)>=0?obj.gateInputs:d.inputs;
+  obj.gateInputs=n;
+  obj.type=gateTypeFor(d.gate,n);
+  return obj;
+}
+function gateChoice(g){
+  var n=state.gateInputChoice&&state.gateInputChoice[g];
+  return [2,3,4].indexOf(n)>=0?n:2;
+}
+function setGateChoice(g,n){
+  if(!state.gateInputChoice) state.gateInputChoice={};
+  state.gateInputChoice[g]=n; scheduleAutosave();
+}
 
 
 /* Edge-triggered D flip-flop core, shared by the tile and the
@@ -1883,15 +1947,36 @@ function evalInternalNodes(d,inp,seed){
       nodes[g.out]=(seed&&seed[g.out]!==undefined)?seed[g.out]:
         ((d.internal.seed&&d.internal.seed[g.out])||"X");
   });
+  var pinnedX={}, oscNodes=[];
   for(var pass=0;pass<16;pass++){
-    var changed=false;
+    var changed=false, changedOuts=[];
     gates.forEach(function(g){
-      var v=logicOp(g.type,g.ins.map(function(n){
+      var v=pinnedX[g.out]?"X":logicOp(g.type,g.ins.map(function(n){
         return nodes[n]===undefined?"X":nodes[n]; }));
-      if(nodes[g.out]!==v){ nodes[g.out]=v; changed=true; }
+      if(nodes[g.out]!==v){ nodes[g.out]=v; changed=true; changedOuts.push(g.out); }
     });
     if(!changed) break;
+    if(pass===15){
+      /* feedback that never settles (a NOT reading itself):
+         pin the still-flipping nodes to X and let the rest of
+         the network settle around them, instead of reporting
+         whichever flip the pass cap happened to stop on */
+      oscNodes=changedOuts.filter(function(nm,i){
+        return changedOuts.indexOf(nm)===i; });
+      oscNodes.forEach(function(nm){ pinnedX[nm]=true; nodes[nm]="X"; });
+      for(var px=0;px<16;px++){
+        var chX=false;
+        gates.forEach(function(g){
+          var v=pinnedX[g.out]?"X":logicOp(g.type,g.ins.map(function(n){
+            return nodes[n]===undefined?"X":nodes[n]; }));
+          if(nodes[g.out]!==v){ nodes[g.out]=v; chX=true; }
+        });
+        if(!chX) break;
+      }
+    }
   }
+  if(oscNodes.length)
+    Object.defineProperty(nodes,"_osc",{value:oscNodes,enumerable:false});
   return nodes;
 }
 function subOutputs(d,nodes){
@@ -2979,7 +3064,7 @@ var state={
   mode:"select", placing:null, wireColor:"auto", wireSeq:0, wireStyle:"straight",
   palette:"charcoal", boardColor:"bone", power:true, powerSkin:"ducttape", ledColor:"red",
   pinLabels:true, paletteSections:defaultPaletteSections(),
-  clockRate:1, clockPaused:false,
+  clockRate:1, clockPaused:false, gateInputChoice:{},
   selectedId:null, selectedWireId:null, pendingHole:null, armedWireEnd:null,
   exampleDesc:""
 };
@@ -3849,7 +3934,8 @@ function snapshot(){
     palette:state.palette,boardColor:state.boardColor,
     power:state.power,powerSkin:state.powerSkin,ledColor:state.ledColor,
     pinLabels:state.pinLabels,paletteSections:state.paletteSections,
-    clockRate:state.clockRate,clockPaused:state.clockPaused,panel:panel});
+    clockRate:state.clockRate,clockPaused:state.clockPaused,
+    gateInputChoice:state.gateInputChoice,panel:panel});
 }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>60) undoStack.shift(); syncUndoBtn(); }
 function restore(json){
@@ -3938,6 +4024,9 @@ function restore(json){
       isFinite(c.anchor);
   });
   state.components.forEach(function(c){
+    /* old saves: gate-AND3 was a separate variant type; now it's
+       the AND gate with its input-count option set to 3 */
+    normalizeGateOption(c);
     c.anchor=Math.max(0,Math.min(state.cols-1,Math.round(c.anchor)));
     c.label=String(c.label||DEFS[c.type].label).slice(0,40);
     if(!c.state||typeof c.state!=="object") c.state={on:false,pressed:false};
@@ -3995,6 +4084,7 @@ function restore(json){
       if(!isFinite(m.id)||seenIds[m.id]) m.id=uid();
       seenIds[m.id]=true;
       if(m.id>=nextId) nextId=m.id+1;
+      normalizeGateOption(m);
       m.label=String(m.label||panelBoardBaseName(DEFS[m.type])).slice(0,40);
       if(m.ledColor&&!LED_COLORS[m.ledColor]) delete m.ledColor;
       if(!m.inputs||typeof m.inputs!=="object") m.inputs={};
@@ -4108,6 +4198,12 @@ function restore(json){
   if(typeof s.pinLabels==="boolean") state.pinLabels=s.pinLabels;
   if(TIMER_RATES.indexOf(s.clockRate)>=0) state.clockRate=s.clockRate;
   if(typeof s.clockPaused==="boolean") state.clockPaused=s.clockPaused;
+  state.gateInputChoice={};
+  if(s.gateInputChoice&&typeof s.gateInputChoice==="object")
+    ["AND","OR","NAND","NOR","XOR","XNOR"].forEach(function(g){
+      if([2,3,4].indexOf(s.gateInputChoice[g])>=0)
+        state.gateInputChoice[g]=s.gateInputChoice[g];
+    });
   if(typeof syncClockControls==="function") syncClockControls();
   if(s.paletteSections&&typeof s.paletteSections==="object"){
     var sections=defaultPaletteSections();
@@ -4291,6 +4387,7 @@ function addComponent(type,anchor,opts){
     state:opts.state?cloneJSON(opts.state)
       :{on:!!opts.on,pressed:false,nodes:null}};
   if(opts.ledColor&&LED_COLORS[opts.ledColor]) comp.ledColor=opts.ledColor;
+  normalizeGateOption(comp);
   state.components.push(comp);
   return comp;
 }
@@ -7650,14 +7747,19 @@ function refreshPalette(){
     var grid=document.createElement("div"); grid.className="parts";
     types.forEach(function(t){
       var d=DEFS[t];
+      var isGateOpt=d.cat==="gate"&&d.gate!=="NOT";
+      var chosen=isGateOpt?gateChoice(d.gate):null;
+      var placeType=isGateOpt?gateTypeFor(d.gate,chosen):t;
       var b=document.createElement("button");
-      b.className="part"+(state.placing===t?" active":"");
+      b.className="part"+(state.placing===placeType?" active":"");
       b.innerHTML='<span class="ic'+(d.cat==="gate"?" gate-ic":"")+'" style="background:'+d.color+'">'+partIcon(d)+'</span>'+
         '<span><span class="nm">'+escapeHtml(d.label)+'</span><br><span class="sb">'+escapeHtml(d.sub)+'</span></span>';
       b.title="Place "+d.label+(d.cat==="sub"
         ?" — double-tap a placed copy to edit its gates"
+        :isGateOpt
+        ?" — one gate, input count is its option: placing with "+chosen+" inputs; tap 2, 3 or 4 below to place it with that many"
         :d.cat==="gate"
-        ?" — sealed primitive; select a placed one to set 2/3/4 inputs"
+        ?" — sealed primitive, always 1 input"
         :d.display
         ?" — follows the LED colour; select it for its own colour"+(d.display==="hex"?", signed/unsigned":"")
         :d.dip
@@ -7668,8 +7770,37 @@ function refreshPalette(){
         ?" — sealed flip-flop; Q captures D on the rising clock edge"
         :d.cat==="chip"
         ?" — sealed chip; read-only gate peek in the inspector":"");
-      b.addEventListener("click",function(){ startPlacing(t); });
-      grid.appendChild(b);
+      b.addEventListener("click",function(){ startPlacing(placeType); });
+      if(!isGateOpt){ grid.appendChild(b); return; }
+      /* the input-count option lives on the gate's own entry:
+         tapping a count starts placing that gate with that many
+         inputs, and the choice sticks for the next placement */
+      var wrap=document.createElement("div");
+      wrap.className="part-wrap";
+      wrap.appendChild(b);
+      var counts=document.createElement("div");
+      counts.className="gate-counts";
+      counts.setAttribute("role","group");
+      counts.setAttribute("aria-label",d.label+" input count");
+      var lab=document.createElement("span");
+      lab.className="gc-label"; lab.textContent="inputs";
+      counts.appendChild(lab);
+      [2,3,4].forEach(function(n){
+        var cb=document.createElement("button");
+        cb.type="button";
+        cb.className=chosen===n?"sel":"";
+        cb.textContent=n;
+        cb.setAttribute("aria-pressed",String(chosen===n));
+        cb.title="Place a "+n+"-input "+d.label+" gate";
+        cb.setAttribute("aria-label",cb.title);
+        cb.addEventListener("click",function(){
+          setGateChoice(d.gate,n);
+          startPlacing(gateTypeFor(d.gate,n));
+        });
+        counts.appendChild(cb);
+      });
+      wrap.appendChild(counts);
+      grid.appendChild(wrap);
     });
     body.appendChild(grid); section.appendChild(body);
     host.appendChild(section);
@@ -8021,7 +8152,8 @@ function renderInspector(){
     return;
   }
   var d=DEFS[comp.type], pv=sim.pinValue[comp.id]||{};
-  html+="<h3>"+escapeHtml(comp.label)+' <span style="color:var(--muted);font-size:15px">· '+escapeHtml(d.label)+"</span></h3>";
+  html+="<h3>"+escapeHtml(comp.label)+' <span style="color:var(--muted);font-size:15px">· '+
+    escapeHtml(d.label)+(d.cat==="gate"&&d.gate!=="NOT"?" · "+d.inputs+" inputs":"")+"</span></h3>";
   html+='<p class="desc">'+escapeHtml(d.desc)+"</p>";
   html+='<div class="rename"><input id="renameInput" value="'+escapeHtml(comp.label)+'" maxlength="18" aria-label="Rename part"><button class="tool-btn" id="renameBtn">Rename</button></div>';
   html+='<p class="desc" style="margin-top:-4px">'+(d.singleHole
@@ -8116,12 +8248,13 @@ function renderInspector(){
       .map(function(p){return p.name;});
     var cur=inNames.map(function(nm){return pv[nm]||"Z";}).join("");
     if(d.gate!=="NOT")
-      html+='<div class="insp-row"><span>Inputs</span>'+
-        '<button id="inspGateDec"'+(d.inputs<=2?" disabled":"")+
-        ' aria-label="Fewer inputs">−</button><b>'+d.inputs+'</b>'+
-        '<button id="inspGateInc"'+(d.inputs>=4?" disabled":"")+
-        ' aria-label="More inputs">+</button>'+
-        '<span class="insp-hint">2–4, symbol grows its leads</span></div>';
+      html+='<div class="insp-row" role="group" aria-label="Input count option"><span>Inputs</span>'+
+        [2,3,4].map(function(n){
+          return '<button class="gc-opt'+(d.inputs===n?" sel":"")+
+            '" data-insp-gate-inputs="'+n+'" aria-pressed="'+(d.inputs===n)+
+            '" title="Give this '+d.gate+' gate '+n+' inputs">'+n+'</button>';
+        }).join("")+
+        '<span class="insp-hint">an option on this gate — symbol grows its leads, wires to surviving pins stay</span></div>';
     html+="<h2>Truth table</h2>"+truthTableHTML(
       gateTruthRows(d.gate,d.inputs),inNames.concat(["Y"]),cur);
   }
@@ -8314,12 +8447,10 @@ function renderInspector(){
   host.querySelectorAll("[data-insp-led-color]").forEach(function(b){
     b.addEventListener("click",function(){ setCompLedColor(comp,b.dataset.inspLedColor); });
   });
-  var gDec=document.getElementById("inspGateDec");
-  if(gDec) gDec.addEventListener("click",function(){
-    setGateInputs(comp,DEFS[comp.type].inputs-1); });
-  var gInc=document.getElementById("inspGateInc");
-  if(gInc) gInc.addEventListener("click",function(){
-    setGateInputs(comp,DEFS[comp.type].inputs+1); });
+  host.querySelectorAll("[data-insp-gate-inputs]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setGateInputs(comp,+b.dataset.inspGateInputs); });
+  });
   var tmrA=document.getElementById("inspTmrAstable");
   if(tmrA) tmrA.addEventListener("click",function(){ setTimerMode(comp,"astable"); });
   var tmrM=document.getElementById("inspTmrMono");
@@ -8394,12 +8525,14 @@ function setGateInputs(comp,n){
     return;
   }
   pushUndo();
-  comp.type=type; comp.anchor=anchor;
+  comp.type=type; comp.anchor=anchor; comp.gateInputs=n;
   applyWireFollow(plan);
   afterChange(true);
   toast(comp.label+" is now a "+n+"-input "+d.gate+
-    (n<d.inputs?". Wires to the surviving pins followed; wires to the dropped input stay in their holes."
-               :". Wires to its pins followed."));
+    (n<d.inputs?". Wires to the surviving pins followed; the wire to the dropped input "+
+      "ABCD".slice(n,d.inputs).split("").join("/")+" stays in its holes, driving nothing — move or delete it when ready."
+               :". Wires to its pins followed; wire the new input "+
+      "ABCD"[n-1]+" when ready."));
 }
 function rotateComp(comp){
   if(DEFS[comp.type].singleHole){
@@ -8828,7 +8961,9 @@ function setMode(mode){
 function updateHint(){
   var h=document.getElementById("hint");
   if(state.mode==="place"&&state.placing)
-    h.textContent="Placing "+DEFS[state.placing].label+" — tap anywhere: top field, spine, or bottom field. Esc cancels";
+    h.textContent="Placing "+(DEFS[state.placing].cat==="gate"&&DEFS[state.placing].gate!=="NOT"
+      ?DEFS[state.placing].inputs+"-input ":"")+DEFS[state.placing].label+
+      " — tap anywhere: top field, spine, or bottom field. Esc cancels";
   else if(state.mode==="wire")
     h.textContent=(state.pendingHole?"Now tap the second hole (or drag to it). Esc cancels":"Wire mode: tap a hole, then another hole — or drag hole to hole.")+(state.pinLabels?"":" Hover or press a hole to see its pin name.");
   else if(state.armedWireEnd)
@@ -8950,7 +9085,8 @@ svgEl.addEventListener("pointerdown",function(e){
       var comp=addComponent(state.placing,gp.anchor,{dy:gp.dy});
       state.selectedId=comp.id; state.selectedWireId=null;
       afterChange(true);
-      toast("Placed "+comp.label+" ("+DEFS[comp.type].label+") "+placementName(comp)+
+      toast("Placed "+comp.label+" ("+(DEFS[comp.type].cat==="gate"&&DEFS[comp.type].gate!=="NOT"
+        ?DEFS[comp.type].inputs+"-input ":"")+DEFS[comp.type].label+") "+placementName(comp)+
         ". Drag it anywhere, or wire it up in Wire mode.");
       if(!e.shiftKey) setMode("select");
     }else{
@@ -9812,8 +9948,12 @@ function edNodes(){
   });
   return nodes;
 }
-function edWarnings(d){
+function edWarnings(d,nodes){
   var warns=[], names={};
+  if(nodes&&nodes._osc&&nodes._osc.length)
+    warns.push("Feedback loop never settles — node"+(nodes._osc.length>1?"s ":" ")+
+      nodes._osc.join(", ")+" oscillate"+(nodes._osc.length>1?"":"s")+
+      " (a NOT reading itself will do that), so they read X. Cross-coupled NANDs hold instead: that's a latch.");
   d.pins.forEach(function(p){ if(p.dir==="in") names[p.name]=true; });
   names["0"]=true; names["1"]=true;
   var outs={};
@@ -10019,7 +10159,7 @@ function renderEditor(){
     hint.textContent="Green wires carry 1, grey carry 0, red is X, dashed amber is floating. "+
       "Feedback loops are allowed — that's how the latch remembers.";
   }
-  var warns=edWarnings(d);
+  var warns=edWarnings(d,nodes);
   document.getElementById("edWarn").innerHTML=warns.map(function(w){
     return '<div class="ed-warn">'+escapeHtml(w)+"</div>";
   }).join("");
@@ -10294,6 +10434,7 @@ function makePanelModule(type,label,inputs,on){
   });
   var mod={id:uid(),type:type,label:label||panelBoardBaseName(d),inputs:ins,
     nodes:null,on:!!on,state:{on:!!on,pressed:false}};
+  normalizeGateOption(mod);
   if(d.dip){
     mod.bits=Array.from({length:d.dip},function(){ return false; });
     mod.state.bits=mod.bits;
@@ -10301,10 +10442,10 @@ function makePanelModule(type,label,inputs,on){
   return mod;
 }
 /* What a fresh board of this type is called before uniquifying.
-   Multi-input gate tiles share the 2-input label ("AND"), so
-   they carry their input count or three boards would all read
-   the same; DIP banks keep the short ×N form the panel has
-   always used. */
+   A gate board's label carries its input-count option when it
+   isn't the plain 2-input form ("AND (3-input)"), so boards
+   that differ only by the option don't read the same; DIP
+   banks keep the short ×N form the panel has always used. */
 function panelBoardBaseName(d){
   if(d.dip) return "DIP \u00d7"+d.dip;
   if(d.cat==="gate"&&d.inputs>2) return d.label+" ("+d.inputs+"-input)";
@@ -10316,8 +10457,12 @@ function panelBoardBaseName(d){
    gets its own name — two boards both called "74LS00" are
    indistinguishable, so moving one looks exactly like its bits
    jumping to its neighbour. */
-function addPanelBoard(type){
+function addPanelBoard(type,gateInputs){
   var d=DEFS[type]; if(!d) return null;
+  if(d.cat==="gate"&&d.gate!=="NOT"&&[2,3,4].indexOf(gateInputs)>=0){
+    type=gateTypeFor(d.gate,gateInputs); d=DEFS[type];
+    setGateChoice(d.gate,gateInputs);
+  }
   if(!panel) panel=defaultPanel();
   pushUndo();
   var base=panelBoardBaseName(d), label=base, n=2;
@@ -10361,7 +10506,9 @@ function addPanelBoard(type){
     :d.cat==="chip"
     ?label+" board added — "+ins.join(", ")+" in, "+outs.join(", ")+" out. VCC/GND are wired internally to the rails, so it's powered while snapped on a powered panel. Tap an output port, then the exact input it should drive; undriven inputs flip by hand on tap."
     :d.cat==="gate"
-    ?label+" gate board added — tap "+ins.join("/")+" to flip inputs by hand, or wire outputs into them; wire Y out to drive the next board."
+    ?label+" gate board added"+(d.gate!=="NOT"?" ("+d.inputs+" inputs — change the count on the board)":"")+
+     " — tap "+ins.join("/")+" to flip inputs by hand, or wire outputs into them; wire Y out to drive the next board. "+
+     "Y can wire back into its own input, too — feedback is allowed."
     :label+" board added to the panel — "+
       (ins.length?ins.join(", ")+" in":"no inputs")+", "+
       (outs.length?outs.join(", ")+" out":"no outputs")+
@@ -10400,6 +10547,9 @@ function renderPanelPicker(){
     var types=Object.keys(DEFS).filter(function(t){
       var d=DEFS[t];
       if(d.cat!==group[0]) return false;
+      /* one entry per gate: the 3/4-input pin sets are the
+         gate's input-count option, not separate picker items */
+      if(d.hidden) return false;
       if(!q) return true;
       var hay=(panelBoardBaseName(d)+" "+d.label+" "+d.sub+" "+t+" "+
         d.pins.map(function(p){return p.name;}).join(" ")+" "+
@@ -10414,6 +10564,30 @@ function renderPanelPicker(){
       '<div class="picker-grid">';
     types.forEach(function(t){
       var d=DEFS[t];
+      if(d.cat==="gate"&&d.gate!=="NOT"){
+        var chosen=gateChoice(d.gate);
+        html+='<div class="picker-item gate-picker">'+
+          '<button class="picker-main" data-picker-add="'+escapeHtml(t)+
+          '" title="Add '+escapeHtml(d.label)+' as a board with '+chosen+
+          ' inputs (its current option) on the module panel">'+
+          '<span class="ic" style="background:'+d.color+'">'+partIcon(d)+"</span>"+
+          "<span><span class=\"nm\">"+escapeHtml(d.label)+"</span>"+
+          '<span class="sb">'+escapeHtml(d.sub)+"</span>"+
+          '<span class="sb">A B'+(chosen>2?" C":"")+(chosen>3?" D":"")+
+          " in · Y out</span></span></button>"+
+          '<div class="gate-counts" role="group" aria-label="'+
+          escapeHtml(d.label)+' input count">'+
+          '<span class="gc-label">inputs</span>'+
+          [2,3,4].map(function(n){
+            return '<button type="button" class="'+(chosen===n?"sel":"")+
+              '" data-picker-gate="'+escapeHtml(t)+":"+n+
+              '" aria-pressed="'+(chosen===n)+
+              '" title="Add a '+n+'-input '+escapeHtml(d.label)+
+              ' board" aria-label="Add a '+n+'-input '+
+              escapeHtml(d.label)+' board">'+n+"</button>";
+          }).join("")+"</div></div>";
+        return;
+      }
       html+='<button class="picker-item" data-picker-add="'+escapeHtml(t)+
         '" title="Add '+escapeHtml(panelBoardBaseName(d))+
         ' as a board on the module panel">'+
@@ -10430,7 +10604,16 @@ function renderPanelPicker(){
   host.querySelectorAll("[data-picker-add]").forEach(function(b){
     b.addEventListener("click",function(){
       document.getElementById("panelPicker").close();
-      addPanelBoard(b.dataset.pickerAdd);
+      var d=DEFS[b.dataset.pickerAdd];
+      addPanelBoard(b.dataset.pickerAdd,
+        d&&d.cat==="gate"&&d.gate!=="NOT"?gateChoice(d.gate):undefined);
+    });
+  });
+  host.querySelectorAll("[data-picker-gate]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var parts=b.dataset.pickerGate.split(":");
+      document.getElementById("panelPicker").close();
+      addPanelBoard(parts[0],+parts[1]);
     });
   });
 }
@@ -10527,10 +10710,9 @@ function panelPortLabel(modId,pin){
 function connectPanelPorts(fromId,src,toId,dst){
   var from=panelModuleById(fromId), to=panelModuleById(toId);
   if(!from||!to) return false;
-  if(fromId===toId){
-    toast("A module can't wire its own output back into its input here — pick another board.");
-    return false;
-  }
+  /* self-feedback is allowed: a board's output may drive its
+     own input (NOT loop, Q→D toggle, latch). The settle loop
+     is bounded and flags boards that never settle. */
   var existing=findPanelWireTo(toId,dst);
   if(existing&&existing.bus.from===fromId&&existing.pair.src===src){
     panelWireArm=null; renderPanel();
@@ -10556,16 +10738,15 @@ function connectPanelPorts(fromId,src,toId,dst){
   renderPanel();
   var v=(panelSim.outputs[fromId]||{})[src]||"Z";
   toast("Wired "+panelPortLabel(fromId,src)+" → "+panelPortLabel(toId,dst)+" = "+v+
+    (fromId===toId?" (feedback into its own input)":"")+
     (replaced?". Replaced "+replaced+" → "+panelPortLabel(toId,dst)+" — only that wire; everything else stayed.":"."));
   return true;
 }
 function quickJoinPanel(fromId,toId){
   var from=panelModuleById(fromId), to=panelModuleById(toId);
   if(!from||!to) return false;
-  if(fromId===toId){
-    toast("A module can't wire its outputs back into its own inputs here — pick another board.");
-    return false;
-  }
+  /* quick-joining a board to itself is feedback, positional
+     pairs and all — allowed, same as port-to-port self-wiring */
   if(!panelOutputs(DEFS[from.type]).length){
     toast(from.label+" has no outputs to wire out.");
     return false;
@@ -10592,12 +10773,12 @@ function quickJoinPanel(fromId,toId){
   bus.pairs=pairs;
   panelArmed=null; panelWireArm=null;
   renderPanel();
-  toast("Quick-joined "+from.label+" → "+to.label+": "+
+  toast("Quick-joined "+from.label+" → "+to.label+(fromId===toId?" (its own outputs back into its inputs)":"")+": "+
     pairs.map(function(pr){ return pr.src+"→"+pr.dst; }).join(", ")+
     ". Each wire is editable — tap ports to rewire, or remove wires one at a time below.");
   return true;
 }
-var panelSim={outputs:{},inputs:{},driven:{},drivenBy:{},powered:[],nodes:{}};
+var panelSim={outputs:{},inputs:{},driven:{},drivenBy:{},powered:[],nodes:{},oscillating:{}};
 function evalPanel(){
   var powered=[], chain=panel.power;
   panel.modules.forEach(function(m,i){
@@ -10619,8 +10800,17 @@ function evalPanel(){
     });
   });
   var inputs={}, driven={}, drivenBy={}, nodes={};
+  /* Self-feedback settles here like everywhere else: latches
+     hold (outputs seed from the last settle), clocked Q→D
+     toggles on edges. A loop that never settles (NOT Y→A)
+     flips every pass; detect the 2-cycle, pin the flipping
+     outputs to X, flag the board, and let everything else
+     settle around the X — bounded passes, never a hang. */
+  var pinnedX={}, oscillating={}, sigPrev=null, sigPrevPrev=null,
+      prevOutputs=null, lastChangedPins=[];
   for(var pass=0;pass<24;pass++){
-    var changed=false;
+    var changed=false; lastChangedPins=[];
+    var passStart=JSON.parse(JSON.stringify(outputs));
     panel.modules.forEach(function(m,i){
       var d=DEFS[m.type];
       inputs[m.id]={}; driven[m.id]={}; drivenBy[m.id]={};
@@ -10669,14 +10859,54 @@ function evalPanel(){
       if(pseudo._tmrPulseEnd!==undefined) m._tmrPulseEnd=pseudo._tmrPulseEnd;
       nodes[m.id]=pseudo._internal||{};
       panelOutputs(d).forEach(function(p){
-        if(outputs[m.id][p.name]!==out[p.name]){
-          outputs[m.id][p.name]=out[p.name]; changed=true;
+        var val=pinnedX[m.id+":"+p.name]?"X":out[p.name];
+        if(outputs[m.id][p.name]!==val){
+          outputs[m.id][p.name]=val; changed=true;
+          lastChangedPins.push({id:m.id,pin:p.name});
         }
       });
     });
     if(!changed) break;
+    var sig=JSON.stringify(outputs);
+    if(sig===sigPrevPrev&&sig!==sigPrev){
+      /* period-2 flip: the pins that differ from last pass are
+         the ones oscillating */
+      panel.modules.forEach(function(m){
+        panelOutputs(DEFS[m.type]).forEach(function(p){
+          if(outputs[m.id][p.name]!==(passStart[m.id]||{})[p.name]&&
+             !pinnedX[m.id+":"+p.name]){
+            pinnedX[m.id+":"+p.name]=true;
+            outputs[m.id][p.name]="X";
+            oscillating[m.id]=true;
+          }
+        });
+      });
+      sigPrevPrev=null; sigPrev=null; prevOutputs=null;
+      continue;
+    }
+    sigPrevPrev=sigPrev; sigPrev=sig; prevOutputs=passStart;
+    if(pass===23){
+      /* still moving after the pass cap (longer-period loop):
+         same treatment for whatever flipped last */
+      lastChangedPins.forEach(function(cp){
+        if(!pinnedX[cp.id+":"+cp.pin]){
+          pinnedX[cp.id+":"+cp.pin]=true;
+          outputs[cp.id][cp.pin]="X";
+          oscillating[cp.id]=true;
+        }
+      });
+      panel.modules.forEach(function(m){
+        panel.buses.forEach(function(bus){
+          if(bus.to!==m.id) return;
+          busPairs(bus).forEach(function(pr){
+            if(inputs[m.id]) inputs[m.id][pr.dst]=
+              (outputs[bus.from]||{})[pr.src]||"Z";
+          });
+        });
+      });
+    }
   }
-  panelSim={outputs:outputs,inputs:inputs,driven:driven,drivenBy:drivenBy,powered:powered,nodes:nodes};
+  panelSim={outputs:outputs,inputs:inputs,driven:driven,drivenBy:drivenBy,powered:powered,nodes:nodes,oscillating:oscillating};
   return panelSim;
 }
 function renderPanel(){
@@ -10685,7 +10915,7 @@ function renderPanel(){
   /* drop modules whose definition vanished (e.g. stale import) */
   panel.modules=panel.modules.filter(function(m){ return DEFS[m.type]; });
   panel.buses=panel.buses.filter(function(b){
-    return panelModuleById(b.from)&&panelModuleById(b.to)&&b.from!==b.to;
+    return panelModuleById(b.from)&&panelModuleById(b.to);
   });
   migratePanelBuses();
   while(panel.snapped.length<panel.modules.length) panel.snapped.push(true);
@@ -10831,10 +11061,14 @@ function renderPanel(){
       '<div><div class="mb-title">'+escapeHtml(m.label)+'</div>'+
       '<div class="mb-sub">'+(d.cat==="template"
         ?"template circuit inside"
+        :d.cat==="gate"
+        ?escapeHtml(d.label)+" gate board"+(d.gate!=="NOT"?" · "+d.inputs+" inputs":" · 1 input")
         :escapeHtml(panelBoardBaseName(d))+" board")+
       (needsP?" · VCC/GND on rails":"")+" · drag to move</div></div>"+
       '<span class="mb-power'+(powered||!needsP?" on":"")+'">'+
       (needsP?(powered?"powered":"no power"):"no power needed")+"</span></div>";
+    if(panelSim.oscillating&&panelSim.oscillating[m.id])
+      html+='<p class="mb-osc">Oscillating — feedback into its own input never settles, so its output reads X. Break the loop, or cross-couple NANDs if you wanted a latch.</p>';
     if(m.type==="constant"){
       html+='<div class="mb-diagram mb-const"><button class="panel-const-cap '+(m.on?"on":"off")+
         '" data-toggle-constant="'+m.id+'" aria-label="Constant tie, now '+(m.on?1:0)+
@@ -10997,6 +11231,17 @@ function renderPanel(){
         _reg:m._reg,_ctr:m._ctr,_ram:m._ram,_bus:m._bus,
         _adder:m._adder,_dec:m._dec,_ff:m._ff};
       html+='<div class="mb-diagram">'+diagramHTML(pseudo,pvAll)+"</div>";
+      if(d.cat==="gate"&&d.gate!=="NOT"){
+        html+='<div class="mb-ctrl-row" style="margin-top:7px" role="group" '+
+          'aria-label="'+escapeHtml(m.label)+' input count option">'+
+          '<span class="mb-ctrl-label">inputs</span>'+
+          [2,3,4].map(function(n){
+            return '<button data-gate-inputs="'+m.id+":"+n+'" class="'+
+              (d.inputs===n?"sel":"")+'" aria-pressed="'+(d.inputs===n)+
+              '" title="Give this '+escapeHtml(d.label)+' gate '+n+
+              ' inputs">'+n+"</button>";
+          }).join("")+"</div>";
+      }
       if(d.timer){
         var tmrB=timerState(pseudo);
         html+='<div class="mb-ctrl-row" style="margin-top:7px">'+
@@ -11044,7 +11289,63 @@ function renderPanel(){
   wirePanelEvents(row,list);
   requestAnimationFrame(drawPanelWires);
 }
+/* Change a gate board's input-count option in place. Wires to
+   surviving inputs stay; wires into a dropped input are removed
+   and named in the toast; a new input idles at 0, flippable by
+   hand or wireable like the others. */
+function setPanelGateInputs(m,n){
+  var d=DEFS[m.type];
+  if(!d||d.cat!=="gate"||d.gate==="NOT") return;
+  n=Math.max(2,Math.min(4,n));
+  if(n===d.inputs) return;
+  pushUndo();
+  var dropped="ABCD".slice(n,d.inputs).split("");
+  var removed=[];
+  if(dropped.length){
+    panel.buses.slice().forEach(function(bus){
+      if(bus.to!==m.id) return;
+      busPairs(bus).forEach(function(pr){
+        if(dropped.indexOf(pr.dst)>=0){
+          var srcMod=panelModuleById(bus.from);
+          removed.push((srcMod?srcMod.label:"module")+" "+pr.src+
+            " → "+m.label+" "+pr.dst);
+          removePanelPair(bus,pr.src,pr.dst);
+        }
+      });
+    });
+    if(panelWireArm&&panelWireArm.mod===m.id&&
+       dropped.indexOf(panelWireArm.pin)>=0) panelWireArm=null;
+  }
+  m.type=gateTypeFor(d.gate,n); m.gateInputs=n;
+  var nd=DEFS[m.type], ins={};
+  panelInputs(nd).forEach(function(p){
+    ins[p.name]=m.inputs[p.name]!==undefined?m.inputs[p.name]:"0";
+  });
+  m.inputs=ins;
+  /* keep an auto label honest about the option, uniquifier and all */
+  var auto=new RegExp("^"+d.gate+"( \\(\\d-input\\))?( \\d+)?$").exec(m.label);
+  if(auto){
+    var base=panelBoardBaseName(nd)+(auto[2]||"");
+    var label=base, k=2;
+    while(panel.modules.some(function(x){return x!==m&&x.label===label;}))
+      label=base+" "+(k++);
+    m.label=label;
+  }
+  renderPanel();
+  toast(m.label+" is now a "+n+"-input "+d.gate+" gate."+
+    (removed.length?" Removed wire"+(removed.length>1?"s":"")+" to the dropped input: "+
+      removed.join(", ")+". Wires to the surviving inputs stayed."
+     :n>d.inputs?" New input "+"ABCD"[n-1]+" idles at 0 — tap it to flip, or wire an output into it."
+     :" Wires to the surviving inputs stayed."));
+}
 function wirePanelEvents(row,list){
+  row.querySelectorAll("[data-gate-inputs]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var parts=b.dataset.gateInputs.split(":");
+      var m=panelModuleById(+parts[0]); if(!m) return;
+      setPanelGateInputs(m,+parts[1]);
+    });
+  });
   row.querySelectorAll("[data-junction]").forEach(function(b){
     b.addEventListener("click",function(){
       var i=+b.dataset.junction;
