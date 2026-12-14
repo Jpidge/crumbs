@@ -219,6 +219,29 @@
   .bb-board-power.unpowered{fill:var(--muted)}
   .bb-board-power.partial{fill:var(--amber)}
   .bb-slab.active-board{stroke:var(--amber);stroke-width:.10}
+  /* bench / sandbox mode switch in the bench bar */
+  .mode-switch{display:inline-flex;border:2px solid var(--line);border-radius:999px;
+    overflow:hidden;background:var(--panel2)}
+  .mode-switch button{border:0;background:transparent;color:var(--muted);font:inherit;
+    font-weight:900;font-size:13px;min-height:42px;padding:6px 16px;cursor:pointer}
+  .mode-switch button.active{background:var(--amber);color:#1c1503}
+  .bench-note{font-size:12px;color:var(--muted);font-weight:800}
+  /* board name strip is the drag handle: boards move, snap to grid */
+  .bb-board-grab{fill:transparent;cursor:grab}
+  .bb-board-grab:active{cursor:grabbing}
+  .bb-grip{fill:var(--muted);opacity:.75;pointer-events:none}
+  .bb-board-drag{fill:none;stroke:var(--blue);stroke-width:.09;stroke-dasharray:.3 .18}
+  .bb-board-drag.bad{stroke:var(--rail-plus)}
+  /* sandbox: infinite tie-point grid */
+  .sb-dot{fill:var(--print);opacity:.5}
+  .sb-dot.major{opacity:.85}
+  .sb-axis{stroke:var(--print);stroke-width:.045;opacity:.55}
+  .sb-origin{fill:none;stroke:var(--amber);stroke-width:.06;opacity:.9}
+  .junction-dot{fill:#fff;stroke:rgba(10,10,10,.75);stroke-width:.055;pointer-events:none}
+  .tunnel-tag{stroke:rgba(0,0,0,.35);stroke-width:.045}
+  .tunnel-name{font-family:var(--font-mono);font-weight:900;fill:#fff;
+    text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .pwr-part-off{opacity:.55}
   .page-nav button.legacy{opacity:.62;font-size:13px}
   /* shared bus board body: bit cells B7..B0 + value readout */
   .mb-busboard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px}
@@ -317,14 +340,16 @@
     background:color-mix(in srgb,var(--coral) 16%,var(--panel2))}
   .wide-btn{width:100%;margin-top:8px;border:2px dashed var(--plum);color:var(--plum);background:transparent;border-radius:14px;font-family:inherit;font-weight:900;cursor:pointer;padding:9px}
   .wide-btn:hover{background:color-mix(in srgb,var(--plum) 10%,transparent)}
-  .boardctl{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+  .boardctl{margin-top:16px;border-top:1px solid var(--line);padding-top:6px;min-width:0}
   .presets{display:flex;gap:6px}
-  .presets button{flex:1;border:2px solid var(--line);background:var(--chipbtn);border-radius:11px;font-family:inherit;font-weight:900;cursor:pointer;color:var(--ink);padding:6px 2px}
+  .presets button{flex:1 1 0;min-width:0;border:2px solid var(--line);background:var(--chipbtn);border-radius:11px;font-family:inherit;font-weight:900;cursor:pointer;color:var(--ink);padding:7px 4px;min-height:42px;line-height:1.15;overflow-wrap:anywhere}
   .presets button.active{border-color:var(--teal);color:var(--teal)}
-  .slider-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;font-weight:800;color:var(--muted)}
-  .slider-row label{flex:0 0 92px}
-  .slider-row output{font-family:"IBM Plex Mono",monospace;color:var(--ink);min-width:20px;text-align:right}
-  input[type=range]{flex:1;accent-color:var(--coral);min-height:32px}
+  .slider-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;font-weight:800;color:var(--muted);min-width:0}
+  .slider-row label{flex:0 1 92px;min-width:0;line-height:1.2}
+  /* the value gets a fixed, un-clippable slot: three mono digits
+     (a 344-column board) always fully visible */
+  .slider-row output{font-family:"IBM Plex Mono",monospace;color:var(--ink);flex:0 0 38px;text-align:right;font-size:13.5px}
+  input[type=range]{flex:1 1 0;min-width:0;accent-color:var(--coral);min-height:32px}
   .stage-card{overflow:hidden}
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
   .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px}
@@ -472,7 +497,7 @@
     body.board-wide svg#board{height:clamp(360px,112vw,560px)}
   }
   .layout-opts{display:flex;gap:6px;margin-top:10px}
-  .layout-opts button{flex:1;border:2px solid var(--line);background:var(--chipbtn);border-radius:11px;font-family:inherit;font-weight:900;cursor:pointer;color:var(--ink);padding:7px 2px}
+  .layout-opts button{flex:1 1 0;min-width:0;border:2px solid var(--line);background:var(--chipbtn);border-radius:11px;font-family:inherit;font-weight:900;cursor:pointer;color:var(--ink);padding:7px 4px;min-height:42px;line-height:1.15;overflow-wrap:anywhere}
   .layout-opts button.active{border-color:var(--teal);color:var(--teal)}
   /* hundreds of pulsing flow dashes / LED blooms repaint the
      whole SVG every frame; past a size threshold they hold
@@ -1349,7 +1374,7 @@
           <input type="range" id="depthRange" min="3" max="6" step="1" value="5">
           <output id="depthOut">5</output>
         </div>
-        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">Size applies to the <b>selected</b> breadboard on the bench (tap a board, or its name chip above the stage, to select it). <b>＋ Add breadboard</b> above the stage puts another board beside it — wire hole-to-hole across boards, rails included, exactly like the bench. Resize a board and its holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed. <b>Wide plane</b> gives the stage the full width — a long bench like the SAP-1 pans sideways at readable size instead of shrinking to a strip. The SAP-1 and ALU templates open in Wide plane on their own.</p>
+        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">Size applies to the <b>selected</b> breadboard on the bench (tap a board, or its name chip above the stage, to select it). <b>＋ Add breadboard</b> above the stage puts another board beside it — wire hole-to-hole across boards, rails included, exactly like the bench. <b>Boards move:</b> drag a board by its name strip and it snaps to the grid, parts and wires riding along; stack them, stagger them, lay the bench out your way. Prefer building logically instead of bench-exact? The <b>Sandbox</b> switch above the stage swaps to an infinite tie-point grid with wire splicing and tunnels — your bench circuit waits untouched. Resize a board and its holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed. <b>Wide plane</b> gives the stage the full width — a long bench like the SAP-1 pans sideways at readable size instead of shrinking to a strip. The SAP-1 and ALU templates open in Wide plane on their own.</p>
         </div>
       </div>
     </aside>
@@ -1408,7 +1433,7 @@
         <span class="ct-name" id="circuitName">NAND starter</span>
         <span class="ct-sub" id="circuitSub">template · 74LS00, one gate</span>
       </div>
-      <div class="bench-bar" id="benchBar" aria-label="Virtual bench — breadboards side by side"></div>
+      <div class="bench-bar" id="benchBar" aria-label="Virtual bench — movable breadboards, or the sandbox tie-point grid"></div>
       <div class="stage">
         <svg id="board" role="img" width="972" height="800" viewBox="-1.65 -1.5 24.3 20" aria-label="Rendered breadboard. Use the parts palette to place components, Wire mode to connect holes, and click switches and tie caps to flip them. Component states are also listed in the inspector panel." preserveAspectRatio="xMidYMid meet">
           <defs>
@@ -1456,7 +1481,9 @@
       <details class="how">
         <summary>How the simulation works</summary>
         <ul>
-          <li><b>The bench holds several breadboards.</b> <b>＋ Add breadboard</b> (above the stage) puts another board beside the selected one, each with its own size, parts and name printed above it — select a board by tapping it or its name chip, rename it there, remove it there. Wires connect hole-to-hole <b>across boards</b> exactly like jumper wires on a real bench, and one netlist spans the whole bench. The charger feeds the <b>first board's rails only</b>: every other board sits unpowered (its name chip says so) until you run jumper wires rail-to-rail — + rail to + rail, − rail to − rail. Templates load onto the selected board or as a new board beside it. Autosave, share links, Export JSON and Undo all carry the whole bench.</li>
+          <li><b>The bench holds several breadboards, and they move.</b> <b>＋ Add breadboard</b> (above the stage) puts another board beside the selected one, each with its own size, parts and name printed above it — select a board by tapping it or its name chip, rename it there, remove it there. <b>Drag a board by its name strip</b> to rearrange the bench: it snaps to the grid, refuses to overlap another board, and its parts and every wire plugged into it ride along. Wires connect hole-to-hole <b>across boards</b> exactly like jumper wires on a real bench, and one netlist spans the whole bench. The charger feeds the <b>first board's rails only</b>: every other board sits unpowered (its name chip says so) until you run jumper wires rail-to-rail — + rail to + rail, − rail to − rail — or give it a power source of its own from the palette's <b>Power sources</b> section. Templates load onto the selected board or as a new board beside it. Autosave, share links, Export JSON and Undo all carry the whole bench, board positions included.</li>
+          <li><b>Power sources are parts now.</b> The palette's <b>Power sources</b> section holds a USB charger, a bench PSU, a battery pack and an MB102 rail module. Place one on any board, wire its <b>PWR</b> pin to the red + rail and <b>GND</b> to the blue − rail, and that board is fed — no rail-to-rail jumpers needed. Tap a placed source to plug or unplug it. Power stays binary everywhere in crumbs...: a source drives 1 and 0, or it drives nothing; there are no levels in between to model.</li>
+          <li><b>Sandbox mode is the logical bench.</b> The <b>Bench / Sandbox</b> switch above the stage swaps the breadboards for an <b>infinite grid of tie points</b> (the holes are called tie points) — pan and zoom as far as you like, parts snap to the grid, and wires connect point to point. <b>Splice a wire</b> by tapping its body in Wire mode: the branch joins mid-run and a junction dot marks the join; wires that merely cross are <i>not</i> connected. <b>Tunnels</b> are named nets: rename two tunnels to the same name and they are one net, however far apart — the tidy way to carry a clock or a bus across a big build. Chips still need power wired to their VCC/GND pins, from a charger, a Constant, or a switch. Bench and Sandbox each keep their own circuit; switching never touches the other, and both travel in autosave, share links and exports.</li>
           <li><b>The board is wiring.</b> Each column strip (one side of the channel) is a single net, and each power rail is a net. A jumper wire merges two nets. That netlist is all the simulator ever sees — the rendered picture is just a skin over it. The templates keep the bench habit of <b>one wire per hole</b>: when a signal fans out, the extra wire takes the next hole in the same strip.</li>
           <li><b>Lessons check behaviour, not wiring.</b> Each of the seven lessons asks you to <b>predict before you check</b> — call the next output first; a wrong guess explains itself and never blocks progress. The <b>Origins</b> track is four more buildable moments with story cards: Eccles &amp; Jordan's 1918 latch, Shannon's 1937 relay logic, Zuse's 1936–38 sheet-metal arithmetic, and Turing's 1936 clerk as a state bit. Each loads an unfinished starter; the live check drives the lesson switches through every input row (set → hold → reset → hold for the latch, a bus handover for the register, sixteen clock pulses for the counter), reads the LEDs, and puts your board back exactly as it was. Progress is kept in this browser. Feedback circuits hold state between settles — cross-couple two NAND tiles and the latch remembers, because each settle starts from the previous settle's driver values, like the real board.</li>
           <li><b>Challenges are best-build races against BEN.</b> Seven builds — Light an LED in the fewest wires, XOR from NANDs, Full adder, a 4-bit adder chain, Count to F, Register on a bus, and SAP-1 Golf, where the full computer starts already running 042 and you score by stripping chips and wires while it still computes (the check resets it and runs the program itself) — each with a fixed parts bin (the starter counts against it, plus one spare chip where a spare matters) and the same behavioural goal check as the lessons. Score is lower-is-better: 25 per chip or gate on the board, 10 per wire, 1 per second, 150 per fried part. Parts fry during a challenge even with Expert off, but the challenge bin is its own: Expert stock, points and fried count are untouched, and exiting returns the palette to normal. BEN sits at par on every leaderboard; meet the goal and the clock stops for a three-initials ceremony. A score is verified before it posts — the goal check re-runs and chips and wires are recounted from the build itself — and the top build is kept as a ghost you can fork onto your board or copy as a share link. Leaderboards live in this browser only for now; there is no global board yet. One of the six timed builds is picked deterministically each week (UTC Monday to Sunday, same pick in every browser; Golf is a marathon, not a weekly): post it to keep a 🔥 streak alive, with one grace week if you miss a week.</li>
@@ -1735,10 +1762,38 @@ def({type:"constant",cat:"io",label:"Constant",sub:"tie · tap to flip",color:"#
   pins:[{name:"OUT",side:"bottom",off:0,dir:"out"}],
   desc:"A one-hole tie cap: it sits in a single hole and drives that whole strip to 0 or 1 — a hardwired tie, like a jumper to GND or +5 V without the wire. Tap it to flip between 0 and 1. Inside a subcircuit, the same tie caps are the const 0 / const 1 sources.",
   evaluate:function(c){ return {OUT:c.state.on?"1":"0"}; }});
+def({type:"tunnel",cat:"io",label:"Tunnel",sub:"named net",color:"#4a5fa5",width:2,prefix:"TUN",
+  pins:[{name:"NET",side:"bottom",off:1,dir:"io"}],
+  desc:"A named net, Logisim-style: every tunnel carrying the same name is the same net, however far apart they sit. Rename this tunnel (inspector, above) to match another — CLK, BUS3, RESET — and the two ends join with no wire between them. Built for Sandbox mode's tie-point grid, where it keeps long runs tidy; it works on the bench too. A tunnel drives nothing by itself: something still has to put a 0 or 1 on the net.",
+  evaluate:function(){ return {}; }});
 def({type:"clock",cat:"io",label:"Clock",sub:"square wave",color:"#177e9c",width:2,prefix:"CLK",
   pins:[{name:"OUT",side:"bottom",off:1,dir:"out"}],
   desc:"Square-wave clock source. The toolbar clock controls run it: Pause freezes every clock on the board, Step sends one clean 0→1 pulse (one rising edge — one count, one capture), and the speed menu sets 0.25–8 Hz. All clocks on the board share the controls and tick together.",
   evaluate:function(c){ return {OUT:c.state.on?"1":"0"}; }});
+
+/* Power sources: placeable parts that feed a board's rails (or a
+   sandbox net) when wired in — PWR to the red + rail, GND to the
+   blue − rail. Binary like everything here: plugged in drives
+   PWR=1 and GND=0, unplugged drives nothing and the rails float.
+   Tap a placed source to plug / unplug it. */
+[["charger","USB Charger","duct-taped · tap to unplug","#8f9296","ducttape",
+  "The duct-taped charger, now a part you can place: drop it on any board and wire PWR to the red + rail and GND to the blue − rail to feed that board's rails — no rail-to-rail jumpers from the first board needed. Tap it to unplug (the tape falls off, the leads dangle, the rails float) and tap again to re-tape it."],
+ ["benchpsu","Bench PSU","knob and terminals","#2b2b2e","bench",
+  "A bench power supply as a placeable part: wire PWR to the red + rail and GND to the blue − rail and the board it sits on is fed. Tap it to switch it off and on. In Sandbox mode, wire PWR/GND straight to a chip's VCC/GND pins."],
+ ["battery","Battery Pack","snap leads","#c98a2d","ninevolt",
+  "A battery pack with snap leads, as a placeable part: wire PWR to the red + rail and GND to the blue − rail to feed that board. Tap it to snap the leads off or back on. Binary like every source here — plugged in is 1 and 0, snapped off is floating."],
+ ["mb102","MB102 Rail Module","straddles the rails","#1464b4","mb102",
+  "The little blue rail module as a placeable part: wire PWR to the red + rail and GND to the blue − rail and that board is fed, the way the module straddling a real board's rail ends feeds it. Tap it to lift it off or seat it back on."]]
+.forEach(function(spec){
+  def({type:spec[0],cat:"power",label:spec[1],sub:spec[2],color:spec[3],
+    width:3,prefix:"PSU",powerSkin:spec[4],defaultOn:true,bodyH:1.85,
+    pins:[{name:"PWR",side:"bottom",off:0,dir:"out"},
+          {name:"GND",side:"bottom",off:2,dir:"out"}],
+    desc:spec[5],
+    evaluate:function(c){
+      return c.state.on?{PWR:"1",GND:"0"}:{PWR:"Z",GND:"Z"};
+    }});
+});
 
 /* Displays + DIP switch banks. Segment order is the standard one:
    a top, b upper-right, c lower-right, d bottom, e lower-left,
@@ -3821,7 +3876,7 @@ function defaultPaletteSections(){
   /* fresh state: every palette section starts collapsed, and so
      does the inspector's On the board list (onboard); a saved
      expand/collapse choice overrides this on restore */
-  return {io:false,gate:false,bus:false,seq:false,chip:false,sub:false,board:false,onboard:false};
+  return {io:false,power:false,gate:false,bus:false,seq:false,chip:false,sub:false,board:false,onboard:false};
 }
 var state={
   cols:22, depth:5,
@@ -3833,8 +3888,14 @@ var state={
      their single-board meaning. The charger feeds the FIRST
      board's rails only — every other board is powered by jumper
      wires the user runs rail-to-rail, like real life. */
-  boards:[{id:1,name:"Board 1",cols:22,depth:5,x:0,y:0}],
+  boards:[{id:1,name:"Board 1",cols:22,depth:5,x:0,y:0,gx:0,gy:0}],
   activeBoardId:1, boardSeq:1,
+  /* Bench vs Sandbox: two circuits, one stage. Bench is the
+     movable breadboards; Sandbox is the infinite tie-point grid
+     (logical building: splices, tunnels). Whichever is not on
+     stage waits in its store; state.components/wires always
+     point at the circuit on stage. Both travel in snapshot(). */
+  benchMode:"bench", benchStore:null, sandboxStore:null,
   components:[], wires:[],
   counters:{}, customDefs:[], customSeq:0, subEdits:{}, subNames:{},
   mode:"select", placing:null, wireColor:"auto", wireSeq:0, wireStyle:"straight",
@@ -3855,12 +3916,19 @@ var undoStack=[];
 var nextId=1;
 function uid(){ return nextId++; }
 
-/* ---------- virtual bench: multiple breadboards ---------- */
-var BOARD_GAP=4, MAX_BOARDS=8; /* integer gap: hole columns stay on the routing grid */
+/* ---------- virtual bench: movable breadboards ----------
+   Each board carries an integer grid position (gx, gy) — drag it
+   by its name strip and it snaps hole-column to hole-column, so
+   every hole stays on the routing grid wherever the board lands.
+   Boards refuse to overlap. A save from before movable boards
+   has no gx/gy: layoutBoards() lays those out in the old row,
+   left to right, exactly where they always sat. */
+var BOARD_GAP=4, MAX_BOARDS=8;
+function inSandbox(){ return state.benchMode==="sandbox"; }
 function ensureBoards(){
   if(!Array.isArray(state.boards)||!state.boards.length)
     state.boards=[{id:1,name:"Board 1",cols:state.cols||22,
-      depth:state.depth||5,x:0,y:0}];
+      depth:state.depth||5,x:0,y:0,gx:0,gy:0}];
   layoutBoards();
   if(!boardById(state.activeBoardId))
     state.activeBoardId=state.boards[0].id;
@@ -3869,9 +3937,171 @@ function ensureBoards(){
 function layoutBoards(){
   var x=0;
   (state.boards||[]).forEach(function(b){
-    b.x=x; b.y=0;
-    x+=(b.cols||22)+BOARD_GAP;
+    if(!isFinite(b.gx)||!isFinite(b.gy)){ b.gx=x; b.gy=0; }
+    b.gx=Math.round(b.gx); b.gy=Math.round(b.gy);
+    b.x=b.gx; b.y=b.gy;
+    x=b.gx+(b.cols||22)+BOARD_GAP;
   });
+}
+/* the slab a board occupies at a grid spot, name strip included
+   in the margins boards keep from each other */
+function boardRectAt(cols,depth,gx,gy){
+  var L=layout(depth);
+  /* slab extent includes the label gutter: row letters and rail
+     signs sit inside x0..x1 with room to spare, never clipped
+     by the slab edge or the stage bounds */
+  return {x0:gx-1.60,x1:gx+cols+0.60,y0:gy-1.15,y1:gy+L.maxY+1.15};
+}
+function boardRect(b){ return boardRectAt(b.cols,b.depth,b.gx,b.gy); }
+function boardSpotFree(cols,depth,gx,gy,ignoreId){
+  var r=boardRectAt(cols,depth,gx,gy);
+  return !state.boards.some(function(b){
+    if(b.id===ignoreId) return false;
+    var o=boardRect(b);
+    return r.x0<o.x1+0.5&&o.x0<r.x1+0.5&&r.y0<o.y1+1.5&&o.y0<r.y1+1.5;
+  });
+}
+/* first free grid spot for a new board: right of the board you
+   are on, then below it, then a scan of the bench plane */
+function findBoardSpot(cols,depth,near){
+  ensureBoards();
+  var tries=[];
+  if(near){
+    tries.push([near.gx+near.cols+BOARD_GAP,near.gy]);
+    tries.push([near.gx,near.gy+layout(near.depth).maxY+5]);
+    tries.push([near.gx-cols-BOARD_GAP,near.gy]);
+  }
+  state.boards.forEach(function(b){
+    tries.push([b.gx+b.cols+BOARD_GAP,b.gy]);
+    tries.push([b.gx,b.gy+layout(b.depth).maxY+5]);
+  });
+  for(var i=0;i<tries.length;i++)
+    if(boardSpotFree(cols,depth,tries[i][0],tries[i][1],null))
+      return {gx:tries[i][0],gy:tries[i][1]};
+  var bb=benchBounds();
+  for(var gy=bb.minY-2;gy<bb.maxY+80;gy+=2)
+    for(var gx=bb.minX-2;gx<bb.maxX+80;gx+=2)
+      if(boardSpotFree(cols,depth,gx,gy,null)) return {gx:gx,gy:gy};
+  return {gx:bb.maxX+BOARD_GAP,gy:0};
+}
+/* after a resize grows a board into its neighbour, slide it to
+   the nearest free grid spot instead of leaving them overlapped */
+function resolveBoardOverlap(board){
+  layoutBoards();
+  if(boardSpotFree(board.cols,board.depth,board.gx,board.gy,board.id))
+    return false;
+  for(var r=1;r<90;r++){
+    var cands=[[board.gx+r,board.gy],[board.gx,board.gy+r],
+      [board.gx-r,board.gy],[board.gx,board.gy-r],
+      [board.gx+r,board.gy+r],[board.gx-r,board.gy+r]];
+    for(var i=0;i<cands.length;i++)
+      if(boardSpotFree(board.cols,board.depth,cands[i][0],cands[i][1],board.id)){
+        board.gx=cands[i][0]; board.gy=cands[i][1];
+        layoutBoards();
+        return true;
+      }
+  }
+  return false;
+}
+/* hole-coordinate extent of the whole bench, wherever boards sit */
+function benchBounds(){
+  ensureBoards();
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  state.boards.forEach(function(b){
+    var L=layout(b.depth);
+    minX=Math.min(minX,b.x); maxX=Math.max(maxX,b.x+b.cols);
+    minY=Math.min(minY,b.y); maxY=Math.max(maxY,b.y+L.maxY);
+  });
+  return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
+}
+function benchMinX(){ return benchBounds().minX; }
+function benchMaxX(){ return benchBounds().maxX; }
+
+/* ---------- Bench / Sandbox mode ----------
+   Two circuits, one stage. The circuit on stage lives in
+   state.components/wires; the other waits in its store. Nothing
+   is converted or lost on a switch — bench boards keep their
+   layout, the sandbox keeps its grid build. */
+function emptySandboxStore(){
+  return {components:[],wires:[],counters:{},wireSeq:0,
+    circuitName:"Sandbox",circuitSub:"infinite tie-point grid",
+    exampleDesc:""};
+}
+function stashCurrentCircuit(){
+  if(inSandbox()){
+    state.sandboxStore={components:state.components,wires:state.wires,
+      counters:state.counters,wireSeq:state.wireSeq,
+      circuitName:state.circuitName,circuitSub:state.circuitSub,
+      exampleDesc:state.exampleDesc};
+  }else{
+    ensureBoards();
+    state.benchStore={boards:state.boards,
+      activeBoardId:state.activeBoardId,boardSeq:state.boardSeq,
+      cols:state.cols,depth:state.depth,
+      components:state.components,wires:state.wires,
+      counters:state.counters,wireSeq:state.wireSeq,
+      power:state.power,circuitName:state.circuitName,
+      circuitSub:state.circuitSub,exampleDesc:state.exampleDesc};
+  }
+}
+function loadStoredCircuit(mode){
+  if(mode==="sandbox"){
+    var sb=state.sandboxStore||emptySandboxStore();
+    state.components=sb.components; state.wires=sb.wires;
+    state.counters=sb.counters||{}; state.wireSeq=sb.wireSeq||0;
+    state.circuitName=sb.circuitName||"Sandbox";
+    state.circuitSub=sb.circuitSub||"infinite tie-point grid";
+    state.exampleDesc=sb.exampleDesc||"";
+  }else{
+    var bn=state.benchStore;
+    if(bn){
+      state.boards=bn.boards; state.activeBoardId=bn.activeBoardId;
+      state.boardSeq=bn.boardSeq; state.cols=bn.cols; state.depth=bn.depth;
+      state.components=bn.components; state.wires=bn.wires;
+      state.counters=bn.counters||{}; state.wireSeq=bn.wireSeq||0;
+      state.power=bn.power!==false;
+      state.circuitName=bn.circuitName||"Custom circuit";
+      state.circuitSub=bn.circuitSub||"";
+      state.exampleDesc=bn.exampleDesc||"";
+    }
+    ensureBoards();
+  }
+}
+function syncModeChrome(){
+  var ctl=document.querySelector(".boardctl");
+  if(ctl) ctl.style.display=inSandbox()?"none":"";
+  var clear=document.getElementById("clearBtn");
+  if(clear){
+    clear.textContent=inSandbox()?"Clear sandbox grid":"Clear selected board";
+    clear.title=inSandbox()
+      ?"Clear the sandbox build only — the bench circuit stays"
+      :"Clear the selected breadboard only — other boards on the bench stay";
+  }
+  if(typeof syncHeaderPower==="function") syncHeaderPower();
+}
+function setBenchMode(mode,announce){
+  if(mode!=="bench"&&mode!=="sandbox") return;
+  if(state.benchMode===mode) return;
+  if(typeof exitLesson==="function") exitLesson(false);
+  if(typeof exitChallenge==="function") exitChallenge(false);
+  stashCurrentCircuit();
+  state.benchMode=mode;
+  loadStoredCircuit(mode);
+  state.selectedId=null; state.selectedWireId=null;
+  state.pendingHole=null; state.armedWireEnd=null; state.placing=null;
+  if(state.mode==="place") state.mode="select";
+  boardLayerKey=""; benchBarSig="";
+  syncModeChrome();
+  if(typeof setMode==="function") setMode(state.mode);
+  if(typeof syncBoardControls==="function") syncBoardControls();
+  if(typeof refreshPalette==="function") refreshPalette();
+  if(mode==="sandbox"){ view.zoom=1; view.panX=0; view.panY=0; }
+  else if(typeof defaultViewForLayout==="function") defaultViewForLayout();
+  afterChange(true);
+  if(typeof applyView==="function") applyView();
+  if(announce) toast(mode==="sandbox"
+    ?"Sandbox — an infinite grid of tie points. Wire point to point, tap a wire's body to splice a branch into it, and rename tunnels to the same name to join nets across the grid. Your bench circuit is waiting untouched."
+    :"Back on the bench — movable breadboards, exactly as you left them. Your sandbox build is kept too.");
 }
 function boardById(id){
   return (state.boards||[]).filter(function(b){ return b.id===id; })[0]||null;
@@ -3888,9 +4118,8 @@ function boardOfHole(h){
   return boardById(h&&h.board)||firstBoard();
 }
 function benchWidth(){
-  ensureBoards();
-  var last=state.boards[state.boards.length-1];
-  return last.x+last.cols;
+  var bb=benchBounds();
+  return bb.maxX-bb.minX;
 }
 function benchMaxDepth(){
   ensureBoards();
@@ -3911,10 +4140,22 @@ function setActiveBoard(id){
   return b;
 }
 function boardAtPoint(bx,by){
+  if(inSandbox()) return null;
   ensureBoards();
   for(var i=0;i<state.boards.length;i++){
     var b=state.boards[i], L=layout(b.depth);
-    if(bx>=b.x-1.6&&bx<=b.x+b.cols+0.6&&by>=-2.2&&by<=L.maxY+1.4)
+    if(bx>=b.x-1.6&&bx<=b.x+b.cols+0.6&&by>=b.y-2.35&&by<=b.y+L.maxY+1.4)
+      return b;
+  }
+  return null;
+}
+/* the name strip above a slab is its drag handle */
+function boardGrabAt(bx,by){
+  if(inSandbox()) return null;
+  ensureBoards();
+  for(var i=0;i<state.boards.length;i++){
+    var b=state.boards[i];
+    if(bx>=b.x-1.45&&bx<=b.x+b.cols+0.45&&by>=b.y-2.45&&by<=b.y-1.05)
       return b;
   }
   return null;
@@ -4244,6 +4485,10 @@ function setLedColor(key,announce){
   if(announce) toast(LED_COLORS[key].name+" is the default LED colour — LEDs with their own colour keep it.");
 }
 function togglePower(){
+  if(inSandbox()){
+    toast("Sandbox has no bench rails to plug into — power comes from placed power sources, constants and switches, wired pin to pin. Bench power is unchanged.");
+    return;
+  }
   state.power=!state.power;
   afterChange(true);
   if(expertLastFried) return; /* the fry toast names the cause */
@@ -4438,10 +4683,12 @@ function setPinLabels(on,announce){
    are not stocked in this slice. */
 var EXPERT_KEY="crumbs.expert.v1";
 var EXPERT_LESSON_POINTS=30, EXPERT_TEMPLATE_POINTS=5, EXPERT_SHIP_MS=30000;
-var EXPERT_STARTER={switch:6,push:4,led:8,constant:8,clock:2,seg7:2,
+var EXPERT_STARTER={switch:6,push:4,led:8,constant:8,clock:2,tunnel:6,
+  charger:1,benchpsu:1,battery:2,mb102:1,seg7:2,
   hexdisp:2,decdisp:2,dip4:3,dip8:2,dff:3,timer555:2,"28C16":2,
   "bus-merge":4,"bus-split":4};
-var EXPERT_PRICE={switch:8,push:8,led:5,constant:5,clock:15,seg7:20,
+var EXPERT_PRICE={switch:8,push:8,led:5,constant:5,clock:15,tunnel:5,
+  charger:20,benchpsu:35,battery:12,mb102:18,seg7:20,
   hexdisp:20,decdisp:25,dip4:12,dip8:16,dff:18,timer555:15,
   "74LS173":30,"74LS245":35,"74LS161":35,"74LS283":35,"74LS189":40,
   "28C16":45,"bus-merge":12,"bus-split":12};
@@ -4489,7 +4736,7 @@ function expertBaseType(type){
 function expertPaletteTypes(){
   return Object.keys(DEFS).filter(function(t){
     var d=DEFS[t];
-    return !d.hidden&&["io","gate","bus","seq","chip","sub"].indexOf(d.cat)>=0;
+    return !d.hidden&&["io","power","gate","bus","seq","chip","sub"].indexOf(d.cat)>=0;
   });
 }
 function expertStarterFor(type){
@@ -5044,6 +5291,8 @@ function layout(depth){
           railBottomMinus:bottomOuter+2,railBottomPlus:bottomOuter+3,maxY:bottomOuter+3};
 }
 function holeXY(h){
+  /* sandbox tie point: c/off ARE the grid coordinates */
+  if(h.zone==="grid") return {x:h.c,y:h.off};
   var b=boardOfHole(h), L=layout(b.depth);
   switch(h.zone){
     case "railTopPlus": return {x:b.x+h.c,y:b.y};
@@ -5055,6 +5304,9 @@ function holeXY(h){
   }
 }
 function holeNetId(h){
+  /* sandbox: each tie point is its own net until a wire, a
+     splice or a tunnel joins it to another */
+  if(h.zone==="grid") return "G:"+h.c+":"+h.off;
   /* nets are per-board: board 2's top strip 5 is not board 1's.
      Only a wire joins nets across boards. */
   var bid=(h&&h.board!=null)?h.board:firstBoard().id;
@@ -5105,6 +5357,8 @@ function holeFromXY(x,y,board){
   return {c:c,zone:r.zone,off:r.off,board:board.id};
 }
 function compCenterY(type,dy,depth){
+  /* sandbox: dy is the part's grid row, centre on the row */
+  if(inSandbox()) return dy||0;
   var L=layout(depth);
   /* A single-hole tie cap sits IN its hole, so its centre is a hole
      row (an integer), half a unit below the spine-centred dy grid
@@ -5117,6 +5371,14 @@ function pinLocalY(type,pin,rot){
   return rot===180?-y:y;
 }
 function pinBoardXY(comp,pin){
+  if(inSandbox()&&!comp._depthOverride){
+    var d0=DEFS[comp.type];
+    if(d0.singleHole) return {x:comp.anchor,y:comp.dy||0};
+    var off0=comp.rot===180?(d0.width-1-pin.off):pin.off;
+    var side0=pin.side==="top"?-2:2;
+    if(comp.rot===180) side0=-side0;
+    return {x:comp.anchor+off0,y:(comp.dy||0)+side0};
+  }
   var d=DEFS[comp.type], b=boardOfComp(comp);
   var cy=compCenterY(comp.type,comp.dy||0,comp._depthOverride||b.depth);
   var localX=pin.off-(d.width-1)/2;
@@ -5125,6 +5387,10 @@ function pinBoardXY(comp,pin){
           y:b.y+cy+pinLocalY(comp.type,pin,comp.rot)};
 }
 function pinHole(comp,pin){
+  if(inSandbox()&&!comp._depthOverride){
+    var xy0=pinBoardXY(comp,pin);
+    return {c:xy0.x,zone:"grid",off:xy0.y,board:0};
+  }
   /* A pin's hole only moves when the part or the board does.
      Memoized on the component (runtime _-field, stripped from
      snapshots) — the settle loop asks this for every pin of
@@ -5178,6 +5444,8 @@ function nearestDy(type,rot,targetDy,depth){
   },list[0]);
 }
 function placementName(comp){
+  if(inSandbox())
+    return "on the tie-point grid at ("+comp.anchor+", "+(comp.dy||0)+")";
   var dy=comp.dy||0;
   if(DEFS[comp.type].singleHole)
     return dy<0?"in a top strip hole":dy>0?"in a bottom strip hole":"on the centre spine";
@@ -5212,6 +5480,16 @@ function simulate(){
     while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; } return x; }
   function union(a,b){ a=find(a); b=find(b); if(a!==b) parent[b]=a; }
   state.wires.forEach(function(w){ union(holeNetId(w.a),holeNetId(w.b)); });
+  /* tunnels: same name, same net — the join is the label */
+  var tunnelNets={};
+  state.components.forEach(function(comp){
+    if(comp.type!=="tunnel") return;
+    var key=String(comp.label||"").trim().toLowerCase();
+    if(!key) return;
+    var net=holeNetId(pinHole(comp,DEFS.tunnel.pins[0]));
+    if(tunnelNets[key]) union(tunnelNets[key],net);
+    else tunnelNets[key]=net;
+  });
   sim.rootOf=function(netId){ return find(netId); };
 
   var drivers={}; /* key -> {net,value} */
@@ -5261,10 +5539,12 @@ function simulate(){
     bumpDriver(net,value,1);
     return true;
   }
-  if(state.power){
+  if(state.power&&!inSandbox()){
     /* the charger feeds the FIRST board only. Other boards get
        power exactly the way they would on the bench: jumper
-       wires the user runs from a live rail to theirs. */
+       wires the user runs from a live rail to theirs — or a
+       placed power source wired to their own rails. Sandbox has
+       no rails at all: power is wired pin to pin. */
     var fb=firstBoard();
     setDriver("rail+top",fb.id+":railTopPlus","1");
     setDriver("rail-top",fb.id+":railTopMinus","0");
@@ -5408,9 +5688,9 @@ function simulate(){
     if(comp.type==="seg7"){
       var comV=sim.pinValue[comp.id].COM;
       if(comV==="Z")
-        sim.warnings.push(comp.label+" COM is floating — wire it to the blue − rail or no segment can light.");
+        sim.warnings.push(comp.label+" COM is floating — wire it to "+(inSandbox()?"GND (0)":"the blue − rail")+" or no segment can light.");
       else if(comV==="1")
-        sim.warnings.push(comp.label+" COM is high — a common-cathode display needs COM at 0 (the blue − rail); high keeps it dark.");
+        sim.warnings.push(comp.label+" COM is high — a common-cathode display needs COM at 0"+(inSandbox()?"":" (the blue − rail)")+"; high keeps it dark.");
     }
     if(comp.type==="hexdisp"){
       var hexFloat=["D0","D1","D2","D3"].filter(function(nm){
@@ -5426,14 +5706,17 @@ function simulate(){
         sim.warnings.push(comp.label+" input"+(decFloat.length>1?"s ":" ")+
           decFloat.join(", ")+" floating — the display shows ? until every bit is driven.");
     }
-    if(d.needsPower && (comp.dy||0)!==0){
+    if(d.needsPower && !inSandbox() && (comp.dy||0)!==0){
       sim.warnings.push(comp.label+" ("+d.label+") is sitting in one strip field — its opposite pins share strips and short together, just like a real DIP off the centre channel. Drag it back to the spine to use it.");
     }
-    if(d.needsPower && !comp._powered && state.power && !comp.fried){
-      sim.warnings.push(comp.label+" ("+d.label+") has no power — wire VCC to the red + rail and GND to the blue − rail."+
-        (state.boards.length>1&&boardOfComp(comp).id!==firstBoard().id
-          ?" Its board ("+boardOfComp(comp).name+") also needs + and − jumpers from a powered board's rails.":"")+
-        (comp._reversed?" It looks reversed, too.":""));
+    if(d.needsPower && !comp._powered && (inSandbox()||state.power) && !comp.fried){
+      sim.warnings.push(inSandbox()
+        ?comp.label+" ("+d.label+") has no power — wire VCC to a power source's PWR pin (or a Constant 1) and GND to its GND pin (or a Constant 0). Sandbox has no rails; power is wired pin to pin."+
+          (comp._reversed?" It looks reversed, too.":"")
+        :comp.label+" ("+d.label+") has no power — wire VCC to the red + rail and GND to the blue − rail."+
+          (state.boards.length>1&&boardOfComp(comp).id!==firstBoard().id
+            ?" Its board ("+boardOfComp(comp).name+") also needs + and − jumpers from a powered board's rails, or its own power source from the palette wired PWR→+ rail, GND→− rail.":"")+
+          (comp._reversed?" It looks reversed, too.":""));
     }
     /* floating-input warnings, aggregated per part; unused chip gates
        (output wired to nothing) don't nag */
@@ -5552,7 +5835,7 @@ function simulate(){
     sim.warnings.push("A net has 0 and 1 drivers fighting (X) — check for two outputs wired together.");
   });
   if(oscillating) sim.warnings.push("The circuit never settled in 60 passes — something is oscillating (a NOT wired to itself will do that).");
-  if(state.power&&state.boards.length>1){
+  if(!inSandbox()&&state.power&&state.boards.length>1){
     state.boards.slice(1).forEach(function(b){
       var hasParts=state.components.some(function(c){
         return (c.boardId||firstBoard().id)===b.id; });
@@ -5560,11 +5843,12 @@ function simulate(){
       var ps=boardPowerState(b);
       if(ps.key!=="powered")
         sim.warnings.push(b.name+" is "+ps.label+" — the charger feeds "+
-          firstBoard().name+" only. Run jumper wires rail-to-rail: "+
-          "+ rail to + rail and − rail to − rail, like the bench.");
+          firstBoard().name+" only. Run jumper wires rail-to-rail "+
+          "(+ to +, − to −), or place a power source on "+b.name+
+          " and wire PWR→+ rail, GND→− rail.");
     });
   }
-  if(!state.power) sim.warnings.unshift(state.powerSkin==="ducttape"
+  if(!inSandbox()&&!state.power) sim.warnings.unshift(state.powerSkin==="ducttape"
     ?"Board power is off — the duct tape fell off, the splice is bare and the leads dangle clear of the rails, so they float. Tap the charger at the left edge to re-tape it."
     :"Board power is off — the leads are lifted and the rails float. Tap the power source at the left edge to plug back in.");
   /* de-dupe warnings, cap list */
@@ -5574,20 +5858,50 @@ function simulate(){
 /* ---------- circuit mutation helpers ---------- */
 function snapshot(){
   ensureBoards();
-  return JSON.stringify({cols:state.cols,depth:state.depth,
-    boards:state.boards.map(function(b){
-      return {id:b.id,name:b.name,cols:b.cols,depth:b.depth}; }),
-    activeBoardId:state.activeBoardId,boardSeq:state.boardSeq,
-    components:state.components,
-    wires:state.wires,counters:state.counters,customDefs:state.customDefs,customSeq:state.customSeq,
+  /* The bench circuit always serializes at top level, so older
+     readers (and tryRestoreJSON's shape check) keep working;
+     the sandbox circuit and the mode on stage ride alongside.
+     Whichever circuit is off stage comes from its store. */
+  var bench=inSandbox()?(state.benchStore||{
+      boards:state.boards,activeBoardId:state.activeBoardId,
+      boardSeq:state.boardSeq,cols:state.cols,depth:state.depth,
+      components:[],wires:[],counters:{},wireSeq:0,power:state.power,
+      circuitName:"Custom circuit",circuitSub:"",exampleDesc:""})
+    :{boards:state.boards,activeBoardId:state.activeBoardId,
+      boardSeq:state.boardSeq,cols:state.cols,depth:state.depth,
+      components:state.components,wires:state.wires,
+      counters:state.counters,wireSeq:state.wireSeq,power:state.power,
+      circuitName:state.circuitName,circuitSub:state.circuitSub,
+      exampleDesc:state.exampleDesc};
+  var sand=inSandbox()
+    ?{components:state.components,wires:state.wires,
+      counters:state.counters,wireSeq:state.wireSeq,
+      circuitName:state.circuitName,circuitSub:state.circuitSub,
+      exampleDesc:state.exampleDesc}
+    :(state.sandboxStore||emptySandboxStore());
+  return JSON.stringify({cols:bench.cols,depth:bench.depth,
+    boards:(bench.boards||[]).map(function(b){
+      return {id:b.id,name:b.name,cols:b.cols,depth:b.depth,
+        gx:isFinite(b.gx)?Math.round(b.gx):0,
+        gy:isFinite(b.gy)?Math.round(b.gy):0}; }),
+    activeBoardId:bench.activeBoardId,boardSeq:bench.boardSeq,
+    components:bench.components,
+    wires:bench.wires,counters:bench.counters,wireSeq:bench.wireSeq,
+    customDefs:state.customDefs,customSeq:state.customSeq,
     subEdits:state.subEdits,subNames:state.subNames,nextId:nextId,wireStyle:state.wireStyle,
     palette:state.palette,boardColor:state.boardColor,
-    power:state.power,powerSkin:state.powerSkin,ledColor:state.ledColor,
+    power:bench.power,powerSkin:state.powerSkin,ledColor:state.ledColor,
     pinLabels:state.pinLabels,boardLayout:state.boardLayout,
     paletteSections:state.paletteSections,
     clockRate:state.clockRate,clockPaused:state.clockPaused,
     gateInputChoice:state.gateInputChoice,busWidthChoice:state.busWidthChoice,panel:panel,
-    circuitName:state.circuitName,circuitSub:state.circuitSub});
+    circuitName:bench.circuitName,circuitSub:bench.circuitSub,
+    exampleDesc:bench.exampleDesc||"",
+    benchMode:state.benchMode,
+    sandbox:{components:sand.components,wires:sand.wires,
+      counters:sand.counters,wireSeq:sand.wireSeq,
+      circuitName:sand.circuitName,circuitSub:sand.circuitSub,
+      exampleDesc:sand.exampleDesc||""}});
 }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>60) undoStack.shift(); syncUndoBtn(); }
 function restore(json){
@@ -5608,12 +5922,14 @@ function restore(json){
         name:String((b&&b.name)||("Board "+(i+1))).slice(0,40),
         cols:Math.max(8,Math.min(400,Math.round(b&&b.cols)||22)),
         depth:Math.max(3,Math.min(8,Math.round(b&&b.depth)||5)),
-        x:0,y:0};
+        x:0,y:0,
+        gx:(b&&isFinite(b.gx))?Math.max(-600,Math.min(1200,Math.round(b.gx))):undefined,
+        gy:(b&&isFinite(b.gy))?Math.max(-600,Math.min(1200,Math.round(b.gy))):undefined};
     });
   }else{
     state.boards=[{id:1,name:"Board 1",
       cols:Math.max(8,Math.min(400,Math.round(s.cols)||22)),
-      depth:Math.max(3,Math.min(8,Math.round(s.depth)||5)),x:0,y:0}];
+      depth:Math.max(3,Math.min(8,Math.round(s.depth)||5)),x:0,y:0,gx:0,gy:0}];
   }
   layoutBoards();
   state.boardSeq=Math.max(
@@ -5623,6 +5939,7 @@ function restore(json){
     ?s.activeBoardId:state.boards[0].id;
   state.cols=activeBoard().cols; state.depth=activeBoard().depth;
   state.counters=s.counters||{}; state.customDefs=s.customDefs||[]; state.customSeq=s.customSeq; nextId=s.nextId;
+  state.wireSeq=isFinite(s.wireSeq)?Math.round(s.wireSeq):state.wires.length;
   state.subEdits=s.subEdits||{}; state.subNames=s.subNames||{};
   /* Migrate pre-tie-cap constants: Constant 0 / Constant 1 were
      two-column parts whose OUT pin sat at anchor+1. The tie cap
@@ -5711,6 +6028,7 @@ function restore(json){
     c.anchor=Math.max(0,Math.min(boardById(c.boardId).cols-1,Math.round(c.anchor)));
     c.label=String(c.label||DEFS[c.type].label).slice(0,40);
     if(!c.state||typeof c.state!=="object") c.state={on:false,pressed:false};
+    if(DEFS[c.type].defaultOn&&typeof c.state.on!=="boolean") c.state.on=true;
     /* runtime caches (_powered, timer deadlines…) are recomputed,
        never trusted from a snapshot */
     Object.keys(c).forEach(function(k){ if(k.charAt(0)==="_") delete c[k]; });
@@ -5928,6 +6246,79 @@ function restore(json){
     :(state.components.length?"Custom circuit":"Blank board");
   state.circuitSub=(typeof s.circuitSub==="string")
     ?s.circuitSub.slice(0,120):"";
+  state.exampleDesc=(typeof s.exampleDesc==="string")
+    ?s.exampleDesc.slice(0,600):state.exampleDesc;
+  /* sandbox circuit + mode: an older save has neither and
+     migrates to bench mode with an empty sandbox waiting. The
+     sandbox payload is untrusted like the rest: parts must be
+     real types on integer grid spots, wires must land on grid
+     tie points, colours must be plain hex. */
+  var sandStore=emptySandboxStore();
+  if(s.sandbox&&typeof s.sandbox==="object"){
+    var sb=s.sandbox;
+    sandStore.components=(Array.isArray(sb.components)?sb.components:[])
+      .filter(function(c){
+        return c&&DEFS[c.type]&&DEFS[c.type].cat!=="template"&&
+          DEFS[c.type].cat!=="busboard"&&isFinite(c.anchor);
+      });
+    sandStore.components.forEach(function(c){
+      normalizeGateOption(c); normalizeBusOption(c);
+      c.boardId=0;
+      c.anchor=Math.max(-600,Math.min(600,Math.round(c.anchor)));
+      c.dy=Math.max(-600,Math.min(600,Math.round(c.dy)||0));
+      c.rot=c.rot===180?180:0;
+      c.label=String(c.label||DEFS[c.type].label).slice(0,40);
+      if(!c.state||typeof c.state!=="object") c.state={on:false,pressed:false};
+      if(DEFS[c.type].defaultOn&&typeof c.state.on!=="boolean") c.state.on=true;
+      if(c.ledColor&&!LED_COLORS[c.ledColor]) delete c.ledColor;
+      Object.keys(c).forEach(function(k){ if(k.charAt(0)==="_") delete c[k]; });
+      if(isFinite(c.id)&&c.id>=nextId) nextId=Math.round(c.id)+1;
+    });
+    sandStore.wires=(Array.isArray(sb.wires)?sb.wires:[])
+      .filter(function(w){
+        return w&&w.a&&w.b&&w.a.zone==="grid"&&w.b.zone==="grid"&&
+          isFinite(w.a.c)&&isFinite(w.b.c)&&
+          isFinite(w.a.off)&&isFinite(w.b.off);
+      });
+    sandStore.wires.forEach(function(w,i){
+      [w.a,w.b].forEach(function(h){
+        h.c=Math.max(-600,Math.min(600,Math.round(h.c)));
+        h.off=Math.max(-600,Math.min(600,Math.round(h.off)));
+        h.board=0;
+      });
+      if(!/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(w.color||""))
+        w.color=WIRE_COLORS[i%WIRE_COLORS.length];
+      if(isFinite(w.id)&&w.id>=nextId) nextId=Math.round(w.id)+1;
+    });
+    if(sb.counters&&typeof sb.counters==="object") sandStore.counters=sb.counters;
+    sandStore.wireSeq=isFinite(sb.wireSeq)?Math.round(sb.wireSeq)
+      :sandStore.wires.length;
+    if(typeof sb.circuitName==="string"&&sb.circuitName.trim())
+      sandStore.circuitName=sb.circuitName.slice(0,80);
+    if(typeof sb.circuitSub==="string")
+      sandStore.circuitSub=sb.circuitSub.slice(0,120);
+    if(typeof sb.exampleDesc==="string")
+      sandStore.exampleDesc=sb.exampleDesc.slice(0,600);
+  }
+  state.sandboxStore=sandStore;
+  state.benchMode=s.benchMode==="sandbox"?"sandbox":"bench";
+  if(state.benchMode==="sandbox"){
+    /* bench circuit (just restored above) goes to its store;
+       the sandbox circuit takes the stage */
+    state.benchStore={boards:state.boards,
+      activeBoardId:state.activeBoardId,boardSeq:state.boardSeq,
+      cols:state.cols,depth:state.depth,
+      components:state.components,wires:state.wires,
+      counters:state.counters,wireSeq:state.wireSeq,
+      power:state.power,circuitName:state.circuitName,
+      circuitSub:state.circuitSub,exampleDesc:state.exampleDesc};
+    loadStoredCircuit("sandbox");
+    view.zoom=1; view.panX=0; view.panY=0;
+  }else{
+    state.benchStore=null;
+  }
+  benchBarSig="";
+  if(typeof syncModeChrome==="function") syncModeChrome();
   applyLook();
   state.selectedId=null; state.selectedWireId=null; state.pendingHole=null; state.armedWireEnd=null;
   boardLayerKey="";
@@ -5958,7 +6349,9 @@ var AUTOSAVE_KEY="crumbs.autosave.v1";
 var autosaveReady=false, autosaveTimer=null, lastAutosave="";
 function cleanSnapshotJSON(){
   var s=JSON.parse(snapshot());
-  (s.components||[]).forEach(function(c){
+  var allComps=(s.components||[]).concat(
+    (s.sandbox&&s.sandbox.components)||[]);
+  allComps.forEach(function(c){
     Object.keys(c).forEach(function(k){ if(k.charAt(0)==="_") delete c[k]; });
     if(c.state&&(c.type==="clock"||c.type==="push")){
       c.state.on=false; c.state.pressed=false;
@@ -6120,10 +6513,11 @@ function addComponent(type,anchor,opts){
   var d=DEFS[type];
   state.counters[d.prefix]=(state.counters[d.prefix]||0)+1;
   var comp={id:uid(),type:type,anchor:anchor,dy:opts.dy||0,rot:opts.rot||0,
-    boardId:boardById(opts.boardId)?opts.boardId:activeBoard().id,
+    boardId:inSandbox()?0:(boardById(opts.boardId)?opts.boardId:activeBoard().id),
     label:opts.label||(d.prefix+state.counters[d.prefix]),
     state:opts.state?cloneJSON(opts.state)
-      :{on:!!opts.on,pressed:false,nodes:null}};
+      :{on:opts.on!==undefined?!!opts.on:!!d.defaultOn,
+        pressed:false,nodes:null}};
   if(opts.ledColor&&LED_COLORS[opts.ledColor]) comp.ledColor=opts.ledColor;
   normalizeGateOption(comp); normalizeBusOption(comp);
   state.components.push(comp);
@@ -6131,14 +6525,21 @@ function addComponent(type,anchor,opts){
 }
 function addWire(a,b,color){
   [a,b].forEach(function(h){
+    if(h.zone==="grid"){ h.board=0; return; }
     if(!boardById(h.board)) h.board=activeBoard().id;
   });
   var w={id:uid(),a:a,b:b,color:color||WIRE_COLORS[state.wireSeq++%WIRE_COLORS.length]};
   state.wires.push(w); return w;
 }
 function footprintFor(type,anchor,dy,boardId){
-  var d=DEFS[type], b=boardById(boardId)||activeBoard();
-  var cy=compCenterY(type,dy||0,b.depth), h=bodyHeight(type);
+  var d=DEFS[type], h=bodyHeight(type);
+  if(inSandbox()){
+    var cy0=dy||0;
+    return {x0:anchor-0.45,x1:anchor+d.width-1+0.45,
+            y0:cy0-h/2,y1:cy0+h/2};
+  }
+  var b=boardById(boardId)||activeBoard();
+  var cy=compCenterY(type,dy||0,b.depth);
   return {x0:b.x+anchor-0.45,x1:b.x+anchor+d.width-1+0.45,
           y0:b.y+cy-h/2,y1:b.y+cy+h/2};
 }
@@ -6146,6 +6547,13 @@ function rectsOverlap(a,b){
   return a.x0<b.x1-0.05&&b.x0<a.x1-0.05&&a.y0<b.y1-0.05&&b.y0<a.y1-0.05;
 }
 function overlaps(anchor,width,ignoreId,dy,type,boardId){
+  if(inSandbox()){
+    var fp0=type?footprintFor(type,anchor,dy||0,0)
+      :{x0:anchor-0.45,x1:anchor+width-1+0.45,y0:-99,y1:99};
+    return state.components.some(function(c){
+      return c.id!==ignoreId&&rectsOverlap(fp0,compFootprint(c));
+    });
+  }
   var b=boardById(boardId)||activeBoard();
   var fp=type?footprintFor(type,anchor,dy||0,b.id)
     :{x0:b.x+anchor-0.45,x1:b.x+anchor+width-1+0.45,y0:-99,y1:99};
@@ -6156,6 +6564,10 @@ function overlaps(anchor,width,ignoreId,dy,type,boardId){
   });
 }
 function canPlace(type,anchor,ignoreId,dy,rot,boardId){
+  if(inSandbox()){
+    if(Math.abs(anchor)>600||Math.abs(dy||0)>600) return false;
+    return !overlaps(anchor,DEFS[type].width,ignoreId,dy||0,type,0);
+  }
   var w=DEFS[type].width, b=boardById(boardId)||activeBoard();
   dy=dy||0; rot=rot||0;
   if(anchor<0||anchor+w>b.cols) return false;
@@ -6163,6 +6575,16 @@ function canPlace(type,anchor,ignoreId,dy,rot,boardId){
   return !overlaps(anchor,w,ignoreId,dy,type,b.id);
 }
 function firstFreeSlot(type,rot,boardId){
+  if(inSandbox()){
+    for(var ring=0;ring<40;ring++){
+      var rows=ring===0?[0]:[ring*4,-ring*4];
+      for(var ri=0;ri<rows.length;ri++)
+        for(var a=-12;a<60;a++)
+          if(canPlace(type,a,null,rows[ri],rot||0,0))
+            return {anchor:a,dy:rows[ri],boardId:0};
+    }
+    return null;
+  }
   var b=boardById(boardId)||activeBoard();
   var dys=validDys(type,rot||0,b.depth).slice().sort(function(a,b2){
     return Math.abs(a)-Math.abs(b2)||a-b2; });
@@ -6193,13 +6615,37 @@ function compById(id){ return state.components.filter(function(c){return c.id===
    exactly, and routing (boardRoutes) re-routes live on every step
    because its cache key already includes endpoints and bodies. */
 function holeKey(h){
+  if(h.zone==="grid") return "grid|"+h.c+"|"+h.off;
   return (h.board==null?firstBoard().id:h.board)+"|"+h.c+"|"+h.zone+"|"+h.off;
 }
 function cloneHole(h){
+  if(h.zone==="grid") return {c:h.c,zone:"grid",off:h.off,board:0};
   return {c:h.c,zone:h.zone,off:h.off,
     board:(h.board==null?firstBoard().id:h.board)};
 }
 function attachedWireEnds(comp){
+  if(inSandbox()){
+    var pinPts=DEFS[comp.type].pins.map(function(p){
+      return {pin:p,hole:pinHole(comp,p)};
+    });
+    var ends0=[];
+    state.wires.forEach(function(w){
+      ["a","b"].forEach(function(end){
+        var h=w[end];
+        if(h.zone!=="grid") return;
+        for(var i=0;i<pinPts.length;i++){
+          if(pinPts[i].hole.c===h.c&&pinPts[i].hole.off===h.off){
+            var otherEnd=end==="a"?"b":"a";
+            ends0.push({wire:w,end:end,pin:pinPts[i].pin,
+              from:cloneHole(h),pinFrom:cloneHole(pinPts[i].hole),
+              otherEnd:otherEnd,otherFrom:cloneHole(w[otherEnd])});
+            break;
+          }
+        }
+      });
+    });
+    return ends0;
+  }
   var strips=DEFS[comp.type].pins.map(function(p){
     return {pin:p,hole:pinHole(comp,p)};
   });
@@ -6223,6 +6669,20 @@ function attachedWireEnds(comp){
   return ends;
 }
 function planWireFollow(comp,attached,place){
+  if(inSandbox()){
+    var type0=place.type||comp.type, moves0=[];
+    attached.forEach(function(a){
+      var pin=null;
+      DEFS[type0].pins.forEach(function(p){
+        if(p.name===a.pin.name) pin=p;
+      });
+      if(!pin) return; /* pin dropped: its wire stays put */
+      var to=pinHole({type:type0,anchor:place.anchor,dy:place.dy||0,
+        rot:place.rot||0,boardId:0},pin);
+      moves0.push({wire:a.wire,end:a.end,to:to});
+    });
+    return {ok:true,moves:moves0};
+  }
   /* place: {type?,anchor,dy,rot} the part is moving to; attached was
      captured at its old placement. Returns {ok,moves}; ok is false
      when a following plug has no free hole in its pin's new strip. */
@@ -6332,7 +6792,7 @@ function applyWireFollow(plan){
 /* ---------- examples ---------- */
 function clearCircuit(cols,depth){
   lastDrivers={};
-  state.boards=[{id:1,name:"Board 1",cols:cols,depth:depth,x:0,y:0}];
+  state.boards=[{id:1,name:"Board 1",cols:cols,depth:depth,x:0,y:0,gx:0,gy:0}];
   state.activeBoardId=1; state.boardSeq=1;
   boardLayerKey="";
   state.cols=cols; state.depth=depth;
@@ -7141,6 +7601,10 @@ function loadExample(key,recordUndo,opts){
   opts=opts||{};
   var target=opts.target||"selected"; /* selected | new | replace */
   if(recordUndo) pushUndo();
+  /* templates are bench circuits: loading one from the sandbox
+     swaps back to the bench (the sandbox build is kept, and the
+     undo snapshot above carries both circuits and the mode) */
+  if(inSandbox()) setBenchMode("bench",false);
   var award=recordUndo?expertTemplateAward(key):0;
   var spec0=(typeof TEMPLATE_BOARDS!=="undefined")
     ?TEMPLATE_BOARDS.filter(function(t){ return t[0]===key; })[0]:null;
@@ -7153,7 +7617,9 @@ function loadExample(key,recordUndo,opts){
     clearCircuit(ex.cols,ex.depth);
     state.boards[0].name=tplName;
   }else if(target==="new"){
-    var nb={id:++state.boardSeq,name:tplName,cols:ex.cols,depth:ex.depth,x:0,y:0};
+    var spot=findBoardSpot(ex.cols,ex.depth,activeBoard());
+    var nb={id:++state.boardSeq,name:tplName,cols:ex.cols,depth:ex.depth,
+      x:spot.gx,y:spot.gy,gx:spot.gx,gy:spot.gy};
     var idx=state.boards.indexOf(activeBoard());
     state.boards.splice(idx+1,0,nb);
     layoutBoards();
@@ -7172,6 +7638,7 @@ function loadExample(key,recordUndo,opts){
       return boardOfHole(w.a).id!==b.id&&boardOfHole(w.b).id!==b.id; });
     b.cols=ex.cols; b.depth=ex.depth; b.name=tplName;
     layoutBoards();
+    resolveBoardOverlap(b);
     setActiveBoard(b.id);
     state.selectedId=null; state.selectedWireId=null;
     state.pendingHole=null; state.armedWireEnd=null;
@@ -7257,9 +7724,10 @@ function captureTemplateCircuit(key){
     pendingHole:state.pendingHole,armedWireEnd:state.armedWireEnd,
     circuitName:state.circuitName,circuitSub:state.circuitSub,
     boards:state.boards,activeBoardId:state.activeBoardId,
-    boardSeq:state.boardSeq,
+    boardSeq:state.boardSeq,benchMode:state.benchMode,
     nextId:nextId,lastDrivers:lastDrivers};
   try{
+    state.benchMode="bench"; /* templates build with bench geometry */
     clearCircuit(ex.cols,ex.depth);
     ex.build();
     return {cols:ex.cols,depth:ex.depth,
@@ -7276,6 +7744,7 @@ function captureTemplateCircuit(key){
     state.pendingHole=saved.pendingHole;
     state.armedWireEnd=saved.armedWireEnd;
     state.circuitName=saved.circuitName; state.circuitSub=saved.circuitSub;
+    state.benchMode=saved.benchMode;
     nextId=saved.nextId; lastDrivers=saved.lastDrivers;
   }
 }
@@ -8151,6 +8620,7 @@ function startLesson(id){
   if(!lesson) return;
   if(typeof exitChallenge==="function") exitChallenge(false);
   pushUndo();
+  if(inSandbox()) setBenchMode("bench",false); /* lessons are bench builds */
   lessonProgress.active=id;
   lessonProgress.collapsed=false;
   lessonSave();
@@ -8185,6 +8655,7 @@ function exitLesson(announce){
   if(announce) toast("Lesson closed — the board is yours. Progress is kept.");
 }
 function lessonAfterChange(){
+  if(inSandbox()) return; /* lessons live on the bench */
   var id=lessonProgress.active;
   if(!id||!lessonById(id)){
     if(lessonLastResult){ lessonLastResult=null; renderLessons(true); }
@@ -8772,6 +9243,7 @@ function startChallenge(id){
   if(!ch) return;
   exitLesson(false);
   pushUndo();
+  if(inSandbox()) setBenchMode("bench",false); /* challenges are bench builds */
   clearCircuit(ch.cols,5);
   if(ch.build) ch.build();
   else{
@@ -8814,6 +9286,7 @@ function exitChallenge(announce){
     ". The board stays as you built it; palette is back to normal.");
 }
 function challengeAfterChange(){
+  if(inSandbox()) return; /* challenges live on the bench */
   if(!challengeRun){
     renderChallenges(false);
     return;
@@ -9346,6 +9819,7 @@ function copyGhostLink(id){
 
 /* ---------- board resizing ---------- */
 function resizeBoard(cols,depth,announce){
+  if(inSandbox()) return; /* the grid has no size to set */
   /* resizes the SELECTED board; other boards, their parts and
      wires between them are untouched. A cross-board wire whose
      end falls off the resized board is dropped and counted. */
@@ -9353,6 +9827,7 @@ function resizeBoard(cols,depth,announce){
   var board=activeBoard();
   board.cols=cols; board.depth=depth;
   layoutBoards();
+  var slid=resolveBoardOverlap(board);
   state.cols=cols; state.depth=depth;
   boardLayerKey="";
   var others=state.components.filter(function(c){
@@ -9399,8 +9874,8 @@ function resizeBoard(cols,depth,announce){
   });
   droppedWires=before-state.wires.length;
   if(state.selectedId && !compById(state.selectedId)) state.selectedId=null;
-  if(announce&&(removed||droppedWires))
-    toast(board.name+" resized to "+cols+"×"+depth+" — "+(removed?removed+" part(s) removed ":"")+(droppedWires?droppedWires+" wire(s) dropped":""));
+  if(announce&&(removed||droppedWires||slid))
+    toast(board.name+" resized to "+cols+"×"+depth+" — "+(removed?removed+" part(s) removed ":"")+(droppedWires?droppedWires+" wire(s) dropped ":"")+(slid?"it slid to the nearest free spot so boards don't overlap":""));
   afterChange(false);
   fitView();
 }
@@ -9434,10 +9909,31 @@ function powerCompact(){
      the wall block stays on stage at every width */
   return !!(svgEl&&svgEl.clientWidth&&svgEl.clientWidth<600);
 }
+function sandboxBoundsUnits(){
+  /* fit = the build itself, padded, with a minimum window so an
+     empty grid still frames the origin */
+  var minX=-14,minY=-8,maxX=14,maxY=8;
+  state.components.forEach(function(c){
+    var f=compFootprint(c);
+    minX=Math.min(minX,f.x0-2); maxX=Math.max(maxX,f.x1+2);
+    minY=Math.min(minY,f.y0-2); maxY=Math.max(maxY,f.y1+2);
+  });
+  state.wires.forEach(function(w){
+    [w.a,w.b].forEach(function(h){
+      minX=Math.min(minX,h.c-2); maxX=Math.max(maxX,h.c+2);
+      minY=Math.min(minY,h.off-2); maxY=Math.max(maxY,h.off+2);
+    });
+  });
+  return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
+}
 function boardBoundsUnits(){
-  var L=layout(benchMaxDepth());
-  return {minX:powerCompact()?-3.55:-5.25,minY:-2.6,
-          maxX:benchWidth()+0.65,maxY:L.maxY+1.5};
+  if(inSandbox()) return sandboxBoundsUnits();
+  var bb=benchBounds(), fb=firstBoard();
+  /* the charger graphic hangs off the first board's left edge,
+     wherever that board now sits */
+  return {minX:Math.min(bb.minX-1.95,fb.x-(powerCompact()?3.55:5.25)),
+          minY:bb.minY-2.85,
+          maxX:bb.maxX+0.95,maxY:bb.maxY+1.75};
 }
 /* The viewBox always matches the stage's own aspect, so the
    board fills the window instead of letterboxing inside it.
@@ -9455,11 +9951,12 @@ function fitSpanUnits(){
   return Math.max(b.maxX-b.minX,(b.maxY-b.minY)*stageAspect());
 }
 function clampZoom(z){
-  /* never narrower than an 8-unit window, never wider than a
-     little past fit */
-  var maxZ=Math.max(3.5,fitSpanUnits()/8);
+  /* wide both ways: out to an eighth of fit (the whole bench
+     layout, or a sandbox build, from across the room), in to a
+     ~3-unit window (one tie point, big enough to thread) */
+  var maxZ=Math.max(6,fitSpanUnits()/3.2);
   if(!isFinite(z)||z<=0) z=1;
-  return Math.max(0.85,Math.min(maxZ,z));
+  return Math.max(0.12,Math.min(maxZ,z));
 }
 function applyView(){
   var b=boardBoundsUnits(), w=b.maxX-b.minX, h=b.maxY-b.minY;
@@ -9473,9 +9970,18 @@ function applyView(){
   if(!isFinite(view.panX)) view.panX=0;
   if(!isFinite(view.panY)) view.panY=0;
   var vw=fitSpanUnits()/view.zoom, vh=vw/stageAspect();
-  var maxPanX=Math.max(0,(w-vw)/2), maxPanY=Math.max(0,(h-vh)/2);
-  view.panX=Math.max(-maxPanX,Math.min(maxPanX,view.panX));
-  view.panY=Math.max(-maxPanY,Math.min(maxPanY,view.panY));
+  if(inSandbox()){
+    /* infinite grid: pan anywhere, the tie points follow */
+    view.panX=Math.max(-900,Math.min(900,view.panX));
+    view.panY=Math.max(-900,Math.min(900,view.panY));
+  }else{
+    /* overscroll margin past the bench edges, but the boards
+       can never be thrown off the stage entirely */
+    var maxPanX=Math.max(0,(w-vw)/2)+vw*0.38;
+    var maxPanY=Math.max(0,(h-vh)/2)+vh*0.38;
+    view.panX=Math.max(-maxPanX,Math.min(maxPanX,view.panX));
+    view.panY=Math.max(-maxPanY,Math.min(maxPanY,view.panY));
+  }
   var cx=(b.minX+b.maxX)/2+view.panX, cy=(b.minY+b.maxY)/2+view.panY;
   view.vw=vw; view.vh=vh; view.cx=cx; view.cy=cy;
   svgEl.setAttribute("viewBox",(cx-vw/2)+" "+(cy-vh/2)+" "+vw+" "+vh);
@@ -9528,6 +10034,7 @@ document.querySelectorAll("#boardLayoutOpts [data-layout]").forEach(function(btn
   btn.addEventListener("click",function(){ setBoardLayout(btn.dataset.layout,true); });
 });
 function ensureBoardPainted(){
+  if(inSandbox()) return;
   /* Self-healing paint check for embedded frames: if the stage has
      size but the board slab does not actually intersect it (stale
      view state, a frame that resized under us, a first paint that
@@ -9576,8 +10083,36 @@ function warnBadgeSVG(x,y){
 
 /* ---------- static board layer (cached; only grid size changes it) ---------- */
 var boardLayerKey="";
+function renderSandboxLayer(){
+  /* The infinite tie-point grid: dots at every integer point in
+     the window, heavier every five, origin ringed. Step grows
+     as you zoom out so the dot count stays paintable. */
+  var vw=view.vw||fitSpanUnits(), vh=view.vh||vw/stageAspect();
+  var cx=(view.cx===undefined)?0:view.cx;
+  var cy=(view.cy===undefined)?0:view.cy;
+  var pxPerUnit=(svgEl&&svgEl.clientWidth)?svgEl.clientWidth/vw:20;
+  var step=pxPerUnit<3?5:pxPerUnit<7?2:1;
+  var x0=Math.floor((cx-vw/2)/step)*step, x1=cx+vw/2;
+  var y0=Math.floor((cy-vh/2)/step)*step, y1=cy+vh/2;
+  var key="sandbox|"+step+"|"+x0+"|"+Math.ceil(x1/step)+"|"+y0+"|"+Math.ceil(y1/step);
+  if(key===boardLayerKey) return;
+  boardLayerKey=key;
+  var s="";
+  if(x0<=0&&x1>=0)
+    s+='<line class="sb-axis" x1="0" y1="'+y0+'" x2="0" y2="'+y1+'"/>';
+  if(y0<=0&&y1>=0)
+    s+='<line class="sb-axis" x1="'+x0+'" y1="0" x2="'+x1+'" y2="0"/>';
+  var r=step===1?0.085:0.14;
+  for(var gx=x0;gx<=x1;gx+=step)
+    for(var gy=y0;gy<=y1;gy+=step)
+      s+='<circle class="sb-dot'+(gx%5===0&&gy%5===0?" major":"")+
+         '" cx="'+gx+'" cy="'+gy+'" r="'+r+'"/>';
+  s+='<circle class="sb-origin" cx="0" cy="0" r="0.34"/>';
+  document.getElementById("boardLayer").innerHTML=s;
+}
 function renderBoardLayer(){
-  /* Every breadboard on the bench, side by side. Only the
+  if(inSandbox()){ renderSandboxLayer(); return; }
+  /* Every breadboard on the bench, wherever it sits. Only the
      columns inside (or just beside) the current window get
      holes, strips and numbers. A 344-column bench fitted whole
      would otherwise be ~12,000 SVG circles a phone has to
@@ -9587,23 +10122,34 @@ function renderBoardLayer(){
      Each board's name and power state sit above its slab; the
      selected board gets an amber edge. */
   ensureBoards();
-  var vw=view.vw||fitSpanUnits();
-  var cx=(view.cx===undefined)?benchWidth()/2:view.cx;
+  var vw=view.vw||fitSpanUnits(), vh=view.vh||vw/stageAspect();
+  var bb0=boardBoundsUnits();
+  var cx=(view.cx===undefined)?(bb0.minX+bb0.maxX)/2:view.cx;
+  var cy=(view.cy===undefined)?(bb0.minY+bb0.maxY)/2:view.cy;
   var pxPerUnit=(svgEl&&svgEl.clientWidth)?svgEl.clientWidth/vw:20;
   var detail=pxPerUnit<4.5?0:pxPerUnit<9?1:2;
-  var winMin=cx-vw/2-4, winMax=cx+vw/2+4;
+  var winMin=cx-vw/2-7, winMax=cx+vw/2+7;
+  var winMinY=cy-vh/2-7, winMaxY=cy+vh/2+7;
   var powerSig=state.boards.map(function(b){
     return boardPowerState(b).key; }).join(",");
+  var ownPwr={};
+  state.components.forEach(function(c){
+    if(DEFS[c.type]&&DEFS[c.type].cat==="power")
+      ownPwr[boardOfComp(c).id]=true;
+  });
   var key=state.boards.map(function(b){
-      return b.id+":"+b.name+":"+b.cols+"x"+b.depth+"@"+b.x;
+      return b.id+":"+b.name+":"+b.cols+"x"+b.depth+"@"+b.x+","+b.y+
+        (ownPwr[b.id]?"P":"");
     }).join(";")+"|"+state.activeBoardId+"|"+powerSig+"|"+detail+
-    "|"+Math.floor(winMin/4)+"-"+Math.ceil(winMax/4);
+    "|"+Math.floor(winMin/4)+"-"+Math.ceil(winMax/4)+
+    "|"+Math.floor(winMinY/4)+"-"+Math.ceil(winMaxY/4);
   if(key===boardLayerKey) return;
   boardLayerKey=key;
   var s="";
   state.boards.forEach(function(board){
     var L=layout(board.depth), bx=board.x, by=board.y;
-    var x0=bx-1.35,x1=bx+board.cols+0.35,y0=by-1.15,y1=by+L.maxY+1.15;
+    var x0=bx-1.60,x1=bx+board.cols+0.60,y0=by-1.15,y1=by+L.maxY+1.15;
+    if(x1<winMin||x0>winMax||y1<winMinY||y0>winMaxY) return;
     var cMin=Math.max(0,Math.floor((winMin-bx)/4)*4);
     var cMax=Math.min(board.cols-1,Math.ceil((winMax-bx)/4)*4);
     if(detail===0){ cMin=0; cMax=-1; }
@@ -9612,14 +10158,23 @@ function renderBoardLayer(){
     s+='<rect class="bb-slab'+(board.id===state.activeBoardId?" active-board":"")+
        '" data-board-id="'+board.id+'" x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+
        '" height="'+(y1-y0)+'" rx="0.45"/>';
-    /* name + power state above the board */
+    /* name + power state above the board; the strip is the
+       drag handle — grip dots say so */
     var ps=boardPowerState(board);
     var nameSize=Math.min(0.62,Math.max(0.34,(board.cols*0.9)/Math.max(6,board.name.length*0.62)));
-    s+='<text class="bb-board-name" x="'+(bx-1.1)+'" y="'+(by-1.85)+
+    s+='<rect class="bb-board-grab" data-board-grab="'+board.id+'" x="'+(bx-1.65)+
+       '" y="'+(by-2.45)+'" width="'+(board.cols+2.3)+'" height="1.4" rx="0.3">'+
+       "<title>Drag to move "+escapeHtml(board.name)+" — snaps to the grid</title></rect>";
+    [-0.16,0,0.16].forEach(function(dy){
+      s+='<circle class="bb-grip" cx="'+(bx-1.38)+'" cy="'+(by-1.85+dy)+'" r="0.055"/>';
+      s+='<circle class="bb-grip" cx="'+(bx-1.18)+'" cy="'+(by-1.85+dy)+'" r="0.055"/>';
+    });
+    s+='<text class="bb-board-name" x="'+(bx-0.72)+'" y="'+(by-1.85)+
        '" style="font-size:'+nameSize+'px">'+escapeHtml(board.name)+"</text>";
     var pLabel=(ps.key==="powered"?"● powered":
       ps.key==="partial"?"◐ "+ps.label:"○ unpowered")+
-      (board.id===firstBoard().id?" · charger":"");
+      (board.id===firstBoard().id?" · charger":
+       ownPwr[board.id]?" · own charger":"");
     s+='<text class="bb-board-power '+ps.key+'" x="'+(bx+board.cols+0.2)+
        '" y="'+(by-1.85)+'" text-anchor="end" style="font-size:0.44px">'+
        escapeHtml(pLabel)+"</text>";
@@ -9640,23 +10195,24 @@ function renderBoardLayer(){
     }
     s+=railLine(by-0.42,"rail-plus")+railLine(by+L.railBottomPlus+0.42,"rail-plus");
     s+=railLine(by+1.42,"rail-minus")+railLine(by+L.railBottomMinus-0.42,"rail-minus");
-    [[bx-0.95,by,"+","plus"],[bx-0.95,by+1,"−","minus"],
-     [bx+board.cols-0.05,by,"+","plus"],[bx+board.cols-0.05,by+1,"−","minus"],
-     [bx-0.95,by+L.railBottomMinus,"−","minus"],[bx-0.95,by+L.railBottomPlus,"+","plus"],
-     [bx+board.cols-0.05,by+L.railBottomMinus,"−","minus"],[bx+board.cols-0.05,by+L.railBottomPlus,"+","plus"]
-    ].forEach(function(r){ s+=txt(r[0],r[1],r[2],"bb-rail-sign "+r[3],0.58); });
+    [[bx-1.05,by,"+","plus"],[bx-1.05,by+1,"−","minus"],
+     [bx+board.cols+0.05,by,"+","plus"],[bx+board.cols+0.05,by+1,"−","minus"],
+     [bx-1.05,by+L.railBottomMinus,"−","minus"],[bx-1.05,by+L.railBottomPlus,"+","plus"],
+     [bx+board.cols+0.05,by+L.railBottomMinus,"−","minus"],[bx+board.cols+0.05,by+L.railBottomPlus,"+","plus"]
+    ].forEach(function(r){ s+=txt(r[0],r[1],r[2],"bb-rail-sign "+r[3],0.54); });
     if(detail===2){
       for(var n=cMin;n<=cMax;n++){
-        s+=txt(bx+n,by+2,String(n+1),"bb-num",0.34);
-        s+=txt(bx+n,by+L.bottomOuter+1,String(n+1),"bb-num",0.34);
+        var numSize=(n+1)>=100?0.25:0.34;
+        s+=txt(bx+n,by+2,String(n+1),"bb-num",numSize);
+        s+=txt(bx+n,by+L.bottomOuter+1,String(n+1),"bb-num",numSize);
       }
     }
     for(var off=0;off<board.depth;off++){
       var topLetter=String.fromCharCode(102+off), botLetter=String.fromCharCode(101-off);
       var ty=by+L.topInner-off, byy=by+L.bottomInner+off;
-      [bx-0.95,bx+board.cols-0.05].forEach(function(lx){
-        s+=txt(lx,ty,topLetter,"bb-letter",0.38);
-        s+=txt(lx,byy,botLetter,"bb-letter",0.38);
+      [bx-1.05,bx+board.cols+0.05].forEach(function(lx){
+        s+=txt(lx,ty,topLetter,"bb-letter",0.36);
+        s+=txt(lx,byy,botLetter,"bb-letter",0.36);
       });
     }
     if(detail>0){
@@ -9869,18 +10425,20 @@ function componentSVG(comp){
     var g='<g'+(comp.rot===180?' transform="rotate(180 '+cx+' '+cy+')"':"")+'>';
     g+='<path class="gate-shadow" transform="translate(0.06 0.11)" d="'+shape.body+'"/>';
     /* input leads: hole -> back edge of the symbol */
+    var leadBaseX=inSandbox()?comp.anchor:boardOfComp(comp).x+comp.anchor;
+    var leadDy=inSandbox()?2:1.5;
     d.pins.filter(function(p){return p.dir==="in";}).forEach(function(p){
-      var px=boardOfComp(comp).x+comp.anchor+p.off, holeY=cy-1.5;
+      var px=leadBaseX+p.off, holeY=cy-leadDy;
       var edgeY=gateBackY(d.gate,sx,sy,sw,sh,px)+0.07;
       g+='<line class="gate-lead v'+(pv[p.name]||"Z")+'" x1="'+px+'" y1="'+holeY+
          '" x2="'+px+'" y2="'+edgeY+'"/>';
     });
     /* output lead: tip/bubble -> bend -> Y hole */
     var yPin=d.pins.filter(function(p){return p.name==="Y";})[0];
-    var yx=boardOfComp(comp).x+comp.anchor+yPin.off, bendY=f.y1+0.16;
+    var yx=leadBaseX+yPin.off, bendY=f.y1+0.16;
     var startY=shape.bubble?shape.bubble.y+shape.bubble.r:shape.tip.y;
     g+='<polyline class="gate-lead v'+(pv.Y||"Z")+'" points="'+cx+","+startY+" "+
-       cx+","+bendY+" "+yx+","+bendY+" "+yx+","+(cy+1.5)+'"/>';
+       cx+","+bendY+" "+yx+","+bendY+" "+yx+","+(cy+leadDy)+'"/>';
     if(shape.extra) g+='<path class="gate-extra" d="'+shape.extra+'"/>';
     g+='<path class="gate-body'+(pv.Y==="1"?" on":"")+'" d="'+shape.body+'"/>';
     if(shape.bubble)
@@ -9943,7 +10501,7 @@ function componentSVG(comp){
     s+=txt(cx,f.y0+0.24,"ON","dip-on",0.26);
     bits.forEach(function(b,i){
       var col=comp.rot===180?(d.dip-1-i):i;
-      var sx=boardOfComp(comp).x+comp.anchor+col;
+      var sx=(inSandbox()?comp.anchor:boardOfComp(comp).x+comp.anchor)+col;
       s+='<rect class="dip-slot" x="'+(sx-0.27)+'" y="'+(cy-0.58)+
          '" width="0.54" height="1.16" rx="0.08"/>';
       s+='<rect class="dip-lever" x="'+(sx-0.20)+'" y="'+(b?cy-0.52:cy+0.08)+
@@ -9985,6 +10543,59 @@ function componentSVG(comp){
     s+=txt(cx,cy-0.28,d.busKind==="merge"?"MERGE":"SPLIT","comp-label",0.40);
     s+=txt(cx,cy+0.18,d.busWidth+"-bit bus","comp-sublabel strong",0.30);
     s+=txt(cx,cy+0.62,word?busValueLabel(word):"—","comp-sublabel",0.30);
+    s+=pinLabelsSVG(comp,f,cy);
+  }else if(d.cat==="power"){
+    /* placeable power source: body, its face, PWR/GND pin labels,
+       plugged state. Binary only — on drives 1/0, off floats. */
+    var pon=!!comp.state.on;
+    if(comp.type==="charger"){
+      s+='<rect x="'+(cx-0.62)+'" y="'+(f.y0+0.14)+'" width="1.24" height="1.05" rx="0.18" fill="#f7f4ec" stroke="#c6bfa9" stroke-width="0.04"/>';
+      s+='<rect x="'+(cx-0.42)+'" y="'+(f.y0+0.02)+'" width="0.13" height="0.22" rx="0.03" fill="#c9ccd2"/>';
+      s+='<rect x="'+(cx+0.29)+'" y="'+(f.y0+0.02)+'" width="0.13" height="0.22" rx="0.03" fill="#c9ccd2"/>';
+      s+='<circle class="'+(pon?"pwr-led-on":"pwr-led-off")+'" cx="'+cx+'" cy="'+(f.y0+0.48)+'" r="0.09"/>';
+      s+='<g transform="rotate(-14 '+cx+' '+(cy+0.34)+')"><rect x="'+(cx-0.85)+
+         '" y="'+(cy+0.16)+'" width="1.70" height="0.36" rx="0.12" fill="#8f9296" stroke="#66696e" stroke-width="0.035"/></g>';
+    }else if(comp.type==="benchpsu"){
+      s+='<rect x="'+(cx-1.05)+'" y="'+(f.y0+0.16)+'" width="1.35" height="0.52" rx="0.08" fill="#10231c"/>';
+      s+='<text x="'+(cx-0.38)+'" y="'+(f.y0+0.43)+'" style="font-size:0.34px" fill="'+
+         (pon?"#57e6a3":"#3d5a4c")+'" text-anchor="middle" font-family="monospace" font-weight="700">'+
+         (pon?"ON":"OFF")+"</text>";
+      s+='<circle class="'+(pon?"pwr-led-on":"pwr-led-off")+'" cx="'+(cx+0.62)+'" cy="'+(f.y0+0.42)+'" r="0.09"/>';
+      s+='<circle cx="'+(cx-0.72)+'" cy="'+(cy+0.38)+'" r="0.27" fill="#3d3d42" stroke="#55555c" stroke-width="0.04"/>';
+      s+='<line x1="'+(cx-0.72)+'" y1="'+(cy+0.38)+'" x2="'+(cx-0.56)+'" y2="'+(cy+0.18)+
+         '" stroke="#d8d8de" stroke-width="0.06" stroke-linecap="round"/>';
+      s+='<circle cx="'+(cx+0.30)+'" cy="'+(cy+0.30)+'" r="0.16" fill="#d93a22" stroke="#7e1a0e" stroke-width="0.04"/>';
+      s+='<circle cx="'+(cx+0.78)+'" cy="'+(cy+0.30)+'" r="0.16" fill="#26262a" stroke="#000" stroke-width="0.04"/>';
+    }else if(comp.type==="battery"){
+      s+='<rect x="'+(cx-0.55)+'" y="'+(f.y0+0.10)+'" width="1.10" height="1.30" rx="0.10" fill="#26262a"/>';
+      s+='<rect x="'+(cx-0.55)+'" y="'+(f.y0+0.10)+'" width="1.10" height="0.42" rx="0.10" fill="#c98a2d"/>';
+      s+='<circle cx="'+(cx-0.24)+'" cy="'+(f.y0+0.04)+'" r="0.13" fill="#c9ccd2" stroke="#7e858f" stroke-width="0.03"/>';
+      s+='<circle cx="'+(cx+0.24)+'" cy="'+(f.y0+0.04)+'" r="0.10" fill="#c9ccd2" stroke="#7e858f" stroke-width="0.03"/>';
+      s+=txt(cx,cy+0.28,"CELL","comp-label",0.34);
+    }else{ /* mb102 */
+      s+='<rect x="'+(f.x0-0.06)+'" y="'+(cy-0.34)+'" width="0.42" height="0.68" rx="0.07" fill="#c9ccd2" stroke="#7e858f" stroke-width="0.035"/>';
+      s+='<circle class="'+(pon?"pwr-led-on":"pwr-led-off")+'" cx="'+(cx+0.78)+'" cy="'+(f.y0+0.34)+'" r="0.09"/>';
+      s+='<rect x="'+(cx-0.20)+'" y="'+(cy+0.14)+'" width="0.40" height="0.42" rx="0.06" fill="#ffb703" stroke="#8a5c00" stroke-width="0.035"/>';
+      s+=txt(cx-0.28,f.y0+0.34,"MB102","comp-label",0.32);
+    }
+    if(!pon)
+      s+='<rect x="'+f.x0+'" y="'+f.y0+'" width="'+w+'" height="'+h+
+         '" rx="0.16" fill="rgba(0,0,0,.48)"/>';
+    s+=txt(cx,f.y1-0.24,pon?"plugged in · tap to unplug":"unplugged · tap to plug in",
+      "comp-sublabel strong",0.26);
+    s+=pinLabelsSVG(comp,f,cy);
+  }else if(comp.type==="tunnel"){
+    /* flag tag carrying the net name; same name = same net */
+    var tname=String(comp.label||"TUN");
+    var tw2=Math.min(w-0.24,Math.max(1.15,tname.length*0.30+0.42));
+    var tx0=cx-tw2/2, ty0=cy-0.52;
+    s+='<path class="tunnel-tag" d="M '+tx0+' '+ty0+' H '+(tx0+tw2-0.34)+
+       ' L '+(tx0+tw2)+' '+cy+' L '+(tx0+tw2-0.34)+' '+(cy+0.52)+
+       ' H '+tx0+' Z" fill="'+d.color+'"/>';
+    s+='<circle cx="'+(tx0+0.24)+'" cy="'+cy+'" r="0.09" fill="#fff" opacity="0.9"/>';
+    s+=txt(cx+0.12,cy+0.02,tname.slice(0,9),"tunnel-name",
+      Math.min(0.40,(tw2-0.55)/Math.max(3,tname.length*0.62)));
+    s+=txt(cx,f.y0+0.26,"TUNNEL · named net","comp-sublabel",0.25);
     s+=pinLabelsSVG(comp,f,cy);
   }else if(comp.type==="constant"){
     /* jumper cap plugged into its one hole: charcoal for 0 (GND),
@@ -10522,9 +11133,10 @@ var boardWireOptsCache={token:-1,opts:null};
 function boardWireOpts(){
   if(boardWireOptsCache.token===routeToken&&boardWireOptsCache.opts)
     return boardWireOptsCache.opts;
-  var L=layout(benchMaxDepth());
+  var bb=inSandbox()?sandboxBoundsUnits():benchBounds();
   var opts={obstacles:state.components.map(compFootprint),
-          bounds:{x0:-1.15,y0:-0.95,x1:benchWidth()+0.15,y1:L.maxY+0.95}};
+          bounds:{x0:bb.minX-1.15,y0:bb.minY-0.95,
+                  x1:bb.maxX+0.15,y1:bb.maxY+0.95}};
   boardWireOptsCache={token:routeToken,opts:opts};
   return opts;
 }
@@ -10554,6 +11166,10 @@ var routeToken=0; /* bumped once per renderDynamic; routes are
   meant doing it once per wire — 451 times per frame on the
   SAP-1, which froze the page on load and on every clock edge. */
 function boardWireGeometry(w){
+  /* sandbox wires route one by one, Logisim-style: crossings
+     are just crossings unless a splice dot joins them */
+  if(inSandbox())
+    return wireGeometry(holeXY(w.a),holeXY(w.b),w.id,1.4,state.wireStyle,null,boardWireOpts());
   if(state.wireStyle!=="straight"&&state.wireStyle!=="curved")
     return wireGeometry(holeXY(w.a),holeXY(w.b),w.id,1.4,state.wireStyle,null,boardWireOpts());
   var routes=boardRoutes(state.wireStyle);
@@ -10568,8 +11184,8 @@ function boardWireGeometry(w){
    are never crossed, lanes spread by wire id. */
 function largeBoardRoutes(){
   var obstacles=state.components.map(compFootprint);
-  var L=layout(benchMaxDepth()), centerY=(L.topInner+L.bottomInner)/2;
-  var benchCols=Math.ceil(benchWidth());
+  var bb=benchBounds();
+  var benchCols=Math.ceil(bb.maxX-bb.minX)+2, xOff=Math.floor(bb.minX)-1;
   /* channel-crossing columns, scored by how many bodies a
      full-height vertical there would clip (spine gaps score 0;
      a column through a field LED scores for that LED) */
@@ -10577,14 +11193,14 @@ function largeBoardRoutes(){
      (the naive columns x bodies scan is 688x90 on the SAP-1) */
   var gapDiff=new Array(2*benchCols+3).fill(0);
   obstacles.forEach(function(r){
-    var iMin=Math.max(0,Math.floor(2*(r.x0+0.52))+1);
-    var iMax=Math.min(2*benchCols,Math.ceil(2*(r.x1+0.48))-1);
+    var iMin=Math.max(0,Math.floor(2*(r.x0-xOff+0.52))+1);
+    var iMax=Math.min(2*benchCols,Math.ceil(2*(r.x1-xOff+0.48))-1);
     if(iMax>=iMin){ gapDiff[iMin]++; gapDiff[iMax+1]--; }
   });
   var gapXs=[], running=0;
   for(var gi=0;gi<=2*benchCols;gi++){
     running+=gapDiff[gi];
-    gapXs.push({x:gi/2-0.5,clips:running});
+    gapXs.push({x:xOff+gi/2-0.5,clips:running});
   }
   function stubClear(a,laneY,dx){
     var pts=[a,{x:a.x+dx,y:a.y},{x:a.x+dx,y:laneY}];
@@ -10602,19 +11218,22 @@ function largeBoardRoutes(){
   state.wires.forEach(function(w){
     var a=holeXY(w.a), b=holeXY(w.b);
     var lane=Math.abs(w.id)%6;
-    var topLane=2.12+lane*0.16;
-    var botLane=L.railBottomMinus-0.16-lane*0.16;
-    function laneFor(p){ return p.y<centerY?topLane:botLane; }
-    function stub(p){
-      var laneY=laneFor(p);
+    function laneFor(p,hole){
+      var bd=boardOfHole(hole), Ld=layout(bd.depth);
+      var centerY=bd.y+(Ld.topInner+Ld.bottomInner)/2;
+      return p.y<centerY?bd.y+2.12+lane*0.16
+        :bd.y+Ld.railBottomMinus-0.16-lane*0.16;
+    }
+    function stub(p,hole){
+      var laneY=laneFor(p,hole);
       var offsets=[0,0.5,-0.5,1.5,-1.5,2.5,-2.5];
       for(var i=0;i<offsets.length;i++)
         if(stubClear(p,laneY,offsets[i]))
           return {x:p.x+offsets[i],y:laneY};
       return {x:p.x,y:laneY};
     }
-    var sa=stub(a), sb=stub(b), path;
-    if((a.y<centerY)===(b.y<centerY)){
+    var sa=stub(a,w.a), sb=stub(b,w.b), path;
+    if(Math.abs(sa.y-sb.y)<0.01){
       path=[a,{x:sa.x,y:a.y},sa,{x:sb.x,y:sa.y},
             {x:sb.x,y:b.y},b];
     }else{
@@ -10639,7 +11258,7 @@ function boardRoutes(style){
     return boardRouteCache.routes;
   var obstacles=state.components.map(compFootprint);
   var key=JSON.stringify([style,
-    state.boards.map(function(b){ return [b.id,b.cols,b.depth,b.x]; }),
+    state.boards.map(function(b){ return [b.id,b.cols,b.depth,b.x,b.y]; }),
     state.wires.map(function(w){ return [w.id,w.a,w.b]; }),obstacles]);
   if(boardRouteCache.key===key){
     boardRouteCache.style=style; boardRouteCache.token=routeToken;
@@ -10648,12 +11267,15 @@ function boardRoutes(style){
   /* long benches (the 72-column ALU, the SAP-1) route by lanes:
      the full channel search is quadratic in board width and
      wire count, and a bench this size froze it */
-  if(state.wires.length>150||benchWidth()>60){
+  var bbR=benchBounds();
+  if(state.wires.length>150||benchWidth()>60||
+     (bbR.maxY-bbR.minY)>42){
     var large=largeBoardRoutes();
     boardRouteCache={key:key,routes:large,style:style,token:routeToken};
     return large;
   }
   var L=layout(benchMaxDepth()), routes={}, routedSegs=[], routedPolys=[];
+  var bbG=benchBounds();
   var endpoints=state.wires.reduce(function(acc,w){
     acc.push(holeXY(w.a),holeXY(w.b)); return acc;
   },[]);
@@ -10664,8 +11286,8 @@ function boardRoutes(style){
   });
   /* channel grid: every hole row/column plus the lane between */
   var xs=[],ys=[],i;
-  for(i=-1;i<=2*Math.ceil(benchWidth())-1;i++) xs.push(i/2);
-  for(i=-1;i<=2*L.maxY+1;i++) ys.push(i/2);
+  for(i=Math.floor(bbG.minX*2)-2;i<=Math.ceil(bbG.maxX*2)+1;i++) xs.push(i/2);
+  for(i=Math.floor(bbG.minY*2)-2;i<=Math.ceil(bbG.maxY*2)+2;i++) ys.push(i/2);
   order.forEach(function(w){
     var a=holeXY(w.a), b=holeXY(w.b);
     if(style==="curved"){
@@ -10780,6 +11402,12 @@ function curvedBoardWire(a,b,obstacles,xs,ys,L,routedSegs,routedPolys,endpoints)
 }
 function routeBoardWire(a,b,obstacles,xs,ys,L,routedSegs,endpoints){
   var eff=effectiveRects(a,b,obstacles,0.27,1);
+  var bbW=benchBounds();
+  var fieldRanges=state.boards.map(function(bd){
+    var Ld=layout(bd.depth);
+    return {top0:bd.y+3,top1:bd.y+Ld.topInner,
+      bot0:bd.y+Ld.bottomInner,bot1:bd.y+Ld.bottomOuter};
+  });
   var nx=xs.length, ny=ys.length;
   var startIx=xs.indexOf(a.x), startIy=ys.indexOf(a.y);
   var goalIx=xs.indexOf(b.x), goalIy=ys.indexOf(b.y);
@@ -10799,15 +11427,19 @@ function routeBoardWire(a,b,obstacles,xs,ys,L,routedSegs,endpoints){
     var len=Math.hypot(q.x-p.x,q.y-p.y), cost=len;
     if(dir===1){
       var y=p.y;
-      var inField=(y>=3&&y<=L.topInner)||(y>=L.bottomInner&&y<=L.bottomOuter);
-      var inChannel=y>L.topInner&&y<L.bottomInner;
+      var inField=fieldRanges.some(function(fr){
+        return (y>=fr.top0&&y<=fr.top1)||(y>=fr.bot0&&y<=fr.bot1);
+      });
+      var inChannel=!inField&&fieldRanges.some(function(fr){
+        return y>fr.top1&&y<fr.bot0;
+      });
       /* strip-field lanes first, centre channel next, the margins
          past the outer rows (over the printed numbers, toward the
          rails) only when the field is full */
       if(inChannel) cost+=len*0.20;
       else if(!inField) cost+=len*0.45;
-      if(Math.min(p.x,q.x)<0||Math.max(p.x,q.x)>benchWidth()-1) cost+=len*0.45;
-    }else if(p.x<0||p.x>benchWidth()-1){
+      if(Math.min(p.x,q.x)<bbW.minX||Math.max(p.x,q.x)>bbW.maxX-1) cost+=len*0.45;
+    }else if(p.x<bbW.minX||p.x>bbW.maxX-1){
       cost+=len*0.20;
     }
     /* landing on another wire's endpoint hole: the plug would sit
@@ -11166,7 +11798,11 @@ function powerSkinSVG(){
 var powerSvgCache=null;
 function renderPowerLayer(){
   var host=document.getElementById("powerLayer");
-  var svg=powerSkinSVG();
+  /* sandbox has no bench charger — power is placed parts;
+     on the bench the graphic rides with the first board */
+  var fb=firstBoard();
+  var svg=inSandbox()?""
+    :'<g transform="translate('+fb.x+' '+fb.y+')">'+powerSkinSVG()+"</g>";
   if(host&&svg!==powerSvgCache){ host.innerHTML=svg; powerSvgCache=svg; }
   var dot=document.querySelector(".crumb-dots i.lit");
   if(dot) dot.classList.toggle("dim",!state.power);
@@ -11270,6 +11906,10 @@ function renderDynamic(){
 /* ---------- overlay: selection, pin pills, ghost, pending wire ---------- */
 function ghostPlacement(){
   var d=DEFS[state.placing];
+  if(inSandbox()){
+    return {anchor:Math.round(hover.boardX-d.width/2+0.5),
+      dy:Math.round(hover.boardY),boardId:0};
+  }
   var board=boardAtPoint(hover.boardX,hover.boardY)||activeBoard();
   var L=layout(board.depth);
   var anchor=Math.max(0,Math.min(board.cols-d.width,
@@ -11280,6 +11920,9 @@ function ghostPlacement(){
 }
 function ghostAnchor(){ return ghostPlacement().anchor; }
 function snapNetSVG(hole){
+  if(hole.zone==="grid"){
+    return '<circle class="snap-ring" cx="'+hole.c+'" cy="'+hole.off+'" r="0.42"/>';
+  }
   /* light up the whole strip / rail the plug would land in */
   var b=boardOfHole(hole), L=layout(b.depth), s="";
   if(hole.zone==="top")
@@ -11381,6 +12024,29 @@ function renderOverlay(){
     s+='<rect class="drag-preview'+(drag.preview.ok?"":" bad")+'" x="'+(pf.x0-0.15)+
        '" y="'+(pf.y0-0.15)+'" width="'+(pf.x1-pf.x0+0.3)+'" height="'+(pf.y1-pf.y0+0.3)+'" rx="0.22"/>';
   }
+  if(drag&&drag.kind==="board"&&drag.preview&&!drag.preview.ok){
+    var br=boardRectAt(drag.board.cols,drag.board.depth,
+      drag.preview.gx,drag.preview.gy);
+    s+='<rect class="bb-board-drag bad" x="'+br.x0+'" y="'+(br.y0-1.3)+
+       '" width="'+(br.x1-br.x0)+'" height="'+(br.y1-br.y0+1.3)+'" rx="0.45"/>';
+  }
+  if(inSandbox()){
+    /* junction dots: a tie point where three or more wire ends
+       meet is a splice — joined. Crossings get no dot and join
+       nothing, exactly like the logical convention. */
+    var endCount={};
+    state.wires.forEach(function(w){
+      [w.a,w.b].forEach(function(h){
+        var k=h.c+","+h.off;
+        endCount[k]=(endCount[k]||0)+1;
+      });
+    });
+    Object.keys(endCount).forEach(function(k){
+      if(endCount[k]<3) return;
+      var xy=k.split(",");
+      s+='<circle class="junction-dot" cx="'+xy[0]+'" cy="'+xy[1]+'" r="0.17"/>';
+    });
+  }
   document.getElementById("overlayLayer").innerHTML=s;
   updatePinTip();
 }
@@ -11393,7 +12059,7 @@ function renderAll(){
 /* ============================================================
    DOM: palette, inspector, status
    ============================================================ */
-var CATS=[["io","Inputs & outputs"],["gate","Logic gates"],["bus","Buses"],["seq","Sequential"],["chip","Chips"],["sub","Subcircuits"]];
+var CATS=[["io","Inputs & outputs"],["power","Power sources"],["gate","Logic gates"],["bus","Buses"],["seq","Sequential"],["chip","Chips"],["sub","Subcircuits"]];
 function partIcon(d){
   if(d.cat==="gate"){
     /* the symbol itself, textbook orientation: inputs left, output
@@ -11480,6 +12146,13 @@ function partIcon(d){
   if(d.type==="clock") return '<svg width="26" height="22" viewBox="0 0 26 22"><path d="M2 16h6V6h6v10h6V6h4" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
   if(d.type==="switch") return '<svg width="26" height="22" viewBox="0 0 26 22"><path d="M6 18L17 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="5" r="4" fill="#fff"/></svg>';
   if(d.type==="push") return '<svg width="26" height="22" viewBox="0 0 26 22"><circle cx="13" cy="11" r="7" fill="#fff" opacity=".9"/></svg>';
+  if(d.cat==="power"){
+    if(d.type==="charger") return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="7" y="4" width="12" height="14" rx="3" fill="#f7f4ec" stroke="#c6bfa9"/><path d="M10 4V1M16 4V1" stroke="#c9ccd2" stroke-width="2"/><rect x="4" y="14" width="18" height="5" rx="2" transform="rotate(-12 13 16)" fill="#8f9296"/></svg>';
+    if(d.type==="benchpsu") return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="3" y="3" width="20" height="16" rx="2" fill="#2b2b2e"/><rect x="6" y="6" width="9" height="5" rx="1" fill="#10231c"/><circle cx="9" cy="15" r="2.6" fill="#3d3d42"/><circle cx="17" cy="14" r="1.8" fill="#d93a22"/><circle cx="21" cy="14" r="1.8" fill="#26262a"/></svg>';
+    if(d.type==="battery") return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="8" y="4" width="10" height="16" rx="2" fill="#26262a"/><rect x="8" y="4" width="10" height="5" rx="2" fill="#c98a2d"/><path d="M11 4V1M15 4V1" stroke="#c9ccd2" stroke-width="2"/></svg>';
+    return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="8" y="2" width="12" height="18" rx="2" fill="#1464b4"/><rect x="3" y="8" width="6" height="7" rx="1" fill="#c9ccd2"/><rect x="11" y="13" width="5" height="4" rx="1" fill="#ffb703"/></svg>';
+  }
+  if(d.type==="tunnel") return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h14l6 6-6 6H3Z" fill="#fff" opacity=".92"/><circle cx="7" cy="11" r="1.8" fill="#4a5fa5"/><path d="M13 17v4" stroke="#fff" stroke-width="2"/></svg>';
   if(d.type==="constant") return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">'+
     '<rect x="5" y="3" width="16" height="16" rx="4" fill="#333333"/>'+
     '<path d="M13 3h4a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-4Z" fill="#d93a22"/>'+
@@ -11635,6 +12308,10 @@ function refreshPalette(){
         ?" — astable square wave or monostable pulse; select it to set mode and rate"
         :d.cat==="seq"
         ?" — sealed flip-flop; Q captures D on the rising clock edge"
+        :d.cat==="power"
+        ?" — place it, wire PWR to the red + rail and GND to the blue − rail to feed that board; tap it to plug / unplug"
+        :d.type==="tunnel"
+        ?" — a named net: rename two tunnels to the same name and they join, no wire between"
         :d.cat==="chip"
         ?" — sealed chip; read-only gate peek in the inspector":"");
       if(chal) b.title+=stock>0
@@ -12069,7 +12746,13 @@ var HONEST_FOOTNOTES=[
  {tag:"bench",where:"Switches and pushbuttons",
   text:"No contact bounce: one tap, one clean transition. Real switches bounce for milliseconds, which is why clock inputs on the bench get debounced."},
  {tag:"bench",where:"Power rails",
-  text:"Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin."}
+  text:"Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin."},
+ {tag:"bench",where:"Movable boards",
+  text:"Boards slide around the bench and snap to the grid with every wire riding along. On a real bench, moving a wired board is a two-handed act of faith and at least one jumper always pops out."},
+ {tag:"bench",where:"Power source parts",
+  text:"A placed charger, bench PSU, battery pack or rail module is binary: plugged in drives 1 and 0, unplugged floats. No levels, no sag under load, no current limit - a real source has all three, and a real battery pack is not a logic supply at all."},
+ {tag:"model",where:"Sandbox mode",
+  text:"The sandbox grid is Logisim thinking: tie points everywhere, wires splice mid-run with a junction dot, tunnels join nets by name, and crossings join nothing. None of that exists on a breadboard, where every join is a hole you can point at. Bench mode keeps the physical rules; sandbox is for building logically."}
 ];
 var ABOUT_GROUPS=[
  {tag:"model",title:"Model — abstractions",
@@ -12123,14 +12806,18 @@ function renderInspector(){
     var v=root!==null?sim.netValue[root]:undefined;
     html+="<h3>Jumper wire</h3><p class='desc'>Connecting <b>"+describeHole(wire.a)+"</b> (end A) to <b>"+describeHole(wire.b)+
       "</b> (end B). Its net is currently <b>"+(v===undefined?"floating (Z)":v)+
-      "</b>. Drag either big handle on the board, or tap Move end then tap a destination hole. Dragging the wire body slides the whole wire.</p>"+
+      "</b>. Drag either big handle on the board, or tap Move end then tap a destination "+(inSandbox()?"tie point":"hole")+". Dragging the wire body slides the whole wire."+
+      (inSandbox()?" <b>Splice branch</b> joins a new wire into this one mid-run — the junction dot marks the join.":"")+"</p>"+
       '<div class="actions"><button class="primary" id="inspMoveA">Move end A</button>'+
       '<button class="primary" id="inspMoveB">Move end B</button>'+
+      (inSandbox()?'<button class="primary" id="inspSplice">Splice branch</button>':"")+
       '<button class="danger" id="inspDeleteWire">Remove wire</button></div>';
     host.innerHTML=html;
     renderActionBar();
     document.getElementById("inspMoveA").addEventListener("click",function(){ armWireEnd(wire,"a"); });
     document.getElementById("inspMoveB").addEventListener("click",function(){ armWireEnd(wire,"b"); });
+    var inspSplice=document.getElementById("inspSplice");
+    if(inspSplice) inspSplice.addEventListener("click",function(){ startSplice(wire); });
     document.getElementById("inspDeleteWire").addEventListener("click",function(){
       pushUndo();
       state.wires=state.wires.filter(function(w){return w.id!==wire.id;});
@@ -12139,7 +12826,9 @@ function renderInspector(){
     return;
   }
   if(!comp){
-    html+="<h3>Nothing selected</h3><p class='desc'>Tap a part on the board to see its pins live, open a subcircuit and edit its gates, or rename it. Parts drag anywhere — top field, spine, or bottom field — and wires plugged into their pins follow; wires also move by their end handles.</p>";
+    html+="<h3>Nothing selected</h3><p class='desc'>"+(inSandbox()
+      ?"Tap a part on the grid to see its pins live, open a subcircuit and edit its gates, or rename it — renaming a tunnel renames its net. Parts drag anywhere on the tie-point grid and wires plugged into their pins follow; tap a wire's body in Wire mode to splice a branch into it."
+      :"Tap a part on the board to see its pins live, open a subcircuit and edit its gates, or rename it. Parts drag anywhere — top field, spine, or bottom field — and wires plugged into their pins follow; wires also move by their end handles. Drag a board by its name strip to rearrange the bench.")+"</p>";
     host.innerHTML=html;
     renderActionBar();
     return;
@@ -12160,15 +12849,33 @@ function renderInspector(){
       ?"From your Expert bin — removing it healthy restocks ×1."
       :"Not from your Expert bin (it was already here, or came with a template/lesson) — removing it will not restock, but it can still fry.")+"</p>";
   html+='<div class="rename"><input id="renameInput" value="'+escapeHtml(comp.label)+'" maxlength="18" aria-label="Rename part"><button class="tool-btn" id="renameBtn">Rename</button></div>';
-  html+='<p class="desc" style="margin-top:-4px">'+(d.singleHole
+  html+='<p class="desc" style="margin-top:-4px">'+(inSandbox()
+    ?"Sitting "+placementName(comp)+(comp.rot===180?", rotated 180°":"")+"."
+    :d.singleHole
     ?"Plugged into "+describeHole(pinHole(comp,d.pins[0]))+" — it drives that whole strip. Tap the cap to flip it."
     :"Sitting "+placementName(comp)+" on "+escapeHtml(boardOfComp(comp).name)+
       (comp.rot===180?", rotated 180°":"")+".")+'</p>';
+  if(comp.type==="tunnel"){
+    var mates=state.components.filter(function(c){
+      return c.type==="tunnel"&&c.id!==comp.id&&
+        String(c.label).trim().toLowerCase()===
+        String(comp.label).trim().toLowerCase();
+    }).length;
+    html+='<p class="desc">Net name <b>'+escapeHtml(comp.label)+'</b> — '+
+      (mates?mates+" other tunnel"+(mates===1?"":"s")+" carry"+(mates===1?"s":"")+
+        " this name, so this net reaches all of them."
+        :"no other tunnel carries this name yet. Rename another tunnel to "+
+          escapeHtml(comp.label)+" and the two join.")+"</p>";
+  }
   html+='<div class="actions">';
   if(d.cat==="sub") html+='<button class="primary" id="inspOpenInside">Open inside ✎</button>';
   if(comp.type==="switch"||comp.type==="constant")
     html+='<button class="primary" id="inspToggle">Flip '+(comp.type==="constant"?"constant":"switch")+
       ' (now '+(comp.state.on?1:0)+")</button>";
+  if(d.cat==="power")
+    html+='<button class="primary" id="inspToggle">'+
+      (comp.state.on?"Unplug":"Plug in")+" "+escapeHtml(d.label)+
+      " (now "+(comp.state.on?"plugged in":"unplugged")+")</button>";
   if(comp.type==="push") html+='<button class="primary" id="inspHold">Hold to press</button>';
   if(!d.singleHole) html+='<button id="inspRotate">↻ Rotate 180°</button>';
   html+='<button id="inspDup">Duplicate</button><button class="danger" id="inspDelete">Remove</button></div>';
@@ -12667,8 +13374,15 @@ function setGateInputs(comp,n){
   var type=gateTypeFor(d.gate,n),w=DEFS[type].width;
   /* grow right if there's room, else slide left until it fits */
   var anchor=null;
-  for(var a=Math.min(comp.anchor,boardOfComp(comp).cols-w);a>=0;a--){
-    if(canPlace(type,a,comp.id,comp.dy||0,comp.rot||0,comp.boardId)){ anchor=a; break; }
+  if(inSandbox()){
+    for(var da=0;da>=-w;da--)
+      if(canPlace(type,comp.anchor+da,comp.id,comp.dy||0,comp.rot||0,0)){
+        anchor=comp.anchor+da; break;
+      }
+  }else{
+    for(var a=Math.min(comp.anchor,boardOfComp(comp).cols-w);a>=0;a--){
+      if(canPlace(type,a,comp.id,comp.dy||0,comp.rot||0,comp.boardId)){ anchor=a; break; }
+    }
   }
   if(anchor===null){
     toast("No room for a "+n+"-input "+d.gate+" there — move "+comp.label+" first.");
@@ -12695,8 +13409,15 @@ function setBusWidth(comp,n){
   if(d.cat!=="bus"||[2,4,8].indexOf(n)<0||n===d.busWidth) return;
   var type=busTypeFor(d.busKind,n),w=DEFS[type].width;
   var anchor=null;
-  for(var a=Math.min(comp.anchor,boardOfComp(comp).cols-w);a>=0;a--){
-    if(canPlace(type,a,comp.id,comp.dy||0,comp.rot||0,comp.boardId)){ anchor=a; break; }
+  if(inSandbox()){
+    for(var da=0;da>=-w;da--)
+      if(canPlace(type,comp.anchor+da,comp.id,comp.dy||0,comp.rot||0,0)){
+        anchor=comp.anchor+da; break;
+      }
+  }else{
+    for(var a=Math.min(comp.anchor,boardOfComp(comp).cols-w);a>=0;a--){
+      if(canPlace(type,a,comp.id,comp.dy||0,comp.rot||0,comp.boardId)){ anchor=a; break; }
+    }
   }
   if(anchor===null){
     toast("No room for a "+n+"-bit "+d.label+" there — move "+comp.label+" first.");
@@ -12715,13 +13436,14 @@ function setBusWidth(comp,n){
   toast(comp.label+" is now "+n+"-bit. Wires to surviving pins followed.");
 }
 function rotateComp(comp){
-  setActiveBoard(boardOfComp(comp).id);
+  if(!inSandbox()) setActiveBoard(boardOfComp(comp).id);
   if(DEFS[comp.type].singleHole){
     toast(comp.label+" is a one-hole tie cap — rotating it would do nothing. Tap it to flip 0/1.");
     return;
   }
   var newRot=comp.rot===180?0:180;
-  var dy=nearestDy(comp.type,newRot,comp.dy||0,boardOfComp(comp).depth);
+  var dy=inSandbox()?(comp.dy||0)
+    :nearestDy(comp.type,newRot,comp.dy||0,boardOfComp(comp).depth);
   if(!canPlace(comp.type,comp.anchor,comp.id,dy,newRot,comp.boardId)){
     toast("No room to rotate "+comp.label+" there — move it first.");
     return;
@@ -12737,6 +13459,68 @@ function rotateComp(comp){
   applyWireFollow(plan);
   afterChange(true);
   toast("Rotated "+comp.label+" 180° — its pins swapped sides and its wires followed.");
+}
+/* ---------- sandbox wire splicing ----------
+   Tap a wire's body in Wire mode and the branch joins mid-run:
+   the tapped wire splits at the nearest tie point and the new
+   wire lands there, junction dot marking the join. A pending
+   end carrying spliceOf is that junction-in-waiting; Esc or a
+   tap on the same spot cancels with nothing split. */
+function wireById(id){
+  return state.wires.filter(function(w){return w.id===id;})[0]||null;
+}
+function netIdForHole(h){
+  if(h&&h.spliceOf){
+    var w=wireById(h.spliceOf);
+    if(w) return holeNetId(w.a);
+  }
+  return holeNetId(h);
+}
+function spliceJunctionAt(bx,by){
+  if(!inSandbox()) return null;
+  var best=null,bestD=0.34,bestP=null;
+  state.wires.forEach(function(w){
+    for(var i=0;i<=24;i++){
+      var pt=wirePoint(w,i/24), d=Math.hypot(pt.x-bx,pt.y-by);
+      if(d<bestD){ bestD=d; best=w; bestP=pt; }
+    }
+  });
+  if(!best) return null;
+  var J={c:Math.round(bestP.x),off:Math.round(bestP.y),
+    zone:"grid",board:0,spliceOf:best.id};
+  if((J.c===best.a.c&&J.off===best.a.off)||
+     (J.c===best.b.c&&J.off===best.b.off)) return null;
+  return J;
+}
+function splitWireAt(wire,J){
+  var oldB=cloneHole(wire.b);
+  wire.b=cloneHole(J);
+  addWire(cloneHole(J),oldB,wire.color);
+}
+function completeWireJoin(a,b,color){
+  var aEnd=cloneHole(a), bEnd=cloneHole(b);
+  [a,b].forEach(function(h){
+    if(h&&h.spliceOf){
+      var w=wireById(h.spliceOf);
+      if(w) splitWireAt(w,h);
+    }
+  });
+  return addWire(aEnd,bEnd,color);
+}
+function startSplice(wire){
+  var mid=wirePoint(wire,0.5);
+  var J={c:Math.round(mid.x),off:Math.round(mid.y),
+    zone:"grid",board:0,spliceOf:wire.id};
+  if((J.c===wire.a.c&&J.off===wire.a.off)||
+     (J.c===wire.b.c&&J.off===wire.b.off)){
+    toast("That wire is too short to splice — wire from one of its ends instead.");
+    return;
+  }
+  setMode("wire");
+  state.pendingHole=J;
+  state.selectedWireId=null; state.selectedId=null;
+  updateHint(); renderOverlay(); renderInspector(); renderActionBar();
+  toast("Splicing into that wire at tie point ("+J.c+", "+J.off+") — now tap where the branch goes. Esc cancels.");
 }
 function armWireEnd(wire,end){
   if(state.armedWireEnd&&state.armedWireEnd.wireId===wire.id&&state.armedWireEnd.end===end){
@@ -12759,7 +13543,7 @@ function commitWireEnd(wire,end,hole){
   }
   pushUndo();
   wire[end]=cloneHole(hole);
-  setActiveBoard(boardOfHole(hole).id);
+  if(!inSandbox()) setActiveBoard(boardOfHole(hole).id);
   state.armedWireEnd=null;
   state.selectedWireId=wire.id; state.selectedId=null;
   afterChange(true); updateHint();
@@ -12799,6 +13583,7 @@ function renderActionBar(){
       inc.title="More inputs (max 4)";
     }
     if(comp.type==="switch"||comp.type==="constant") btn("Flip","primary",function(){ flipSwitch(comp); });
+    if(d.cat==="power") btn(comp.state.on?"Unplug":"Plug in","primary",function(){ flipSwitch(comp); });
     if(d.dip){
       dipBits(comp).forEach(function(b,i){
         var db=btn("S"+(i+1)+"="+(b?1:0),b?"primary":"",function(){ flipDip(comp,i); });
@@ -12860,6 +13645,7 @@ function renderActionBar(){
       btn(armed?"Cancel":"Move end "+end.toUpperCase(),armed?"armed":"primary",
         function(){ armWireEnd(wire,end); });
     });
+    if(inSandbox()) btn("Splice branch","primary",function(){ startSplice(wire); });
     btn("Delete wire","danger",function(){
       pushUndo();
       state.wires=state.wires.filter(function(w){return w.id!==wire.id;});
@@ -12868,6 +13654,7 @@ function renderActionBar(){
   }
 }
 function describeHole(h){
+  if(h.zone==="grid") return "tie point ("+h.c+", "+h.off+")";
   var names={railTopPlus:"top + rail",railTopMinus:"top − rail",railBottomMinus:"bottom − rail",railBottomPlus:"bottom + rail"};
   var prefix=state.boards.length>1?boardOfHole(h).name+" ":"";
   if(names[h.zone]) return prefix+names[h.zone]+", column "+(h.c+1);
@@ -12894,6 +13681,7 @@ function holeTipHTML(h){
     });
   });
   if(pins.length) return escapeHtml(pins.join(" + "));
+  if(h.zone==="grid") return "";
   if(h.zone.indexOf("rail")===0)
     return h.zone.indexOf("Plus")>0?"+ rail":"\u2212 rail";
   return "";
@@ -13006,6 +13794,11 @@ function renderComponentList(){
 }
 function compStateText(c){
   if(c.fried) return "FRIED";
+  if(DEFS[c.type].cat==="power") return c.state.on?"plugged in":"unplugged";
+  if(c.type==="tunnel"){
+    var tv=(sim.pinValue[c.id]||{}).NET;
+    return "net "+c.label+" = "+(tv===undefined?"Z":tv);
+  }
   if(c.type==="switch"||c.type==="clock"||c.type==="constant") return c.state.on?"1":"0";
   if(c.type==="push") return c.state.pressed?"1":"0";
   if(c.type==="led") return (sim.ledState[c.id]||"off").toUpperCase();
@@ -13075,12 +13868,16 @@ function renderCircuitName(){
 /* ---------- bench bar: boards side by side ---------- */
 var benchRemoveArmedAt=0, benchBarSig="";
 function focusBoard(board){
-  var b=boardBoundsUnits();
+  var b=boardBoundsUnits(), L=layout(board.depth);
   view.panX=(board.x+board.cols/2)-(b.minX+b.maxX)/2;
-  view.panY=0;
+  view.panY=(board.y+L.maxY/2)-(b.minY+b.maxY)/2;
   applyView();
 }
 function addBreadboard(){
+  if(inSandbox()){
+    toast("Sandbox is one infinite tie-point grid — no breadboards to add. Switch to Bench for boards.");
+    return;
+  }
   ensureBoards();
   if(state.boards.length>=MAX_BOARDS){
     toast("The bench holds "+MAX_BOARDS+" breadboards — remove one first.");
@@ -13094,8 +13891,10 @@ function addBreadboard(){
   state.boards.forEach(function(b){ names[b.name]=true; });
   while(names["Board "+n]) n++;
   state.boardSeq=Math.max(state.boardSeq+1,n);
+  var nbCols=cur.cols<=40?cur.cols:22;
+  var spot=findBoardSpot(nbCols,cur.depth,cur);
   var nb={id:state.boardSeq,name:"Board "+n,
-    cols:cur.cols<=40?cur.cols:22,depth:cur.depth,x:0,y:0};
+    cols:nbCols,depth:cur.depth,x:spot.gx,y:spot.gy,gx:spot.gx,gy:spot.gy};
   state.boards.splice(state.boards.indexOf(cur)+1,0,nb);
   layoutBoards();
   setActiveBoard(nb.id);
@@ -13106,7 +13905,8 @@ function addBreadboard(){
   requestAnimationFrame(function(){ focusBoard(nb); renderDynamic(); });
   toast(nb.name+" is on the bench beside "+cur.name+", unpowered — "+
     "run jumper wires rail-to-rail (+ to +, − to −) from a powered "+
-    "board, then wire signals hole-to-hole across boards.");
+    "board, or place a power source on it and wire PWR→+ rail, "+
+    "GND→− rail. Drag its name strip to move it; it snaps to the grid.");
 }
 function removeActiveBoard(){
   ensureBoards();
@@ -13165,22 +13965,43 @@ function renderBenchBar(){
   if(!host) return;
   ensureBoards();
   var armed=Date.now()-benchRemoveArmedAt<=5000&&benchRemoveArmedAt>0;
-  var sig=state.boards.map(function(b){
+  var sig=state.benchMode+"|"+state.boards.map(function(b){
       return b.id+":"+b.name+":"+b.cols+"x"+b.depth+":"+
         boardPowerState(b).key;
-    }).join(";")+"|"+state.activeBoardId+"|"+(armed?"armed":"");
+    }).join(";")+"|"+state.activeBoardId+"|"+(armed?"armed":"")+
+    "|"+state.components.length+"|"+state.wires.length;
   if(sig===benchBarSig) return;
   var renameEl=document.getElementById("benchRename");
   if(renameEl&&document.activeElement===renameEl) return; /* don't eat typing */
   benchBarSig=sig;
-  var html='<span class="bench-label">Bench</span>';
+  var html='<span class="mode-switch" role="group" aria-label="Building mode">'+
+    '<button data-bench-mode="bench" class="'+(!inSandbox()?"active":"")+
+    '" aria-pressed="'+(!inSandbox())+
+    '" title="Bench: movable breadboards, wired hole-to-hole like real life">Bench</button>'+
+    '<button data-bench-mode="sandbox" class="'+(inSandbox()?"active":"")+
+    '" aria-pressed="'+(inSandbox())+
+    '" title="Sandbox: infinite tie-point grid for logical building — wire splicing, tunnels, no rails">Sandbox</button></span>';
+  if(inSandbox()){
+    html+='<span class="bench-note">Infinite tie-point grid · '+
+      state.components.length+" parts · "+state.wires.length+
+      ' wires · tap a wire body in Wire mode to splice · tunnels join by name</span>';
+    host.innerHTML=html;
+    host.querySelectorAll("[data-bench-mode]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        setBenchMode(btn.getAttribute("data-bench-mode"),true);
+      });
+    });
+    return;
+  }
+  html+='<span class="bench-label">Boards</span>';
   state.boards.forEach(function(b){
     var ps=boardPowerState(b);
     html+='<button class="bench-chip '+ps.key+
       (b.id===state.activeBoardId?" active":"")+
       '" data-bench-board="'+b.id+'" aria-pressed="'+
       (b.id===state.activeBoardId)+'" title="Select '+escapeHtml(b.name)+
-      " ("+b.cols+"×"+b.depth+") — "+escapeHtml(ps.detail)+'">'+
+      " ("+b.cols+"×"+b.depth+") — "+escapeHtml(ps.detail)+
+      '. Drag its name strip on the stage to move it.">'+
       '<span class="pdot"></span><span class="bname">'+escapeHtml(b.name)+
       '</span><span class="pstate">'+escapeHtml(ps.label)+"</span></button>";
   });
@@ -13193,7 +14014,13 @@ function renderBenchBar(){
   if(state.boards.length>1)
     html+='<button class="tool-btn bench-remove'+(armed?" armed":"")+
       '" id="benchRemove">'+(armed?"Tap again to remove":"Remove board")+"</button>";
+  html+='<span class="bench-note">Drag a board by its name strip — snaps to grid</span>';
   host.innerHTML=html;
+  host.querySelectorAll("[data-bench-mode]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      setBenchMode(btn.getAttribute("data-bench-mode"),true);
+    });
+  });
   host.querySelectorAll("[data-bench-board]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var b=boardById(+btn.getAttribute("data-bench-board"));
@@ -13220,7 +14047,7 @@ function renderBenchBar(){
 }
 function renderStatus(){
   var host=document.getElementById("statusbar");
-  var html='<button class="pill'+(state.power?" on":"")+'" id="powerPill" '+
+  var html=inSandbox()?"":'<button class="pill'+(state.power?" on":"")+'" id="powerPill" '+
     'title="Tap to '+(state.power?"unplug":"plug in")+' the '+POWER_SKINS[state.powerSkin].name+'">'+
     '<span class="dot"></span>Power '+(state.power?"on":"off")+"</button>";
   state.components.filter(function(c){return c.type==="led";}).forEach(function(c){
@@ -13247,10 +14074,12 @@ function renderStatus(){
   });
   html+='<span class="pill '+(sim.oscillating?"bad":"ok")+'">'+
     (sim.oscillating?"Oscillating":"Settled in "+sim.passes+(sim.passes===1?" pass":" passes"))+"</span>";
-  html+='<span class="pill">'+(state.boards.length>1
-    ?state.boards.length+" boards · ":"")+state.components.length+
-    " parts · "+state.wires.length+" wires · "+
-    escapeHtml(activeBoard().name)+" "+state.cols+"×"+state.depth+"</span>";
+  html+='<span class="pill">'+(inSandbox()
+    ?"Sandbox grid · "+state.components.length+" parts · "+
+      state.wires.length+" wires"
+    :(state.boards.length>1?state.boards.length+" boards · ":"")+
+      state.components.length+" parts · "+state.wires.length+" wires · "+
+      escapeHtml(activeBoard().name)+" "+state.cols+"×"+state.depth)+"</span>";
   if(sim.warnings.length)
     html+='<span class="pill warn">'+sim.warnings.length+" warning"+(sim.warnings.length>1?"s":"")+"</span>";
   if(html!==renderStatus._cache){
@@ -13431,6 +14260,11 @@ function flipSwitch(comp){
   comp.state.on=!comp.state.on;
   state.selectedId=comp.id;
   afterChange(true);
+  if(DEFS[comp.type].cat==="power")
+    toast(comp.label+" ("+DEFS[comp.type].label+") "+
+      (comp.state.on
+        ?"plugged in — PWR drives 1, GND drives 0."
+        :"unplugged — its pins float and whatever it fed goes dark."));
 }
 
 /* ---------- modes & hint ---------- */
@@ -13453,9 +14287,14 @@ function updateHint(){
   if(state.mode==="place"&&state.placing)
     h.textContent="Placing "+(DEFS[state.placing].cat==="gate"&&DEFS[state.placing].gate!=="NOT"
       ?DEFS[state.placing].inputs+"-input ":"")+DEFS[state.placing].label+
-      " — tap anywhere: top field, spine, or bottom field. Esc cancels";
+      (inSandbox()?" — tap a tie point to drop it on the grid. Esc cancels"
+        :" — tap anywhere: top field, spine, or bottom field. Esc cancels");
   else if(state.mode==="wire")
-    h.textContent=(state.pendingHole?"Now tap the second hole — on this board or another (or drag to it). Esc cancels":"Wire mode: tap a hole, then another hole — across boards too, rails included — or drag hole to hole.")+(state.pinLabels?"":" Hover or press a hole to see its pin name.");
+    h.textContent=inSandbox()
+      ?(state.pendingHole
+        ?"Now tap the second tie point — or tap a wire's body to splice into it. Esc cancels"
+        :"Wire mode: tap a tie point, then another — or tap a wire's body to splice a branch into it (junction dot = joined; crossings alone join nothing).")
+      :(state.pendingHole?"Now tap the second hole — on this board or another (or drag to it). Esc cancels":"Wire mode: tap a hole, then another hole — across boards too, rails included — or drag hole to hole.")+(state.pinLabels?"":" Hover or press a hole to see its pin name.");
   else if(state.armedWireEnd)
     h.textContent="Tap the destination hole for wire end "+state.armedWireEnd.end.toUpperCase()+" — tap the handle again to cancel";
   else if(state.selectedWireId)
@@ -13463,7 +14302,9 @@ function updateHint(){
   else if(state.selectedId&&compById(state.selectedId)&&compById(state.selectedId).type==="led")
     h.textContent="Pick a colour for this LED in the action bar or inspector — Default follows Settings";
   else
-    h.textContent="Tap a switch, tie cap or DIP lever to flip it · drag parts anywhere, wires follow · tap a wire to move its ends · double-tap a subcircuit to edit inside";
+    h.textContent=inSandbox()
+      ?"Tap a switch, tie cap or power source to flip it · drag parts anywhere on the grid, wires follow · rename tunnels to the same name to join nets · drag empty grid to pan, pinch or scroll to zoom"
+      :"Tap a switch, tie cap, DIP lever or power source to flip it · drag parts anywhere, wires follow · drag a board's name strip to move the board · tap a wire to move its ends · double-tap a subcircuit to edit inside";
 }
 function startPlacing(type){
   if(state.placing===type){ setMode("select"); return; }
@@ -13507,6 +14348,8 @@ function boardPos(e){
   return {x:p.x,y:p.y};
 }
 function nearestHole(bx,by){
+  if(inSandbox())
+    return {c:Math.round(bx),off:Math.round(by),zone:"grid",board:0};
   /* holes sit on integer columns and known rows, so the nearest
      is one of the columns beside bx on whichever board is under
      the pointer — no scan of the whole bench (4,800 holes on
@@ -13595,7 +14438,12 @@ svgEl.addEventListener("pointerdown",function(e){
       afterChange(true);
       toast("Placed "+comp.label+" ("+(DEFS[comp.type].cat==="gate"&&DEFS[comp.type].gate!=="NOT"
         ?DEFS[comp.type].inputs+"-input ":"")+DEFS[comp.type].label+") "+placementName(comp)+
-        ". Drag it anywhere, or wire it up in Wire mode."+
+        (DEFS[comp.type].cat==="power"
+          ?(inSandbox()?". Wire PWR to VCC pins and GND to GND pins to feed chips; tap it to unplug."
+            :". Wire PWR to the red + rail and GND to the blue − rail to feed this board; tap it to unplug.")
+          :comp.type==="tunnel"
+          ?". Rename it to match another tunnel and the two nets join."
+          :". Drag it anywhere, or wire it up in Wire mode.")+
         (challengeRun?" Challenge bin: ×"+chalBinRemaining(challengeById(challengeRun.id))[expertBaseType(comp.type)]+" left.":expertOn()?" Bin: ×"+expertStock(comp.type)+" left.":""));
       if(!e.shiftKey||(challengeRun?!challengeCanPlace(state.placing,false):expertOn()&&expertStock(state.placing)<=0)) setMode("select");
     }else{
@@ -13606,25 +14454,31 @@ svgEl.addEventListener("pointerdown",function(e){
   if(state.mode==="wire"){
     var hole=nearestHole(bp.x,bp.y-touchOffsetUnits(e)*0);
     if(!hole){ toast("Tap closer to a hole — strips and rails count."); return; }
+    /* sandbox: tapping a wire's body splices into it */
+    var spliceJ=spliceJunctionAt(bp.x,bp.y);
+    if(spliceJ) hole=spliceJ;
     if(state.pendingHole){
       var a=state.pendingHole;
       state.pendingHole=null; updateHint();
       if(a.c===hole.c&&a.zone===hole.zone&&a.off===hole.off&&
          boardOfHole(a).id===boardOfHole(hole).id){ renderOverlay(); return; }
-      if(holeNetId(a)===holeNetId(hole)){
-        toast("Those holes are already the same net ("+describeHole(a)+") — no wire needed.");
+      if(netIdForHole(a)===netIdForHole(hole)){
+        toast("Those "+(inSandbox()?"tie points":"holes")+" are already the same net ("+describeHole(a)+") — no wire needed.");
         renderOverlay(); return;
       }
       pushUndo();
-      var w=addWire(a,hole,state.wireColor==="auto"?undefined:state.wireColor);
+      var w=completeWireJoin(a,hole,state.wireColor==="auto"?undefined:state.wireColor);
       state.selectedWireId=w.id; state.selectedId=null;
-      setActiveBoard(boardOfHole(hole).id);
+      if(!inSandbox()) setActiveBoard(boardOfHole(hole).id);
       afterChange(true);
-      if(boardOfHole(a).id!==boardOfHole(hole).id)
+      if(a.spliceOf||hole.spliceOf)
+        toast("Spliced — the branch joins mid-wire at the junction dot.");
+      else if(!inSandbox()&&boardOfHole(a).id!==boardOfHole(hole).id)
         toast("Jumper across boards: "+describeHole(a)+" → "+describeHole(hole)+".");
       return;
     }
     state.pendingHole=hole; updateHint(); renderOverlay();
+    if(spliceJ) toast("Splicing into that wire at tie point ("+spliceJ.c+", "+spliceJ.off+") — now tap where the branch goes. Esc cancels.");
     drag={kind:"wireCreate",startPx:{x:e.clientX,y:e.clientY},moved:false};
     return;
   }
@@ -13651,7 +14505,7 @@ svgEl.addEventListener("pointerdown",function(e){
   }
   var comp2=compAt(bp.x,bp.y);
   if(comp2){
-    setActiveBoard(boardOfComp(comp2).id);
+    if(!inSandbox()) setActiveBoard(boardOfComp(comp2).id);
     state.selectedId=comp2.id; state.selectedWireId=null;
     renderInspector(); renderComponentList(); renderOverlay(); updateHint();
     if(comp2.type==="push"){ comp2.state.pressed=true; afterChange(false); }
@@ -13659,6 +14513,18 @@ svgEl.addEventListener("pointerdown",function(e){
           startAnchor:comp2.anchor,startDy:comp2.dy||0,
           attached:attachedWireEnds(comp2),
           startBoardX:bp.x,startBoardY:bp.y,moved:false,undoPushed:false,preview:null};
+    return;
+  }
+  var grabBoard=boardGrabAt(bp.x,bp.y);
+  if(grabBoard){
+    setActiveBoard(grabBoard.id);
+    state.selectedId=null; state.selectedWireId=null;
+    renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+    benchBarSig=""; renderBenchBar();
+    drag={kind:"board",board:grabBoard,startPx:{x:e.clientX,y:e.clientY},
+          startBoardX:bp.x,startBoardY:bp.y,
+          origGx:grabBoard.gx,origGy:grabBoard.gy,
+          moved:false,undoPushed:false,preview:null};
     return;
   }
   var wire2=wireAt(bp.x,bp.y);
@@ -13675,9 +14541,11 @@ svgEl.addEventListener("pointerdown",function(e){
   if(tappedBoard) setActiveBoard(tappedBoard.id);
   renderInspector(); renderComponentList(); renderOverlay(); updateHint();
   benchBarSig=""; renderBenchBar();
-  /* tap on the power source (off the slab's left edge) plugs /
-     unplugs; dragging from there still pans */
-  var onPower=bp.x<-1.30&&bp.y>-1.65&&bp.y<4.6;
+  /* tap on the bench charger (off the first board's left edge,
+     wherever that board sits) plugs / unplugs; dragging pans */
+  var fb0=firstBoard();
+  var onPower=!inSandbox()&&bp.x<fb0.x-1.30&&bp.x>fb0.x-5.6&&
+    bp.y>fb0.y-1.65&&bp.y<fb0.y+4.6;
   drag={kind:onPower?"maybePower":"maybePan",startPx:{x:e.clientX,y:e.clientY},
         panX:view.panX,panY:view.panY,scale:boardScale(),moved:false};
 });
@@ -13708,17 +14576,42 @@ svgEl.addEventListener("pointermove",function(e){
     }
     renderOverlay(); return;
   }
+  if(drag&&drag.kind==="board"){
+    if(Math.hypot(e.clientX-drag.startPx.x,e.clientY-drag.startPx.y)>6)
+      drag.moved=true;
+    if(drag.moved){
+      var ngx=drag.origGx+Math.round(bp.x-drag.startBoardX);
+      var ngy=drag.origGy+Math.round(bp.y-drag.startBoardY);
+      var okSpot=boardSpotFree(drag.board.cols,drag.board.depth,
+        ngx,ngy,drag.board.id);
+      drag.preview={gx:ngx,gy:ngy,ok:okSpot};
+      if(okSpot&&(ngx!==drag.board.gx||ngy!==drag.board.gy)){
+        if(!drag.undoPushed){ pushUndo(); drag.undoPushed=true; }
+        drag.board.gx=ngx; drag.board.gy=ngy;
+        layoutBoards();
+        boardLayerKey="";
+        afterChange(false);
+      }else renderOverlay();
+    }
+    return;
+  }
   if(drag&&drag.kind==="wireBody"){
     var dc=Math.round(bp.x-drag.startBoardX), dr=Math.round(bp.y-drag.startBoardY);
     if(Math.hypot(e.clientX-drag.startPx.x,e.clientY-drag.startPx.y)>10) drag.moved=true;
     if(drag.moved&&(dc||dr)){
-      var na=holeFromXY(drag.wire.a.c+dc,
-        holeXY(drag.wire.a).y-boardOfHole(drag.wire.a).y+dr,
-        boardOfHole(drag.wire.a));
-      var nb=holeFromXY(drag.wire.b.c+dc,
-        holeXY(drag.wire.b).y-boardOfHole(drag.wire.b).y+dr,
-        boardOfHole(drag.wire.b));
-      drag.preview=(na&&nb&&holeNetId(na)!==holeNetId(nb))?{a:na,b:nb}:null;
+      if(inSandbox()){
+        var ga={c:drag.wire.a.c+dc,off:drag.wire.a.off+dr,zone:"grid",board:0};
+        var gb={c:drag.wire.b.c+dc,off:drag.wire.b.off+dr,zone:"grid",board:0};
+        drag.preview=(holeNetId(ga)!==holeNetId(gb))?{a:ga,b:gb}:null;
+      }else{
+        var na=holeFromXY(drag.wire.a.c+dc,
+          holeXY(drag.wire.a).y-boardOfHole(drag.wire.a).y+dr,
+          boardOfHole(drag.wire.a));
+        var nb=holeFromXY(drag.wire.b.c+dc,
+          holeXY(drag.wire.b).y-boardOfHole(drag.wire.b).y+dr,
+          boardOfHole(drag.wire.b));
+        drag.preview=(na&&nb&&holeNetId(na)!==holeNetId(nb))?{a:na,b:nb}:null;
+      }
     }else if(drag.moved) drag.preview=null;
     renderOverlay(); return;
   }
@@ -13731,10 +14624,16 @@ svgEl.addEventListener("pointermove",function(e){
         }
       }
       var dragBoard=boardOfComp(drag.comp);
-      var targetAnchor=Math.max(0,Math.min(dragBoard.cols-DEFS[drag.comp.type].width,
-        drag.startAnchor+Math.round(bp.x-drag.startBoardX)));
-      var targetDy=nearestDy(drag.comp.type,drag.comp.rot||0,
-        drag.startDy+(bp.y-drag.startBoardY),dragBoard.depth);
+      var targetAnchor,targetDy;
+      if(inSandbox()){
+        targetAnchor=drag.startAnchor+Math.round(bp.x-drag.startBoardX);
+        targetDy=drag.startDy+Math.round(bp.y-drag.startBoardY);
+      }else{
+        targetAnchor=Math.max(0,Math.min(dragBoard.cols-DEFS[drag.comp.type].width,
+          drag.startAnchor+Math.round(bp.x-drag.startBoardX)));
+        targetDy=nearestDy(drag.comp.type,drag.comp.rot||0,
+          drag.startDy+(bp.y-drag.startBoardY),dragBoard.depth);
+      }
       var okPlace=canPlace(drag.comp.type,targetAnchor,drag.comp.id,targetDy,drag.comp.rot||0,dragBoard.id);
       /* wires plugged into this part's pin strips follow it live;
          a spot where a following plug has no free hole in its pin's
@@ -13786,25 +14685,38 @@ function endPointer(e){
   if(drag.kind==="wireCreate"){
     if(drag.moved&&state.pendingHole){
       var hole=nearestHole(bp.x,bp.y-off);
+      var spliceJ2=spliceJunctionAt(bp.x,bp.y-off);
+      if(spliceJ2) hole=spliceJ2;
       var a=state.pendingHole;
       if(hole&&!(hole.c===a.c&&hole.zone===a.zone&&hole.off===a.off&&
          boardOfHole(hole).id===boardOfHole(a).id)){
-        if(holeNetId(a)===holeNetId(hole)){
-          toast("Those holes are already the same net — no wire needed.");
+        if(netIdForHole(a)===netIdForHole(hole)){
+          toast("Those "+(inSandbox()?"tie points":"holes")+" are already the same net — no wire needed.");
           state.pendingHole=null;
         }else{
           pushUndo();
-          var w=addWire(a,hole,state.wireColor==="auto"?undefined:state.wireColor);
+          var w=completeWireJoin(a,hole,state.wireColor==="auto"?undefined:state.wireColor);
           state.pendingHole=null;
           state.selectedWireId=w.id; state.selectedId=null;
-          setActiveBoard(boardOfHole(hole).id);
+          if(!inSandbox()) setActiveBoard(boardOfHole(hole).id);
           afterChange(true);
-          if(boardOfHole(a).id!==boardOfHole(hole).id)
+          if(a.spliceOf||hole.spliceOf)
+            toast("Spliced — the branch joins mid-wire at the junction dot.");
+          else if(!inSandbox()&&boardOfHole(a).id!==boardOfHole(hole).id)
             toast("Jumper across boards: "+describeHole(a)+" → "+describeHole(hole)+".");
         }
         updateHint();
       }
       /* dragged to nowhere: keep the pending end for tap-tap */
+    }
+  }else if(drag.kind==="board"){
+    if(drag.moved){
+      afterChange(true);
+      var bmsg="Moved "+drag.board.name+" — snapped to the grid at ("+
+        drag.board.gx+", "+drag.board.gy+"). Its parts and wires rode along.";
+      if(drag.preview&&!drag.preview.ok)
+        bmsg+=" That last spot overlapped another board, so it stayed at the last clear position.";
+      toast(bmsg);
     }
   }else if(drag.kind==="wireEnd"){
     if(drag.moved&&drag.targetHole){
@@ -13840,7 +14752,8 @@ function endPointer(e){
         else toast(sealedToast(comp));
       }else{
         lastTap={compId:comp.id,time:now};
-        if(comp.type==="switch"||comp.type==="constant") flipSwitch(comp);
+        if(comp.type==="switch"||comp.type==="constant"||
+           DEFS[comp.type].cat==="power") flipSwitch(comp);
         else if(DEFS[comp.type].dip){
           var col=Math.max(0,Math.min(DEFS[comp.type].dip-1,
             Math.round(bp.x-boardOfComp(comp).x-comp.anchor)));
@@ -13884,7 +14797,7 @@ svgEl.addEventListener("dblclick",function(e){
 });
 svgEl.addEventListener("wheel",function(e){
   e.preventDefault();
-  view.zoom=clampZoom(view.zoom*(e.deltaY<0?1.12:0.89));
+  view.zoom=clampZoom(view.zoom*(e.deltaY<0?1.16:0.86));
   applyView();
 },{passive:false});
 
@@ -13933,7 +14846,9 @@ document.getElementById("settingsClose").addEventListener("click",function(){
 document.getElementById("placeFree").addEventListener("click",function(){
   if(!state.placing) return;
   var slot=firstFreeSlot(state.placing,0,state.activeBoardId);
-  if(!slot){ toast("No free slot for a "+DEFS[state.placing].label+" on "+activeBoard().name+" — widen it or select another board."); return; }
+  if(!slot){ toast(inSandbox()
+    ?"No free spot for a "+DEFS[state.placing].label+" near the origin — drag it onto open grid instead."
+    :"No free slot for a "+DEFS[state.placing].label+" on "+activeBoard().name+" — widen it or select another board."); return; }
   if(!placementGate(state.placing)){ setMode("select"); return; }
   pushUndo();
   var comp=addComponent(state.placing,slot.anchor,{dy:slot.dy,boardId:slot.boardId});
@@ -13953,12 +14868,22 @@ function doUndo(){
   restore(undoStack.pop()); syncUndoBtn(); fitView();
   toast("Undone.");
 }
-document.getElementById("zoomIn").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom*1.25); fitView(); });
-document.getElementById("zoomOut").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom/1.25); fitView(); });
+document.getElementById("zoomIn").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom*1.4); fitView(); });
+document.getElementById("zoomOut").addEventListener("click",function(){ view.zoom=clampZoom(view.zoom/1.4); fitView(); });
 document.getElementById("zoomFit").addEventListener("click",function(){ view.zoom=1; view.panX=0; view.panY=0; fitView(); });
 document.getElementById("clearBtn").addEventListener("click",function(){
   exitLesson(false); exitChallenge(false);
   pushUndo();
+  if(inSandbox()){
+    state.components=[]; state.wires=[];
+    state.selectedId=null; state.selectedWireId=null;
+    state.pendingHole=null; state.armedWireEnd=null;
+    state.circuitName="Sandbox"; state.circuitSub="infinite tie-point grid";
+    state.exampleDesc="";
+    afterChange(true);
+    toast("Sandbox grid cleared — the bench circuit is untouched. Undo brings the build back.");
+    return;
+  }
   var board=activeBoard();
   state.components=state.components.filter(function(c){
     return boardOfComp(c).id!==board.id; });
@@ -15117,6 +16042,7 @@ function renderPanelPicker(){
   PANEL_PICKER_GROUPS.forEach(function(group){
     var types=Object.keys(DEFS).filter(function(t){
       var d=DEFS[t];
+      if(t==="tunnel") return false;
       if(d.cat!==group[0]&&
          !(group[0]==="bus"&&d.cat==="busboard")) return false;
       /* one entry per gate: the 3/4-input pin sets are the
@@ -16706,7 +17632,8 @@ function syncHeaderPower(){
   btn.classList.toggle("on",!!state.power);
   btn.setAttribute("aria-pressed",state.power?"true":"false");
   var label=document.getElementById("headerPowerLabel");
-  if(label) label.textContent="Power "+(state.power?"on":"off");
+  if(label) label.textContent=(typeof inSandbox==="function"&&inSandbox()
+    ?"Bench power ":"Power ")+(state.power?"on":"off");
 }
 document.getElementById("headerPower").addEventListener("click",function(){
   togglePower();
@@ -16772,6 +17699,7 @@ syncHeaderPower();
 applyLook();
 panel=defaultPanel();
 function finishBoot(){
+  if(typeof syncModeChrome==="function") syncModeChrome();
   renderAll();
   try{ renderLessons(true); }catch(err){ console.error(err); }
   try{ renderOrigins(true); }catch(err){ console.error(err); }
