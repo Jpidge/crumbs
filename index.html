@@ -183,6 +183,29 @@
   .rack-dot.on{background:var(--amber);box-shadow:0 0 7px var(--amber)}
   .rack-dot.x{background:var(--coral,#f17470)}
   .rack-val{font-family:ui-monospace,monospace;font-weight:700;color:var(--muted)}
+  /* circuit title: the current template / circuit name, right
+     above the breadboard window */
+  .circuit-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;
+    padding:9px 12px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .circuit-title .ct-name{font-size:19px;font-weight:900;line-height:1.15;
+    letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+  .circuit-title .ct-sub{font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+    font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+  /* shared bus board body: bit cells B7..B0 + value readout */
+  .mb-busboard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px}
+  .bus-bits{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .bus-bit{display:flex;flex-direction:column;align-items:center;gap:2px;
+    min-width:34px;padding:5px 0 4px;border:2px solid var(--line);border-radius:9px;
+    background:var(--panel2);font-family:"IBM Plex Mono",monospace}
+  .bus-bit .bb-name{font-size:10px;font-weight:700;color:var(--muted)}
+  .bus-bit .bb-val{font-size:16px;font-weight:700;line-height:1;color:var(--muted)}
+  .bus-bit.on{border-color:var(--amber)}
+  .bus-bit.on .bb-val{color:var(--amber)}
+  .bus-bit.x{border-color:var(--trouble)}
+  .bus-bit.x .bb-val{color:var(--trouble)}
+  .bus-bit.z{border-style:dashed}
+  .bus-value{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px;text-align:center}
+  .bus-fight{color:var(--trouble);font-weight:900;font-size:13px;text-align:center}
   /* predict-then-step */
   .predict{margin:12px 0;padding:12px;border:2px dashed var(--line);border-radius:14px}
   .predict h4{margin:0 0 6px;font-size:14px}
@@ -1284,7 +1307,7 @@
           <input type="range" id="depthRange" min="3" max="6" step="1" value="5">
           <output id="depthOut">5</output>
         </div>
-        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">The board is a grid formula in a box: resize it and the holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed. <b>Wide plane</b> gives the stage the full width — a long bench like the SAP-1 pans sideways at readable size instead of shrinking to a strip. The SAP-1 template opens in Wide plane on its own.</p>
+        <p style="font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 0">The board is a grid formula in a box: resize it and the holes, rails and strip nets regenerate. Parts that no longer fit are shifted or removed. <b>Wide plane</b> gives the stage the full width — a long bench like the SAP-1 pans sideways at readable size instead of shrinking to a strip. The SAP-1 and ALU templates open in Wide plane on their own.</p>
         </div>
       </div>
     </aside>
@@ -1323,7 +1346,7 @@
           <option value="ram">RAM write / read (74LS189)</option>
           <option value="hexcount">Counter → hex display (74LS161)</option>
           <option value="dip7seg">DIP switches → 7-segment (74LS48)</option>
-          <option value="alu">ALU add / subtract (74LS283 + 74LS86)</option>
+          <option value="alu">ALU add / subtract (74LS283 ×2 + 74LS86 ×2 + 74LS245)</option>
           <option value="pc">Program counter (74LS161 + 74LS245)</option>
           <option value="output">Output register (74LS173 ×2 + 74LS245)</option>
           <option value="sap1">SAP-1 — full 8-bit computer (runs 042)</option>
@@ -1339,6 +1362,10 @@
       <div class="lesson-bar" id="lessonBar" aria-live="polite"></div>
       <div class="chal-bar" id="chalBar" aria-live="polite"></div>
       <div class="output-rack" id="outputRack" aria-label="Output rack"></div>
+      <div class="circuit-title" id="circuitTitle" aria-live="polite">
+        <span class="ct-name" id="circuitName">NAND starter</span>
+        <span class="ct-sub" id="circuitSub">template · 74LS00, one gate</span>
+      </div>
       <div class="stage">
         <svg id="board" role="img" width="972" height="800" viewBox="-1.65 -1.5 24.3 20" aria-label="Rendered breadboard. Use the parts palette to place components, Wire mode to connect holes, and click switches and tie caps to flip them. Component states are also listed in the inspector panel." preserveAspectRatio="xMidYMid meet">
           <defs>
@@ -1395,13 +1422,13 @@
           <li><b>Registers and buses speak tri-state.</b> The 74LS173 is a 4-bit register: with both G enables low, a rising CLK edge loads 1D–4D into 1Q–4Q; CLR high clears it at once; M or N high disconnects the Q pins entirely (Z — high impedance, driving nothing, not even 0). The 74LS245 is an octal bus transceiver: OĒ low connects A1–A8 to B1–B8 in the direction DIR picks (1 = A→B, 0 = B→A), OĒ high disconnects both sides. That's how several parts share one bus: exactly one driver enabled at a time, everyone else at Z. Enable two drivers that disagree and the net goes X — the fight is real. Try the Register-on-a-bus template.</li>
           <li><b>Counters count edges, RAM answers levels.</b> The 74LS161 adds one on each rising CLK edge while ENP and ENT are high; LOAD̄ low loads A–D on the next edge instead (synchronous), CLR̄ low clears instantly (asynchronous), and RCO lights at 1111 with ENT high — the carry into the next counter. The 74LS189 is 16 words × 4 bits with no clock at all: CS̄ low + WĒ high reads the addressed word on O0̄–O3̄ <i>inverted</i> (the real chip's party trick — re-invert with a 74LS04), CS̄ low + WĒ low writes D0–D3 into it for as long as WĒ stays low with the outputs disconnected, and CS̄ high deselects to Z. Try the Counter and RAM templates.</li>
           <li><b>Displays and DIP switches.</b> The 7-segment display is common-cathode: wire COM to the blue − rail and a segment lights when its pin (a–g, dp) is high — drive it from a 74LS48 BCD decoder (the 74LS47 is its common-anode twin, outputs active-low, so it would light a common-cathode display backwards). The hex display takes 4 bits (D0 least significant) and shows 0–F, or −8…7 in signed mode (select it to toggle). Both follow the Settings LED colour, or their own from the inspector. A DIP switch bank is 4 or 8 little switches in one body: tap a lever on the board to flip just that one, S1 is the least significant bit. Try the Counter → hex and DIP → 7-segment templates.</li>
-          <li><b>Addition and subtraction are one circuit.</b> The 74LS283 adds two 4-bit words plus a carry-in: A + B + C0, low bits on Σ1–Σ4 (bit 1 is least significant on this datasheet), overflow on C4 — chain C4 into a second chip's C0 for 8 bits. Run B through a 74LS86 XOR bank with a SUB switch on the other input of every gate and on C0, and SUB flips the same hardware between add (B unchanged, C0=0) and subtract (B inverted, C0=1, so A + B̄ + 1 = A − B in two's complement; C4=1 then means no borrow). An unwired C0 floats high and quietly adds 1 — tie it low for plain addition. Try the ALU template.</li>
+          <li><b>Addition and subtraction are one circuit.</b> The 74LS283 adds two 4-bit words plus a carry-in: A + B + C0, low bits on Σ1–Σ4 (bit 1 is least significant on this datasheet), overflow on C4 — chain C4 into a second chip's C0 for 8 bits. Run B through a 74LS86 XOR bank with a SUB switch on the other input of every gate and on C0, and SUB flips the same hardware between add (B unchanged, C0=0) and subtract (B inverted, C0=1, so A + B̄ + 1 = A − B in two's complement; C4=1 then means no borrow). An unwired C0 floats high and quietly adds 1 — tie it low for plain addition. The ALU template is the full 8-bit Ben Eater version: two 74LS283s chained C4→C0 (low and high nibbles), two 74LS86s inverting B under SUB, and the sum driving the bus through a 74LS245 under EO.</li>
           <li><b>The full SAP-1.</b> The SAP-1 template is Ben Eater's 8-bit computer assembled module by module on one long bench: clock, program counter (74LS161), MAR, 16 bytes of 74LS189 RAM, instruction register, a control unit that is two 28C16 EEPROMs holding the microcode, A and B registers, a 74LS283+74LS86 ALU, flags, and an output register feeding a decimal display — all talking over one shared 8-bit bus with 74LS245 tri-state drivers. It boots running LDA 14 / ADD 15 / OUT / HLT and lands on 042. Pause and Step beat by beat: FETCH lights for the two fetch beats (CO+MI, then RO+II+CE), the sixteen control LEDs in the indicator annex spell the microinstruction, BUS LEDs show what's on the bus — or watch the output rack above the board, which mirrors every LED and display and locates the part when tapped. Flip RESET on and off to run it again. The instruction set is NOP, LDA, ADD, SUB, STA, LDI, JMP, JC, JZ, OUT, HLT — edit the program in the RAM chips' inspector editor, or rewrite the microcode itself in the EEPROMs' hex editor (A0–A2 T-step, A3–A6 opcode, A7 carry, A8 zero). Enable two bus drivers at once and the bus goes X with a fight warning, exactly as it should. The whole machine also drops onto the module panel as one board — wire a Clock board into its CLK port and watch 042 appear — and SAP-1 Golf challenges you to strip it leaner while it still computes.</li>
           <li><b>Time has controls.</b> The toolbar pauses every Clock tile (555 timers freeze too), steps one clean 0→1 pulse — exactly one rising edge, one count — and sets the clock speed from 0.25 to 8 Hz. The 555 Timer tile keeps its own time: astable free-runs OUT as a square wave at its set rate, monostable fires one OUT pulse on a falling TRIG edge, and RESET low kills OUT at once. Select a 555 to switch mode and rate.</li>
           <li><b>Your circuit keeps itself.</b> Every change autosaves to this browser and comes back on reload — Reset to template throws the save away and returns to the NAND starter. <b>Copy share link</b> packs the whole circuit and your settings into the link itself; whoever opens it gets exactly this board. Big circuits make long links — for those, Export JSON travels better.</li>
           <li><b>Every LED can have its own colour.</b> Settings holds the default; select an individual LED and pick from the swatches in the inspector or the action bar — red, amber, green, blue, white, pink, purple, warm white — or Default to follow Settings again. LED module boards on the panel get the same choice, and each LED's colour travels with an exported circuit.</li>
           <li><b>Constant is a tie cap.</b> It plugs into a single hole and drives that whole strip to 0 or 1 — a hardwired tie, like a jumper to GND or +5 V without running the wire. Tap the cap to flip it. A switch is a control you flip during a run; a tie cap is a value you set while building, and a screenshot tells them apart.</li>
-          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>Module Panel</b> page — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want.</li>
+          <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. Or lay one out as its own board on the <b>Module Panel</b> page — <b>Add board</b> there takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want. Add a <b>Bus</b> board for a visible shared 8-bit bus — B0–B7 ports on both edges, several tri-state drivers allowed on one bit (Z lets go, 0 against 1 fights to X), the byte read out on its face; direct module-to-module wiring still works without it.</li>
           <li><b>Wires route around components</b>, never across them, and <b>don't layer on the same row</b> when there's room: Straight (the default) gives each run its own row or lane, Curved gives each jumper its own arc, and both hop around other wires' plugs instead of passing under them; even Spaghetti (a Big Bird's nest — same holes, same circuit, purely cosmetic) tangles in the clear space. <b>Settings</b> (⚙ in the toolbar) holds the power source, the LED colour, the palette, the breadboard colour, the wire style, and pin labels — mix and match freely. High is always the bright colour with the moving dashes, X is the trouble colour, and Z floats dashed.</li>
           <li><b>Pin names are on the chips</b> — small labels inside each DIP, beside the pin they name (1A, 1B, 1Y, VCC, GND…). With labels showing there is no hover tooltip — the names are already there. Turn them off in Settings for a clean body, and then hovering a hole (or pressing and dragging on touch) shows just its pin name — 1Y, VCC, + rail — and nothing else.</li>
           <li><b>Placement is free.</b> Switches, LEDs and gate tiles can sit up in the top strip field, on the centre spine, or down in the bottom field — drag them there, or rotate a part 180°. A DIP chip dragged off the spine shorts its opposite pins through the strips, exactly like the real board.</li>
@@ -1438,7 +1465,10 @@
         template's switches, DIP banks and clock become input ports (starting at the template's
         own settings; tap one to flip it, or wire into it), its LEDs and displays become output
         ports, and the circuit inside keeps its state. Wire a Switch board into the ALU
-        template's SUB, or a Clock board into the Counter template's CLK. A chip's VCC/GND pins
+        template's SUB, or a Clock board into the Counter template's CLK. Add a <b>Bus</b> board
+        for a visible shared 8-bit bus: wire module outputs into its B0–B7 ports (several
+        tri-state drivers can share one bit — Z lets go, 0 against 1 fights to X) and wire
+        B0–B7 back out into module inputs; direct module-to-module wiring still works without it. A chip's VCC/GND pins
         are not ports: they're wired internally to its board's rails, so a snapped board on a
         powered panel is a powered chip — every other pin becomes a named port you wire port
         to port.</p>
@@ -1469,7 +1499,7 @@
   </div>
   <p>Board layout, power source, LED colour, palette, breadboard colour, wire style and pin labels are independent — mix and match. Changes apply live, autosave with your circuit, and travel in share links and exported JSON. Expert mode at the bottom is separate: its profile stays in this browser and does not travel with the circuit.</p>
   <h4>Board layout</h4>
-  <p class="set-note">Fit board keeps the whole bench in view with the palette and inspector beside it. Wide plane gives the stage the full page width and a taller window, so a long project — the SAP-1's 344 columns — pans sideways at a size you can actually read, palette and inspector below. The SAP-1 template (and SAP-1 Golf) open in Wide plane automatically; your choice here is remembered with the circuit.</p>
+  <p class="set-note">Fit board keeps the whole bench in view with the palette and inspector beside it. Wide plane gives the stage the full page width and a taller window, so a long project — the SAP-1's 344 columns — pans sideways at a size you can actually read, palette and inspector below. The SAP-1 template (and SAP-1 Golf) and the 8-bit ALU template open in Wide plane automatically; your choice here is remembered with the circuit.</p>
   <div class="opt-grid" id="boardLayoutOptsSettings" role="group" aria-label="Board layout"></div>
   <h4>Power source</h4>
   <p class="set-note">What feeds the rails, sitting at the left edge of the board. Tap it on the board to plug in or unplug — unplugged, the rails float and chips go dark.</p>
@@ -1509,7 +1539,7 @@
     <button class="picker-close" id="panelPickerClose">Close</button>
   </div>
   <label class="sr" for="panelPickerSearch">Search boards</label>
-  <input type="text" id="panelPickerSearch" placeholder="Search — try ALU, template, NAND, 74LS161, counter, your subcircuit's name…"
+  <input type="text" id="panelPickerSearch" placeholder="Search — try ALU, Bus, template, NAND, 74LS161, counter, your subcircuit's name…"
     autocomplete="off">
   <div id="panelPickerList"></div>
 </dialog>
@@ -1891,6 +1921,34 @@ function setBusChoice(n){ state.busWidthChoice=n; scheduleAutosave(); }
       }});
   });
 });
+
+/* The shared Bus board: a panel board, not a breadboard part —
+   on the bench each strip already IS a shared net, so this one
+   lives on the module panel where wiring is otherwise one
+   driver per input. Its eight bit ports B0–B7 (B0 least
+   significant) appear on both edges: wire module outputs into
+   them on the left, wire them back out into module inputs on
+   the right, and several tri-state drivers may share one bit
+   exactly like the SAP-1 bus — Z lets go, agreeing drivers
+   agree, 0 against 1 fights to X (evalPanel resolves the
+   drivers; evaluate() here just echoes the resolved bit).
+   Undriven bits idle at Z, not 0: a bus nobody drives is
+   floating, and tapping a bit by hand cycles Z → 0 → 1 → Z.
+   Direct module-to-module wiring keeps working without it. */
+def({type:"busboard8",cat:"busboard",label:"Bus",
+  sub:"8-bit shared bus · B0–B7",color:"#0f766e",
+  width:8,prefix:"BUS",busBoard:true,
+  pins:[0,1,2,3,4,5,6,7].map(function(i){
+    return {name:"B"+i,side:"bottom",off:i,dir:"io"}; }),
+  desc:"A visible shared 8-bit bus for the module panel, like the SAP-1's bus on the bench. Wire module outputs into B0–B7 on the left edge (B0 least significant) and wire B0–B7 back out into module inputs on the right. Several tri-state drivers can share one bit — a 74LS245 with OĒ high, or a register with M/N high, drives Z and lets go; exactly one enabled driver owns the bit; two enabled drivers that disagree fight and the bit reads X. Undriven bits float at Z. Tap an undriven bit to hand-drive it (Z → 0 → 1 → Z). The board face reads the byte in hex, decimal and binary. Direct module-to-module wiring still works — the Bus board is for builds that route through a shared bus on purpose.",
+  evaluate:function(c,inp){
+    var out={};
+    for(var i=0;i<8;i++){
+      var v=inp["B"+i];
+      out["B"+i]=(v==="0"||v==="1"||v==="X")?v:"Z";
+    }
+    return out;
+  }});
 
 
 /* Edge-triggered D flip-flop core, shared by the tile and the
@@ -3716,7 +3774,11 @@ var state={
   pinLabels:true, boardLayout:"fit", paletteSections:defaultPaletteSections(),
   clockRate:1, clockPaused:false, gateInputChoice:{}, busWidthChoice:4,
   selectedId:null, selectedWireId:null, pendingHole:null, armedWireEnd:null,
-  exampleDesc:""
+  exampleDesc:"",
+  /* the current circuit's name, shown right above the breadboard
+     window; travels in snapshot() so autosave, share links,
+     exports and undo all keep it honest */
+  circuitName:"NAND starter", circuitSub:"template · 74LS00, one gate"
 };
 var sim={netValue:{},pinValue:{},warnings:[],passes:0,oscillating:false,ledState:{}};
 /* module panel state (see panel section near the boot code) */
@@ -5321,7 +5383,8 @@ function snapshot(){
     pinLabels:state.pinLabels,boardLayout:state.boardLayout,
     paletteSections:state.paletteSections,
     clockRate:state.clockRate,clockPaused:state.clockPaused,
-    gateInputChoice:state.gateInputChoice,busWidthChoice:state.busWidthChoice,panel:panel});
+    gateInputChoice:state.gateInputChoice,busWidthChoice:state.busWidthChoice,panel:panel,
+    circuitName:state.circuitName,circuitSub:state.circuitSub});
 }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>60) undoStack.shift(); syncUndoBtn(); }
 function restore(json){
@@ -5408,7 +5471,7 @@ function restore(json){
   state.components=state.components.filter(function(c){
     /* template definitions are panel boards, never breadboard parts */
     return c&&DEFS[c.type]&&DEFS[c.type].cat!=="template"&&
-      isFinite(c.anchor);
+      DEFS[c.type].cat!=="busboard"&&isFinite(c.anchor);
   });
   state.components.forEach(function(c){
     /* old saves: gate-AND3 was a separate variant type; now it's
@@ -5623,6 +5686,14 @@ function restore(json){
     });
     state.paletteSections=sections;
   }
+  /* circuit name: the snapshot's own when it has one (untrusted
+     text, length-capped, rendered as text); an older save without
+     one derives Blank / Custom from what's actually on the board */
+  state.circuitName=(typeof s.circuitName==="string"&&s.circuitName.trim())
+    ?s.circuitName.slice(0,80)
+    :(state.components.length?"Custom circuit":"Blank board");
+  state.circuitSub=(typeof s.circuitSub==="string")
+    ?s.circuitSub.slice(0,120):"";
   applyLook();
   state.selectedId=null; state.selectedWireId=null; state.pendingHole=null; state.armedWireEnd=null;
   syncBoardControls(); refreshPalette();
@@ -5758,12 +5829,18 @@ function sharePayloadFromHash(){
   var m=/(?:^#|&)c=([0-9]\.[A-Za-z0-9_-]+)/.exec(location.hash||"");
   return m?m[1]:null;
 }
-function tryRestoreJSON(json,desc){
+function tryRestoreJSON(json,desc,name,sub,forceName){
   try{
     var s=JSON.parse(json);
     if(!Array.isArray(s.components)||!Array.isArray(s.wires)) return false;
     if(typeof s.cols!=="number"||typeof s.depth!=="number") return false;
+    var hadName=typeof s.circuitName==="string"&&!!s.circuitName.trim();
     restore(json);
+    /* a snapshot that carries its name keeps it (a shared ALU is
+       still the ALU); the caller's name is the fallback for older
+       saves, or forced where the context renames the board */
+    if(name&&(forceName||!hadName)) state.circuitName=name;
+    if(sub&&(forceName||!state.circuitSub)) state.circuitSub=sub;
     state.exampleDesc=desc;
     afterChange(true);
     if(typeof fitView==="function") fitView();
@@ -5999,6 +6076,7 @@ function clearCircuit(cols,depth){
   state.cols=cols; state.depth=depth;
   state.components=[]; state.wires=[]; state.counters={}; state.wireSeq=0;
   state.selectedId=null; state.selectedWireId=null; state.pendingHole=null; state.armedWireEnd=null;
+  state.circuitName="Blank board"; state.circuitSub="empty bench";
 }
 function powerWires(comp){ /* chip/sub VCC top-left, GND bottom-right-ish */
   var d=DEFS[comp.type];
@@ -6267,49 +6345,126 @@ var EXAMPLES={
       powerWires(dec);
       state.selectedId=dip.id;
     }},
-  alu:{cols:36,depth:5,desc:"An ALU slice, Ben Eater style: A and B on DIP banks (S1 least significant, matching the 283's A1/B1), B passing through all four gates of a 74LS86 on its way into the 74LS283, the sum Σ1–Σ4 on the hex display and C4 on the amber LED. The SUB switch drives the other input of every XOR gate and the 283's carry-in C0. SUB=0: B passes through unchanged, C0=0, the chip adds — right now A=9, B=4, sum D, carry dark. Flip SUB to 1: every B bit inverts and C0=1, so the chip computes A + B̄ + 1 = A − B — 9−4=5, and the carry LED lights, which in subtract mode means no borrow (A≥B). Set A=4, B=9 with SUB=1 and the sum reads B with the carry dark: a borrow, and the result is two's-complement −5 — select the hex display and switch it to signed to see it. One adder, one XOR bank, one switch: addition and subtraction are the same circuit.",
+  alu:{cols:72,depth:5,desc:"The full 8-bit ALU, Ben Eater style — the same module as in the SAP-1. A and B are DIP ×8 banks (top and bottom left, S1 least significant) set to 28 and 14. B passes through two 74LS86 XOR banks into two 74LS283 adders: ALU lo adds the low nibbles, its C4 carry chains into ALU hi's C0 — that's why there are two 283s, one per nibble — and the 8-bit sum drives the bus through a 74LS245 (ALU→BUS). Right now SUB=0 and EO=1, so the bus LEDs, hex pair and decimal display read 28+14 = 042 (2A in hex); watch the low nibble: C+E carries into the high nibble. Flip SUB to 1: every B bit inverts through the XOR banks and SUB also drives the low adder's carry-in, so the same hardware computes A + B̄ + 1 = A − B — 28−14 = 014, and the CARRY LED lights, which in subtract mode means no borrow (A≥B). Set A=14, B=28 with SUB=1 and the bus reads 242 with CARRY dark: a borrow, two's-complement −14. EO is the bus turn: EO=1 enables the 245 onto the bus (a NOT tile makes the 245's active-low OĒ); flip EO to 0 and the ALU lets go — bus LEDs dark, displays ?, while CARRY still shows the adder's own carry, because it never went through the 245. DIR is tied high (A→B). The bench is long, so it opens in the Wide plane — pan right for the bus readouts.",
     build:function(){
-      var dipA=addComponent("dip4",0,{label:"A",dy:-3,
-        state:{on:false,pressed:false,bits:[true,false,false,true]}}); /* 9 */
-      var dipB=addComponent("dip4",0,{label:"B",dy:3,
-        state:{on:false,pressed:false,bits:[false,false,true,false]}}); /* 4 */
-      addComponent("switch",5,{on:false,label:"SUB"});
-      var xor=addComponent("74LS86",9);
-      var add=addComponent("74LS283",18);
-      var hex=addComponent("hexdisp",28,{label:"SUM"});
-      var carry=addComponent("led",33,{label:"C4",ledColor:"amber"});
-      /* A bank (top strips 0-3) -> 283 A1(22b) A2(20b) A3(20t) A4(22t) */
-      addWire(outerHole(0,"top"),outerHole(22,"bottom"));
-      addWire(outerHole(1,"top"),outerHole(20,"bottom"));
-      addWire(outerHole(2,"top"),outerHole(20,"top"));
-      addWire(outerHole(3,"top"),outerHole(22,"top"));
-      /* B bank (bottom strips 0-3) -> 86 1A(9b) 2A(12b) 3A(14t) 4A(11t) */
-      addWire(outerHole(0,"bottom"),outerHole(9,"bottom"));
-      addWire(outerHole(1,"bottom"),outerHole(12,"bottom"));
-      addWire(outerHole(2,"bottom"),outerHole(14,"top"));
-      addWire(outerHole(3,"bottom"),outerHole(11,"top"));
-      /* SUB (bottom strip 6) fans out to every XOR B input and to C0:
-         1B(10b) 2B(13b) 3B(13t) 4B(10t) C0(24b), one hole each */
-      var subTargets=[[10,"bottom"],[13,"bottom"],[13,"top"],[10,"top"],[24,"bottom"]];
-      subTargets.forEach(function(t,i){
-        addWire({c:6,zone:"bottom",off:state.depth-1-i},
-          outerHole(t[0],t[1]));
+      /* Wiring helpers, same discipline as the SAP-1: every wire
+         lands in a free hole of the pin's own strip (one wire per
+         hole, pin legs reserved), nets chain pin to pin in column
+         order. Field parts (DIPs, switches, LEDs, displays) sit in
+         the top/bottom fields clear of the chip spine, so no field
+         pin shares a strip with a chip pin it isn't wired to. */
+      var used={};
+      function reserve(comp){
+        DEFS[comp.type].pins.forEach(function(pin){
+          var h=pinHole(comp,pin);
+          used[h.c+"|"+h.zone+"|"+h.off]=true;
+        });
+      }
+      function place(type,anchor,opts){
+        var comp=addComponent(type,anchor,opts||{});
+        reserve(comp);
+        return comp;
+      }
+      function stripOf(comp,pinName){
+        var pin=DEFS[comp.type].pins.filter(function(pin){
+          return pin.name===pinName; })[0];
+        var h=pinHole(comp,pin);
+        return {c:h.c,zone:h.zone};
+      }
+      function endpoint(comp,pinName){
+        var st=stripOf(comp,pinName);
+        for(var off=state.depth-1;off>=0;off--){
+          var k=st.c+"|"+st.zone+"|"+off;
+          if(!used[k]){ used[k]=true;
+            return {c:st.c,zone:st.zone,off:off}; }
+        }
+        return {c:st.c,zone:st.zone,off:state.depth-1};
+      }
+      function wire(aComp,aPin,bComp,bPin,color){
+        var sa=stripOf(aComp,aPin), sb=stripOf(bComp,bPin);
+        if(sa.c===sb.c&&sa.zone===sb.zone) return;
+        addWire(endpoint(aComp,aPin),endpoint(bComp,bPin),color);
+      }
+      function net(list,color){
+        var sorted=list.slice().sort(function(u,v){
+          return stripOf(u[0],u[1]).c-stripOf(v[0],v[1]).c; });
+        for(var i=1;i<sorted.length;i++)
+          wire(sorted[i-1][0],sorted[i-1][1],
+               sorted[i][0],sorted[i][1],color);
+      }
+      function tie(comp,pinName,val,railZone){
+        var st=stripOf(comp,pinName);
+        var rail=railZone||(val?"railTopPlus":"railBottomMinus");
+        var c=st.c;
+        while(used[c+"|"+rail+"|0"]&&c<state.cols-1) c++;
+        while(used[c+"|"+rail+"|0"]&&c>0) c--;
+        used[c+"|"+rail+"|0"]=true;
+        addWire(endpoint(comp,pinName),{c:c,zone:rail,off:0},
+          val?"#f17470":"#7cc4ff");
+      }
+      function power(comp){ tie(comp,"VCC",1); tie(comp,"GND",0); }
+      /* inputs: A top field, B bottom field, SUB/EO switches and
+         the ¬EO inverter between them and the spine */
+      var dipA=place("dip8",0,{label:"A",dy:-3,
+        state:{on:false,pressed:false,
+          bits:[false,false,true,true,true,false,false,false]}}); /* 28 */
+      var dipB=place("dip8",0,{label:"B",dy:3,
+        state:{on:false,pressed:false,
+          bits:[false,true,true,true,false,false,false,false]}}); /* 14 */
+      var eo=place("switch",8,{on:true,label:"EO",dy:-3});
+      var notEo=place("gate-NOT",8,{label:"¬EO"});
+      var sub=place("switch",9,{on:false,label:"SUB",dy:3});
+      /* spine, Ben Eater order: XOR banks, adders, bus driver */
+      var xorLo=place("74LS86",11,{label:"B XOR lo"});
+      var xorHi=place("74LS86",18,{label:"B XOR hi"});
+      var addLo=place("74LS283",25,{label:"ALU lo"});
+      var addHi=place("74LS283",33,{label:"ALU hi"});
+      var alu245=place("74LS245",41,{label:"ALU→BUS"});
+      [xorLo,xorHi,addLo,addHi,alu245].forEach(power);
+      /* bus readouts, right annex: bus LEDs up top, decimal and
+         hex pair below, carry LED past them */
+      var busLeds=[], ledColors=["amber","green","blue","pink"];
+      for(var bi=0;bi<8;bi++){
+        var bl=place("led",52+bi*2,
+          {label:"BUS"+bi,dy:-3,ledColor:ledColors[bi%4]});
+        busLeds.push(bl); tie(bl,"K",0,"railTopMinus");
+      }
+      var carry=place("led",69,{label:"CARRY",dy:-3,ledColor:"amber"});
+      tie(carry,"K",0,"railTopMinus");
+      var dec=place("decdisp",52,{label:"SUM",dy:3});
+      var hexLo=place("hexdisp",61,{label:"LO",dy:3});
+      var hexHi=place("hexdisp",66,{label:"HI",dy:3});
+      /* datapath, bit by bit: A straight into the adders, B
+         through the XOR banks, sums into the 245, 245 onto the
+         bus readouts */
+      for(var bit=0;bit<8;bit++){
+        var lo=bit<4, n=(bit%4)+1;
+        var xor=lo?xorLo:xorHi, add=lo?addLo:addHi;
+        var color=WIRE_COLORS[bit%WIRE_COLORS.length];
+        wire(dipA,"S"+(bit+1),add,"A"+n,color);
+        wire(dipB,"S"+(bit+1),xor,n+"A",color);
+        wire(xor,n+"Y",add,"B"+n,color);
+        wire(add,"Σ"+n,alu245,"A"+(bit+1),color);
+        net([[alu245,"B"+(bit+1)],[busLeds[bit],"A"],
+             [dec,"D"+bit],
+             [lo?hexLo:hexHi,"D"+(bit%4)]],color);
+      }
+      /* SUB drives every XOR bank input and the low carry-in:
+         SUB=0 adds, SUB=1 inverts B and adds the +1 */
+      var subNet=[[sub,"OUT"],[addLo,"C0"]];
+      [xorLo,xorHi].forEach(function(xor){
+        for(var g=1;g<=4;g++) subNet.push([xor,g+"B"]);
       });
-      /* XOR outputs -> 283 B inputs: 1Y(11b)->B1(23b), 2Y(14b)->B2(19b),
-         3Y(15t)->B3(19t), 4Y(12t)->B4(23t) */
-      addWire(outerHole(11,"bottom"),outerHole(23,"bottom"));
-      addWire(outerHole(14,"bottom"),outerHole(19,"bottom"));
-      addWire(outerHole(15,"top"),outerHole(19,"top"));
-      addWire(outerHole(12,"top"),outerHole(23,"top"));
-      /* sum -> hex D0-D3 (bottom 28-31): Σ1(21b) Σ2(18b) Σ3(21t) Σ4(24t) */
-      addWire(outerHole(21,"bottom"),outerHole(28,"bottom"));
-      addWire(outerHole(18,"bottom"),outerHole(29,"bottom"));
-      addWire(outerHole(21,"top"),outerHole(30,"bottom"));
-      addWire(outerHole(24,"top"),outerHole(31,"bottom"));
-      /* C4 (25t) -> carry LED anode */
-      addWire(outerHole(25,"top"),outerHole(33,"bottom"));
-      powerWires(xor); powerWires(add); ledCathodeWire(carry);
-      state.selectedId=add.id;
+      net(subNet,"#e08ac2");
+      /* nibble carry chain and final carry-out */
+      wire(addLo,"C4",addHi,"C0","#ffb703");
+      wire(addHi,"C4",carry,"A","#ffb703");
+      /* EO through the inverter into the active-low enable;
+         DIR tied high so the sum flows A→B onto the bus */
+      wire(eo,"OUT",notEo,"A","#56b4e9");
+      wire(notEo,"Y",alu245,"OĒ","#56b4e9");
+      tie(alu245,"DIR",1,"railBottomPlus");
+      state.selectedId=addLo.id;
     }},
   pc:{cols:42,depth:5,desc:"The SAP-1 program counter: a 74LS161 counting the clock behind a 74LS245, QA–QD (QA least significant) feeding A1–A4, B1–B4 driving the bus LEDs and hex display. Right now CE=1 and OĒ=0, so the count owns the bus and ticks up every second. Flip CE to 0 and the count freezes where it stands — that's how a jump or a halt holds the PC. The JUMP DIP bank holds 9: flip LOAD̄ to 0 and the next clock edge loads 9 instead of counting (synchronous — wait for the edge), flip it back to 1 and counting resumes from 9. Flip OĒ to 1 and the 245 disconnects: bus LEDs dark, hex showing ?, while the counter keeps counting in private — flip OĒ back and it rejoins the bus mid-count. That's tri-state bus discipline: the PC only drives the bus on its turn (SAP-1 calls that turn CO). CLR̄ is asynchronous: dip it to 0 and the count clears instantly. RCO (amber, bottom right) lights only at F, the carry into a second counter for a wider PC.",
     build:function(){
@@ -6726,10 +6881,16 @@ function loadExample(key,recordUndo){
   clearCircuit(ex.cols,ex.depth);
   ex.build();
   state.exampleDesc=ex.desc;
+  /* the name above the breadboard window: the template's own,
+     from the same spec the Templates page and panel picker use */
+  var spec=(typeof TEMPLATE_BOARDS!=="undefined")
+    ?TEMPLATE_BOARDS.filter(function(t){ return t[0]===key; })[0]:null;
+  state.circuitName=spec?spec[1]:key;
+  state.circuitSub=spec?spec[2]:"template";
   /* a bench this long cannot be read fitted between the side
      columns — it opens in the wide plane, panned to its left
      end; smaller templates keep whatever layout you chose */
-  if(ex.cols>90) state.boardLayout="wide";
+  if(ex.cols>60) state.boardLayout="wide";
   if(typeof applyBoardLayoutClass==="function") applyBoardLayoutClass();
   if(typeof defaultViewForLayout==="function") defaultViewForLayout();
   else { view.zoom=1; view.panX=0; view.panY=0; }
@@ -6769,7 +6930,7 @@ var TEMPLATE_BOARDS=[
   ["ram","RAM write / read","template · 74LS189, preloaded"],
   ["hexcount","Counter → hex","template · 74LS161 + hex display"],
   ["dip7seg","DIP → 7-segment","template · 74LS48 + displays"],
-  ["alu","ALU add / subtract","template · 74LS283 + 74LS86"],
+  ["alu","ALU add / subtract","template · 74LS283 ×2 + 74LS86 ×2 + 74LS245"],
   ["pc","Program counter","template · 74LS161 + 74LS245"],
   ["output","Output register","template · 74LS173 ×2 + 74LS245"],
   ["sap1","SAP-1 computer","template · full 8-bit machine, runs 042"],
@@ -6794,6 +6955,7 @@ function captureTemplateCircuit(key){
     wires:state.wires,counters:state.counters,wireSeq:state.wireSeq,
     selectedId:state.selectedId,selectedWireId:state.selectedWireId,
     pendingHole:state.pendingHole,armedWireEnd:state.armedWireEnd,
+    circuitName:state.circuitName,circuitSub:state.circuitSub,
     nextId:nextId,lastDrivers:lastDrivers};
   try{
     clearCircuit(ex.cols,ex.depth);
@@ -6809,6 +6971,7 @@ function captureTemplateCircuit(key){
     state.selectedWireId=saved.selectedWireId;
     state.pendingHole=saved.pendingHole;
     state.armedWireEnd=saved.armedWireEnd;
+    state.circuitName=saved.circuitName; state.circuitSub=saved.circuitSub;
     nextId=saved.nextId; lastDrivers=saved.lastDrivers;
   }
 }
@@ -7691,6 +7854,11 @@ function startLesson(id){
   state.exampleDesc=(lesson.track==="origins"
     ?"Origins · "+lesson.year+" · "+lesson.title
     :"Lesson "+(lessonIndex(id)+1)+" · "+lesson.title)+" — "+lesson.goal;
+  state.circuitName=lesson.track==="origins"
+    ?"Origins · "+lesson.title
+    :"Lesson "+(lessonIndex(id)+1)+" · "+lesson.title;
+  state.circuitSub=lesson.track==="origins"
+    ?"origins · "+lesson.year:"lesson starter";
   view.zoom=1; view.panX=0; view.panY=0;
   syncBoardControls();
   setMode("select");
@@ -8315,6 +8483,8 @@ function startChallenge(id){
   chalSelected=id; chalStore.selected=id; chalStore.collapsed=false;
   chalSave();
   state.exampleDesc="Challenge · "+ch.title+" — "+ch.goal;
+  state.circuitName="Challenge · "+ch.title;
+  state.circuitSub="challenge starter";
   if(ch.cols>90) state.boardLayout="wide";
   if(typeof applyBoardLayoutClass==="function") applyBoardLayoutClass();
   if(typeof defaultViewForLayout==="function") defaultViewForLayout();
@@ -8842,7 +9012,9 @@ function forkGhost(id){
       "Ghost build — "+entry.initials+"'s "+entry.score+" on "+
       ch.title+" ("+chalBreakdown(entry)+"), forked onto your "+
       "board. The posted entry is untouched; rewire freely, or "+
-      "Undo to get your circuit back.")){
+      "Undo to get your circuit back.",
+      "Ghost build · "+ch.title,
+      entry.initials+" · "+entry.score+" · forked ghost",true)){
     toast("Ghost forked: "+entry.initials+" · "+entry.score+
       " on "+ch.title+". Undo brings your circuit back.");
     goToPage("board");
@@ -10131,7 +10303,10 @@ function boardRoutes(style){
     boardRouteCache.style=style; boardRouteCache.token=routeToken;
     return boardRouteCache.routes;
   }
-  if(state.wires.length>150||state.cols>90){
+  /* long benches (the 72-column ALU, the SAP-1) route by lanes:
+     the full channel search is quadratic in board width and
+     wire count, and a bench this size froze it */
+  if(state.wires.length>150||state.cols>60){
     var large=largeBoardRoutes();
     boardRouteCache={key:key,routes:large,style:style,token:routeToken};
     return large;
@@ -10897,6 +11072,14 @@ function partIcon(d){
     if(sh.bubble) s+='<circle cx="'+sh.bubble.x+'" cy="'+sh.bubble.y+'" r="'+sh.bubble.r+
       '" fill="#fff" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>';
     return s+"</svg>";
+  }
+  if(d.busBoard){
+    var taps=[3,6,9,12,15,18,21,24].map(function(x){
+      return '<line x1="'+x+'" y1="4" x2="'+x+'" y2="18" stroke="#fff" stroke-width="1.6"/>'+
+        '<circle cx="'+x+'" cy="11" r="1.7" fill="#fff"/>';
+    }).join("");
+    return '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">'+
+      '<line x1="1" y1="11" x2="25" y2="11" stroke="#fff" stroke-width="2.6"/>'+taps+"</svg>";
   }
   if(d.cat==="bus"){
     var merge=d.busKind==="merge";
@@ -12475,6 +12658,26 @@ function compStateText(c){
   if(d.needsPower) return c._powered?"powered":"no power";
   return "";
 }
+/* The current circuit's name, right above the breadboard
+   window. A blank board that gains parts stops calling itself
+   blank; a template keeps its name while you flip its switches
+   and rewire it — it is still that circuit's bench. */
+function renderCircuitName(){
+  var nameEl=document.getElementById("circuitName");
+  var subEl=document.getElementById("circuitSub");
+  if(!nameEl||!subEl) return;
+  var name=state.circuitName||"Custom circuit";
+  var sub=state.circuitSub||"";
+  if(name==="Blank board"&&state.components.length){
+    name="Custom circuit"; sub="built on a blank board";
+  }
+  var key=name+"\n"+sub;
+  if(key===renderCircuitName._cache) return;
+  renderCircuitName._cache=key;
+  nameEl.textContent=name;
+  subEl.textContent=sub;
+  subEl.style.display=sub?"":"none";
+}
 function renderStatus(){
   var host=document.getElementById("statusbar");
   var html='<button class="pill'+(state.power?" on":"")+'" id="powerPill" '+
@@ -12576,6 +12779,7 @@ function renderOutputRack(){
   });
 }
 function updateReadouts(){
+  renderCircuitName();
   renderStatus();
   renderOutputRack();
   document.querySelectorAll("[data-comp-state]").forEach(function(el){
@@ -12606,6 +12810,7 @@ function updateReadouts(){
   }
 }
 function afterChange(structural){
+  renderCircuitName();
   scheduleAutosave();
   simulate();
   var friedNow=expertFryCheck();
@@ -13190,6 +13395,7 @@ document.getElementById("clearBtn").addEventListener("click",function(){
   var cols=state.cols,depth=state.depth;
   clearCircuit(cols,depth);
   state.exampleDesc="Blank board. Pick a part, drop it anywhere on the board, wire hole to hole.";
+  state.circuitName="Blank board"; state.circuitSub="empty bench";
   afterChange(true);
 });
 document.getElementById("shareBtn").addEventListener("click",copyShareLink);
@@ -13235,7 +13441,13 @@ document.getElementById("importFile").addEventListener("change",function(e){
       if(!Array.isArray(s.components)||!Array.isArray(s.wires)) throw new Error("shape");
       exitLesson(false); exitChallenge(false);
       pushUndo();
+      var hadName=typeof s.circuitName==="string"&&!!s.circuitName.trim();
       restore(text);
+      if(!hadName){
+        state.circuitName=state.components.length
+          ?"Imported circuit":"Blank board";
+        state.circuitSub="imported";
+      }
       state.exampleDesc="Imported circuit.";
       afterChange(true); fitView();
       toast("Circuit imported.");
@@ -14193,6 +14405,9 @@ function panelIdleInput(type,name){
   if(name==="ENP"||name==="ENT"||name==="DIR") return "1";
   if(d&&d.cat==="bus"&&name==="BUS")
     return busEncode(new Array(d.busWidth).fill("0"));
+  /* a shared bus bit nobody drives floats — Z, not a hand-held 0
+     that would fight the first tri-state driver wired into it */
+  if(d&&d.busBoard) return "Z";
   return "0";
 }
 function makePanelModule(type,label,inputs,on){
@@ -14267,6 +14482,8 @@ function addPanelBoard(type,gateInputs,busWidth){
     ?"Pushbutton board added — press and hold its cap for OUT=1, release for 0. Wire OUT wherever a momentary pulse should go."
     :m.type==="clock"
     ?"Clock board added — OUT follows the toolbar clock (Pause / Step / speed up top). Wire it into a CLK input and watch it count."
+    :d.busBoard
+    ?label+" board added — a shared 8-bit bus. Wire module outputs into B0–B7 on the left (several tri-state drivers can share one bit: Z lets go, 0 against 1 fights to X), wire B0–B7 back out on the right into module inputs. Undriven bits float at Z; tap one to hand-drive it. Direct module-to-module wiring still works without it."
     :d.cat==="template"
     ?(!ins.length&&!outs.length
       ?label+" board added — a self-contained template with no ports to wire."
@@ -14300,6 +14517,8 @@ var PANEL_PICKER_GROUPS=[["sub","Subcircuits — yours & built-in"],
   ["io","Inputs & outputs"],["gate","Logic gates"],
   ["bus","Buses"],["seq","Sequential"],["chip","Chips — 74-series + EEPROM"]];
 function panelPickerMeta(d){
+  if(d.busBoard)
+    return "B0–B7 in/out · shared tri-state bus · value readout";
   var ins=panelInputs(d).map(function(p){return p.name;});
   var outs=panelOutputs(d).map(function(p){return p.name;});
   var bits=[];
@@ -14320,7 +14539,8 @@ function renderPanelPicker(){
   PANEL_PICKER_GROUPS.forEach(function(group){
     var types=Object.keys(DEFS).filter(function(t){
       var d=DEFS[t];
-      if(d.cat!==group[0]) return false;
+      if(d.cat!==group[0]&&
+         !(group[0]==="bus"&&d.cat==="busboard")) return false;
       /* one entry per gate: the 3/4-input pin sets are the
          gate's input-count option, not separate picker items */
       if(d.hidden) return false;
@@ -14512,21 +14732,39 @@ function panelPortLabel(modId,pin){
   var m=panelModuleById(modId);
   return (m?m.label:"module")+" "+pin;
 }
+function panelWiresTo(toId,dst){
+  var found=[];
+  panel.buses.forEach(function(bus){
+    if(bus.to!==toId) return;
+    busPairs(bus).forEach(function(pr){
+      if(pr.dst===dst) found.push({bus:bus,pair:pr});
+    });
+  });
+  return found;
+}
 function connectPanelPorts(fromId,src,toId,dst){
   var from=panelModuleById(fromId), to=panelModuleById(toId);
   if(!from||!to) return false;
   /* self-feedback is allowed: a board's output may drive its
      own input (NOT loop, Q→D toggle, latch). The settle loop
      is bounded and flags boards that never settle. */
-  var existing=findPanelWireTo(toId,dst);
-  if(existing&&existing.bus.from===fromId&&existing.pair.src===src){
+  var existingList=panelWiresTo(toId,dst);
+  var existing=existingList[0]||null;
+  if(existingList.some(function(e){
+       return e.bus.from===fromId&&e.pair.src===src; })){
     panelWireArm=null; renderPanel();
     toast(panelPortLabel(fromId,src)+" → "+panelPortLabel(toId,dst)+" is already wired.");
     return false;
   }
+  /* a shared Bus board bit takes several tri-state drivers at
+     once — wiring another output into it joins the bus instead
+     of replacing the driver already there. Every other input
+     keeps the one-driver rule: a new wire replaces just that
+     one wire. */
+  var shared=!!(DEFS[to.type]&&DEFS[to.type].busBoard);
   pushUndo();
   var replaced=null;
-  if(existing){
+  if(existing&&!shared){
     var srcMod=panelModuleById(existing.bus.from);
     replaced=(srcMod?srcMod.label:"module")+" "+existing.pair.src;
     removePanelPair(existing.bus,existing.pair.src,dst);
@@ -14542,9 +14780,15 @@ function connectPanelPorts(fromId,src,toId,dst){
   panelWireArm=null; panelArmed=null;
   renderPanel();
   var v=(panelSim.outputs[fromId]||{})[src]||"Z";
+  var bitV=(panelSim.inputs[toId]||{})[dst]||"Z";
   toast("Wired "+panelPortLabel(fromId,src)+" → "+panelPortLabel(toId,dst)+" = "+v+
     (fromId===toId?" (feedback into its own input)":"")+
-    (replaced?". Replaced "+replaced+" → "+panelPortLabel(toId,dst)+" — only that wire; everything else stayed.":"."));
+    (shared
+      ?". "+to.label+" "+dst+" is a shared bus bit, now "+bitV+
+       (bitV==="X"?" — drivers are fighting (0 against 1); tri-state all but one driver off the bus."
+        :existingList.length?" — "+(existingList.length+1)+" drivers share it, Z drivers let go."
+        :" — wire more tri-state drivers into the same bit, or wire it back out on the right.")
+      :replaced?". Replaced "+replaced+" → "+panelPortLabel(toId,dst)+" — only that wire; everything else stayed.":"."));
   return true;
 }
 function quickJoinPanel(fromId,toId){
@@ -14563,8 +14807,11 @@ function quickJoinPanel(fromId,toId){
   var pairs=positionalPairs(from,to);
   pushUndo();
   /* positional pairs replace whatever drove those inputs, wire by
-     wire; other sources feeding other inputs of this module stay */
-  pairs.forEach(function(pr){
+     wire; other sources feeding other inputs of this module stay.
+     Into a shared Bus board they join the bus instead: drivers
+     already on those bits stay, tri-state rules decide. */
+  var shared=!!(DEFS[to.type]&&DEFS[to.type].busBoard);
+  if(!shared) pairs.forEach(function(pr){
     var existing=findPanelWireTo(toId,pr.dst);
     if(existing) removePanelPair(existing.bus,existing.pair.src,pr.dst);
   });
@@ -14575,7 +14822,12 @@ function quickJoinPanel(fromId,toId){
     bus={id:uid(),from:fromId,to:toId,collapsed:false,pairs:[]};
     panel.buses.push(bus);
   }
-  bus.pairs=pairs;
+  if(shared){
+    var have={};
+    busPairs(bus).forEach(function(pr){ have[pr.src+"→"+pr.dst]=true; });
+    bus.pairs=busPairs(bus).concat(pairs.filter(function(pr){
+      return !have[pr.src+"→"+pr.dst]; }));
+  }else bus.pairs=pairs;
   panelArmed=null; panelWireArm=null;
   renderPanel();
   toast("Quick-joined "+from.label+" → "+to.label+(fromId===toId?" (its own outputs back into its inputs)":"")+": "+
@@ -14583,7 +14835,24 @@ function quickJoinPanel(fromId,toId){
     ". Each wire is editable — tap ports to rewire, or remove wires one at a time below.");
   return true;
 }
-var panelSim={outputs:{},inputs:{},driven:{},drivenBy:{},powered:[],nodes:{},oscillating:{}};
+var panelSim={outputs:{},inputs:{},driven:{},drivenBy:{},driversBy:{},powered:[],nodes:{},oscillating:{}};
+/* Resolve the drivers wired into one panel input the way a
+   shared net does: Z drivers are electrically absent, agreeing
+   drivers agree, 0 against 1 (or an X driver) fights to X.
+   Ordinary inputs have exactly one wire by construction, so
+   this only bites where it should — several tri-state drivers
+   sharing a Bus board bit. */
+function resolvePanelDrivers(values){
+  var live=values.filter(function(v){ return v!=="Z"; });
+  if(!live.length) return "Z";
+  if(live.indexOf("X")>=0) return "X";
+  var has0=live.indexOf("0")>=0, has1=live.indexOf("1")>=0;
+  if(has0&&has1) return "X";
+  if(has0||has1) return has1?"1":"0";
+  /* multi-bit bus words: identical words agree, anything else
+     sharing the net fights */
+  return live.every(function(v){ return v===live[0]; })?live[0]:"X";
+}
 function evalPanel(){
   var powered=[], chain=panel.power;
   panel.modules.forEach(function(m,i){
@@ -14604,7 +14873,7 @@ function evalPanel(){
       outputs[m.id][p.name]=(panelSim.outputs[m.id]||{})[p.name]||"Z";
     });
   });
-  var inputs={}, driven={}, drivenBy={}, nodes={};
+  var inputs={}, driven={}, drivenBy={}, driversBy={}, nodes={};
   /* Self-feedback settles here like everywhere else: latches
      hold (outputs seed from the last settle), clocked Q→D
      toggles on edges. A loop that never settles (NOT Y→A)
@@ -14619,16 +14888,29 @@ function evalPanel(){
     panel.modules.forEach(function(m,i){
       var d=DEFS[m.type];
       inputs[m.id]={}; driven[m.id]={}; drivenBy[m.id]={};
+      driversBy[m.id]={};
       panelInputs(d).forEach(function(p){
-        inputs[m.id][p.name]=m.inputs[p.name]||"0";
+        inputs[m.id][p.name]=m.inputs[p.name]!==undefined
+          ?m.inputs[p.name]:panelIdleInput(m.type,p.name);
       });
+      /* every wire into an input is a driver on that net; the
+         manual hand value only counts while nothing is wired */
+      var wired={};
       panel.buses.forEach(function(bus){
         if(bus.to!==m.id) return;
         busPairs(bus).forEach(function(pr){
-          inputs[m.id][pr.dst]=(outputs[bus.from]||{})[pr.src]||"Z";
+          var v=(outputs[bus.from]||{})[pr.src]||"Z";
+          (wired[pr.dst]=wired[pr.dst]||[]).push(
+            {from:bus.from,src:pr.src,busId:bus.id,value:v});
           driven[m.id][pr.dst]=bus.id;
-          drivenBy[m.id][pr.dst]={from:bus.from,src:pr.src,busId:bus.id};
+          if(!drivenBy[m.id][pr.dst])
+            drivenBy[m.id][pr.dst]={from:bus.from,src:pr.src,busId:bus.id};
         });
+      });
+      Object.keys(wired).forEach(function(dst){
+        driversBy[m.id][dst]=wired[dst];
+        inputs[m.id][dst]=resolvePanelDrivers(
+          wired[dst].map(function(drv){ return drv.value; }));
       });
       var inp={};
       Object.keys(inputs[m.id]).forEach(function(k){ inp[k]=inputs[m.id][k]; });
@@ -14701,17 +14983,22 @@ function evalPanel(){
         }
       });
       panel.modules.forEach(function(m){
+        var wiredCap={};
         panel.buses.forEach(function(bus){
           if(bus.to!==m.id) return;
           busPairs(bus).forEach(function(pr){
-            if(inputs[m.id]) inputs[m.id][pr.dst]=
-              (outputs[bus.from]||{})[pr.src]||"Z";
+            (wiredCap[pr.dst]=wiredCap[pr.dst]||[]).push(
+              (outputs[bus.from]||{})[pr.src]||"Z");
           });
+        });
+        Object.keys(wiredCap).forEach(function(dst){
+          if(inputs[m.id])
+            inputs[m.id][dst]=resolvePanelDrivers(wiredCap[dst]);
         });
       });
     }
   }
-  panelSim={outputs:outputs,inputs:inputs,driven:driven,drivenBy:drivenBy,powered:powered,nodes:nodes,oscillating:oscillating};
+  panelSim={outputs:outputs,inputs:inputs,driven:driven,drivenBy:drivenBy,driversBy:driversBy,powered:powered,nodes:nodes,oscillating:oscillating};
   return panelSim;
 }
 function renderPanel(){
@@ -14825,15 +15112,24 @@ function renderPanel(){
     panelInputs(d).forEach(function(p){
       var v=(panelSim.inputs[m.id]||{})[p.name]||"Z";
       var drivenBy=(panelSim.drivenBy[m.id]||{})[p.name];
+      var allDrivers=(panelSim.driversBy[m.id]||{})[p.name]||[];
       var driven=!!drivenBy;
+      var sharedBit=!!d.busBoard;
       var armedIn=panelWireArm&&panelWireArm.dir==="in"&&panelWireArm.mod===m.id&&panelWireArm.pin===p.name;
       var title;
       if(panelWireArm&&panelWireArm.dir==="out")
         title="Tap to wire "+panelPortLabel(panelWireArm.mod,panelWireArm.pin)+" into "+m.label+" "+p.name+
-          (driven?" (replaces the wire from "+panelPortLabel(drivenBy.from,drivenBy.src)+")":"");
+          (driven&&!sharedBit?" (replaces the wire from "+panelPortLabel(drivenBy.from,drivenBy.src)+")"
+           :driven?" (joins the shared bus bit — drivers already there stay)":"");
       else if(driven)
-        title="Driven by "+panelPortLabel(drivenBy.from,drivenBy.src)+
-          " — tap, then tap another output to replace just this wire";
+        title="Driven by "+allDrivers.map(function(drv){
+            return panelPortLabel(drv.from,drv.src)+" = "+drv.value;
+          }).join(", ")+
+          (sharedBit
+            ?" — shared bus bit, now "+v+". Tap, then tap another output to join another driver; remove wires one at a time below"
+            :" — tap, then tap another output to replace just this wire");
+      else if(sharedBit)
+        title="Tap to hand-drive "+m.label+" "+p.name+" (cycles Z → 0 → 1 → Z) — then tap an output port to wire into it instead";
       else
         title="Tap to flip "+m.label+" "+p.name+" by hand — then tap an output port to wire into it instead";
       html+='<button class="port'+(driven?" driven":"")+(armedIn?" armed":"")+
@@ -14866,7 +15162,9 @@ function renderPanel(){
     }
     html+='<div class="mb-head" data-drag="'+m.id+'" title="Drag to reorder — boards snap into place">'+
       '<div><div class="mb-title">'+escapeHtml(m.label)+'</div>'+
-      '<div class="mb-sub">'+(d.cat==="template"
+      '<div class="mb-sub">'+(d.busBoard
+        ?"shared bus board · B0 least significant"
+        :d.cat==="template"
         ?"template circuit inside"
         :d.cat==="gate"
         ?escapeHtml(d.label)+" gate board"+(d.gate!=="NOT"?" · "+d.inputs+" inputs":" · 1 input")
@@ -14999,6 +15297,47 @@ function renderPanel(){
            ((m.state&&m.state.signed)?"Signed −8…7 ⇄":"Unsigned 0–F ⇄")+
            "</button></span>":"")+
         "</div>";
+    }else if(d.busBoard){
+      /* the shared bus face: bit cells B7..B0 and the byte read
+         out in hex, decimal and binary — or honestly not, when
+         bits float (Z) or fight (X) */
+      var busIns=panelSim.inputs[m.id]||{};
+      var busBits=[0,1,2,3,4,5,6,7].map(function(i){
+        return busIns["B"+i]||"Z"; });
+      var busClean=busBits.every(function(b){
+        return b==="0"||b==="1"; });
+      var busVal=busBits.reduce(function(a,b,i){
+        return a+(b==="1"?(1<<i):0); },0);
+      var fightBits=[], floatBits=[];
+      busBits.forEach(function(b,i){
+        var drvs=(panelSim.driversBy[m.id]||{})["B"+i]||[];
+        var vals=drvs.map(function(drv){ return drv.value; });
+        if(vals.indexOf("0")>=0&&vals.indexOf("1")>=0)
+          fightBits.push("B"+i);
+        if(b==="Z") floatBits.push("B"+i);
+      });
+      html+='<div class="mb-diagram mb-busboard"><div class="bus-bits" '+
+        'role="img" aria-label="'+escapeHtml(m.label+" bus bits B7 to B0: "+
+          busBits.slice().reverse().join(" "))+'">';
+      for(var bb=7;bb>=0;bb--){
+        var bv=busBits[bb];
+        html+='<span class="bus-bit '+(bv==="1"?"on":bv==="X"?"x":bv==="Z"?"z":"")+
+          '"><span class="bb-name">B'+bb+'</span>'+
+          '<span class="bb-val">'+bv+"</span></span>";
+      }
+      html+='</div><span class="bus-value">'+(busClean
+        ?"0x"+("0"+busVal.toString(16).toUpperCase()).slice(-2)+
+         " · "+("00"+busVal).slice(-3)+" · "+
+         busBits.slice().reverse().join("")
+        :busBits.slice().reverse().join(" "))+"</span>";
+      if(fightBits.length)
+        html+='<span class="bus-fight">Bus fight on '+fightBits.join(", ")+
+          " — 0 against 1 reads X. Tri-state all but one driver off.</span>";
+      else if(floatBits.length)
+        html+='<span class="mb-const-note">floating: '+floatBits.join(", ")+
+          " — no enabled driver</span>";
+      html+='<span class="mb-const-note">wire outputs in on the left, '+
+        "inputs out on the right<br>several tri-state drivers can share a bit</span></div>";
     }else if(d.cat==="template"){
       /* the template's own readouts, live: its hex/7-segment
          displays and LEDs, which are also the output ports */
@@ -15200,7 +15539,10 @@ function wirePanelEvents(row,list){
       }
       var drivenBy=(panelSim.drivenBy[m.id]||{})[pin];
       function flipManual(){
-        if(pin==="BUS"&&DEFS[m.type].cat==="bus"){
+        if(DEFS[m.type].busBoard){
+          var curB=m.inputs[pin]||"Z";
+          m.inputs[pin]=curB==="Z"?"0":curB==="0"?"1":"Z";
+        }else if(pin==="BUS"&&DEFS[m.type].cat==="bus"){
           var w=DEFS[m.type].busWidth;
           var cur=isBusValue(m.inputs[pin])
             ?parseInt(m.inputs[pin].slice(1).replace(/[^01]/g,"0"),2):0;
@@ -15225,7 +15567,9 @@ function wirePanelEvents(row,list){
       renderPanel();
       if(drivenBy)
         toast(m.label+" "+pin+" is driven by "+panelPortLabel(drivenBy.from,drivenBy.src)+
-          " — tap another output to replace just that wire, or Cancel wiring to leave it.");
+          (DEFS[m.type].busBoard
+            ?" — it's a shared bus bit: tap another output to join another driver, or Cancel wiring to leave it."
+            :" — tap another output to replace just that wire, or Cancel wiring to leave it."));
     });
   });
   row.querySelectorAll("[data-wire-output]").forEach(function(b){
@@ -15857,7 +16201,8 @@ function finishBoot(){
 function bootFallback(){
   var saved=readAutosave();
   if(saved&&tryRestoreJSON(saved,
-      "Welcome back — this is your autosaved circuit, exactly as you left it. Reset to template (below the board) throws it away and returns to the NAND starter.")){
+      "Welcome back — this is your autosaved circuit, exactly as you left it. Reset to template (below the board) throws it away and returns to the NAND starter.",
+      null,"autosaved in this browser")){
     lastAutosave=saved;
     setAutosaveStatus("Autosaved in this browser");
   }else{
@@ -15870,7 +16215,8 @@ var bootPayload=sharePayloadFromHash();
 if(bootPayload){
   decodeShare(bootPayload).then(function(json){
     if(tryRestoreJSON(json,
-        "A shared circuit — someone packed this exact board, settings and all, into the link you opened. It's yours now: flip switches, rewire it, share it onward.")){
+        "A shared circuit — someone packed this exact board, settings and all, into the link you opened. It's yours now: flip switches, rewire it, share it onward.",
+        "Shared circuit","from a share link")){
       toast("Shared circuit loaded from the link.");
       finishBoot();
     }else{
