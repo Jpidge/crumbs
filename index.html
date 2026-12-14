@@ -218,13 +218,25 @@
   .predict .pred-opts button.picked-right{border-color:var(--teal);background:rgba(46,196,166,.16)}
   .predict .pred-opts button.picked-wrong{border-color:#f17470;background:rgba(241,116,112,.14)}
   .predict .pred-why{margin:10px 0 0;line-height:1.55}
-  /* honest footnotes */
-  .footnotes{margin:12px 0;padding:10px 12px;border:1px solid var(--line);
-    border-radius:12px;background:rgba(127,127,127,.07)}
-  .footnotes h4{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-  .footnotes ul{margin:0;padding-left:18px;line-height:1.55;font-weight:600;font-size:13.5px}
+  /* honest footnotes live on the About page; descriptions keep
+     at most a one-line link to them */
+  .about-link{margin:0 0 10px;font-size:13px;font-weight:700}
+  .about-link a{color:var(--teal);text-underline-offset:3px}
+  .about-page{margin:0 0 14px;padding:18px;max-width:860px}
+  .about-page h2{margin:0;font-size:20px;font-weight:900}
+  .about-page .about-intro{color:var(--muted);font-weight:700;
+    font-size:13.5px;line-height:1.55;margin:8px 0 0}
+  .about-page h3{margin:22px 0 4px;font-size:16px}
+  .about-page .about-group-note{margin:0 0 8px;color:var(--muted);
+    font-weight:700;font-size:13px;line-height:1.5}
+  .footnotes{margin:0;padding:0;list-style:none}
+  .footnotes li{padding:10px 12px;border:1px solid var(--line);
+    border-radius:12px;background:rgba(127,127,127,.07);
+    line-height:1.55;font-weight:600;font-size:13.5px;margin:0 0 8px}
+  .footnotes .fn-where{display:block;font-weight:900;margin-bottom:3px}
   .footnotes .fn-tag{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;
     border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-right:5px;white-space:nowrap}
+  @media (max-width:760px){.about-page{padding:14px}}
   /* origins */
   .origins{margin:0 0 14px;padding:14px}
   .origins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
@@ -1246,6 +1258,7 @@
         <button data-page="challenges">Challenges</button>
         <button data-page="templates">Templates</button>
         <button data-page="settings">Settings</button>
+        <button data-page="about">About</button>
       </nav>
     </div>
   </header>
@@ -1437,7 +1450,7 @@
           <li>Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin.</li>
           <li><b>Expert mode is the game layer</b> (Settings, off by default — normal mode is unlimited and nothing dies). On, the palette shows your finite bin: placing a part takes one out, removing a healthy part you placed puts it back, and an empty bin blocks placement until you buy more with points in the Expert shop. Parts fry permanently, smoke and all: reversed power on a chip, the Dollar-Store 9V feeding 74-series parts, an output shorted to the opposite rail or fighting another output (it gets hot and warns you first — fix it within a couple of seconds), or an LED straight across the rails with no resistor. A fried part is scrap: removing it doesn't restock. Lessons pay 30 points each, first loading a template in Expert pays 5, and replacements cost points by part class. Cruelties are optional extra suffering: Shipping Delay makes bought parts take 30 seconds to arrive, and MB102 Jumper 3.3V leaves chips undervolted and sulking whenever the MB102 is feeding the rails. Parts already on the board when you enable Expert, and template/lesson starters, aren't from your bin — removing them doesn't restock, but they can still fry. Module-panel boards aren't stocked yet. Turning Expert off returns to unlimited placement, but fried parts stay dead — remove them and place a replacement. Dollar-Store 9V Sag and Floating Clear are listed as coming cruelties in Settings (the 74LS173 CLR already floats high and holds the register cleared, bench-true). Your bin, points and fried count are kept separately from the circuit.</li>
           <li><b>Buses bundle bits.</b> A Bus Merger packs 2, 4 or 8 parallel bits (width is an option on the part) into one multi-bit bus wire; a Bus Splitter unpacks it. The bus wire is an ordinary wire — one wire per hole, same routing — labelled with its word in hex and binary, and it works on the module panel too, where tapping an undriven BUS input counts it up. Two different words driven onto one bus wire fight to X.</li>
-          <li><b>Honest footnotes.</b> Where the model diverges from real hardware, the inspector says so, labelled: [model] for abstractions (decoder inputs above 9 blank here, though a real 74LS47/48 shows partial patterns; floating TTL reads a clean high; tri-state Z is a perfect disconnect; bus wires are labelled bundles, not ribbon cable), [timing] for the missing physics (zero propagation delay, no setup/hold or metastability, EEPROM writes instant and level-sensitive instead of edge-latched with a self-timed write cycle, RAM powering up zeroed instead of random), [electrical] for ignored volts and currents (binary power, LEDs with no resistor), and [bench] for simplified habits (no switch bounce, rails continuous with no mid-board split, the hex editor standing in for an EEPROM programmer). Select any part to read its footnotes.</li>
+          <li><b>Honest footnotes</b> — where the model differs from real hardware — are collected on the <a href="#/about">About page</a>.</li>
           <li>Keys: <kbd>V</kbd> select · <kbd>W</kbd> wire · <kbd>R</kbd> rotate · <kbd>Del</kbd> remove · <kbd>Esc</kbd> cancel · <kbd>F</kbd> fit · scroll or pinch to zoom, drag empty board to pan.</li>
         </ul>
       </details>
@@ -1523,6 +1536,15 @@
   <p class="set-note">The game layer. Off (the default), parts are unlimited and nothing can die. On, you get a finite parts bin, points, a shop — and parts that fry for real: reversed power, a dollar-store 9V feeding 74-series chips, an output shorted to a rail or fighting another output, an LED straight across the rails. Enabling it checks the board exactly as it sits. Your expert profile (bin, points, fried count) is kept separately from your circuit.</p>
   <div id="expertOpts"></div>
 </section>
+
+  <!-- About: what crumbs... is, and every honest footnote in one place -->
+  <section class="card about-page" id="page-about" data-page-view="about" aria-labelledby="aboutTitle" hidden>
+    <h2 id="aboutTitle">About crumbs...</h2>
+    <p class="about-intro">Build logic, leave a trail. 74-series chips, logic gates &amp; subcircuits on a flat rendered breadboard — wired like the bench.</p>
+    <h3>Honest footnotes — where this differs from hardware</h3>
+    <p class="about-intro">Where the model diverges from real hardware, it says so here, labelled: [model] for abstractions, [timing] for the missing physics, [electrical] for ignored volts and currents, [bench] for simplified habits, and [history] for where the Origins builds simplify the story.</p>
+    <div id="aboutFootnotes"></div>
+  </section>
 </div>
 
 <dialog id="panelPicker" aria-labelledby="panelPickerTitle">
@@ -7697,8 +7719,8 @@ var LESSONS=[
    }}
 ];
 /* Origins: four buildable moments. Dates and claims are the
-   documented ones; each card carries an honest footnote where
-   the build simplifies the history. */
+   documented ones; each build's honest footnote, where it
+   simplifies the history, is collected on the About page. */
 var ORIGINS=[
   {id:"origins-eccles-jordan",track:"origins",cols:26,year:"1918",
    title:"Eccles & Jordan - the latch",
@@ -8063,8 +8085,6 @@ function renderOrigins(force){
       '<div class="origin-body"><span class="origin-year">'+l.year+
       (done?" · built ✓":"")+"</span><h3>"+escapeHtml(l.title)+"</h3>"+
       "<p>"+escapeHtml(l.story)+"</p>"+
-      '<div class="footnotes"><h4>Honest footnote</h4><ul><li>'+
-      escapeHtml(l.footnote)+"</li></ul></div>"+
       '<div class="origin-actions"><button class="primary" data-origin="'+l.id+'">'+
       (active&&active.id===l.id?"Restart starter":done?"Build it again":"Build it")+
       "</button></div></div></article>";
@@ -11680,58 +11700,90 @@ function diagramHTML(comp,pvOverride){
 }
 
 /* Honest footnotes: where the model diverges from real hardware,
-   labelled, in the inspector for the part in hand and summarised
-   in How the simulation works. Tags: [model] abstraction,
+   labelled, collected on the About page. Descriptions keep at
+   most a one-line link there. Tags: [model] abstraction,
    [timing] no real delays, [electrical] volts/currents ignored,
-   [bench] physical habit simplified. */
-function footnotesFor(comp){
-  var d=DEFS[comp.type], out=[];
-  function add(tag,text){ out.push({tag:tag,text:text}); }
-  if(d.needsPower)
-    add("electrical","Power is binary here: VCC=1 and GND=0 or the chip is dark. Real TTL wants 4.75-5.25 V, draws current, and misbehaves politely in between - none of that is modelled.");
-  if(d.cat==="chip")
-    add("model","Floating inputs read high, like real TTL - but a real floating pin is an antenna: it drifts, picks up noise, and can sit mid-voltage. Here it is a clean, dependable 1.");
-  if(d.decoder)
-    add("model","BCD inputs above 9 blank the display here. Real 74LS47/48s show partial, non-digit segment patterns for 10-15 (the datasheet calls them non-BCD inputs); crumbs... blanks them so a wiring error reads as blank, not as a fake digit.");
-  if(d.eeprom){
-    add("timing","Writes are level-sensitive and instant here. A real AT28C16 latches the byte on the WE\u0304 rising edge, then self-times an internal write cycle (~1 ms typical, up to 10 ms) during which reads return status, not data.");
-    add("bench","The hex editor is the programmer. On the bench you would need a programmer (or a microcontroller and patience) - and real EEPROM wears out after ~10,000 write cycles per cell. These cells do not.");
-  }
-  if(d.ram){
-    add("model","This RAM powers up zeroed here; the real 74LS189 powers up with random contents. The inverted outputs, though, are exactly like the real part.");
-    add("timing","Writes are level-sensitive with no setup/hold times: wiggle address or data while WE\u0304 is low and every wiggle lands. Real hardware has nanosecond windows where that corrupts the word.");
-  }
-  if(d.register||d.transceiver)
-    add("model","Tri-state Z here is a perfect disconnect. A real disabled output still leaks microamps and adds capacitance to the bus - electrically absent is an idealisation.");
-  if(d.cat==="gate")
-    add("model","Gate tiles are Logisim-style: no power pins, floating input reads X. A real gate is transistors in a powered chip, and its floating input would read high (TTL) or drift (CMOS).");
-  if(d.cat==="seq"||comp.type==="74LS74")
-    add("timing","Edges are perfect and instant: no setup/hold window, no metastability. A real flip-flop clocked while D is changing can hesitate mid-voltage before deciding.");
-  if(d.timer)
-    add("model","The 555 rate is a setting here. On the bench it is two resistors and a capacitor you choose, solder, and measure - and it drifts with temperature and supply.");
-  if(comp.type==="led")
-    add("electrical","No resistor, no current, no forward voltage: anode 1 + cathode 0 lights it. A real LED across 5 V without a resistor is a brief, bright lesson (Expert mode fries it for exactly that).");
-  if(d.display)
-    add("model","The decoder is built in, Logisim-style. A bench display needs a decoder chip (74LS47/48), segment resistors, and - for more digits - multiplexing, which is how the real SAP-1 shows 042.");
-  if(comp.type==="switch"||comp.type==="push")
-    add("bench","No contact bounce: one tap, one clean transition. Real switches bounce for milliseconds, which is why clock inputs on the bench get debounced.");
-  if(comp.type==="clock")
-    add("timing","A perfect square wave at exactly the set rate. The bench clock module is a 555 with a potentiometer - close, drifty, and yours to tune.");
-  if(d.cat==="bus")
-    add("model","The bus wire is a labelled bundle, Logisim-style. On a real breadboard there is no multi-bit wire - it is "+d.busWidth+" separate jumpers, or a ribbon cable, and the hex label is in your head.");
-  if(d.cat==="sub")
-    add("model","A subcircuit settles instantly as one part. Built from real gates it would have propagation delay per gate - nanoseconds each, invisible until it is not.");
-  add("timing","Propagation delay is zero everywhere in crumbs...: every net settles in the same instant. Real gates take ~10 ns, and races between paths are a whole category of bench bug this model cannot show you.");
-  return out;
+   [bench] physical habit simplified, [history] Origins builds.
+   Wording is the footnotes as they used to appear per part. */
+var HONEST_FOOTNOTES=[
+ {tag:"model",where:"74-series chips",
+  text:"Floating inputs read high, like real TTL - but a real floating pin is an antenna: it drifts, picks up noise, and can sit mid-voltage. Here it is a clean, dependable 1."},
+ {tag:"model",where:"BCD decoders (74LS47/48)",
+  text:"BCD inputs above 9 blank the display here. Real 74LS47/48s show partial, non-digit segment patterns for 10-15 (the datasheet calls them non-BCD inputs); crumbs... blanks them so a wiring error reads as blank, not as a fake digit."},
+ {tag:"model",where:"RAM (74LS189)",
+  text:"This RAM powers up zeroed here; the real 74LS189 powers up with random contents. The inverted outputs, though, are exactly like the real part."},
+ {tag:"model",where:"Registers and transceivers (74LS173, 74LS245)",
+  text:"Tri-state Z here is a perfect disconnect. A real disabled output still leaks microamps and adds capacitance to the bus - electrically absent is an idealisation."},
+ {tag:"model",where:"Gate tiles",
+  text:"Gate tiles are Logisim-style: no power pins, floating input reads X. A real gate is transistors in a powered chip, and its floating input would read high (TTL) or drift (CMOS)."},
+ {tag:"model",where:"555 timer",
+  text:"The 555 rate is a setting here. On the bench it is two resistors and a capacitor you choose, solder, and measure - and it drifts with temperature and supply."},
+ {tag:"model",where:"Displays",
+  text:"The decoder is built in, Logisim-style. A bench display needs a decoder chip (74LS47/48), segment resistors, and - for more digits - multiplexing, which is how the real SAP-1 shows 042."},
+ {tag:"model",where:"Bus wires",
+  text:"The bus wire is a labelled bundle, Logisim-style. On a real breadboard there is no multi-bit wire - it is one separate jumper per bit, or a ribbon cable, and the hex label is in your head."},
+ {tag:"model",where:"Subcircuits",
+  text:"A subcircuit settles instantly as one part. Built from real gates it would have propagation delay per gate - nanoseconds each, invisible until it is not."},
+ {tag:"timing",where:"Everywhere",
+  text:"Propagation delay is zero everywhere in crumbs...: every net settles in the same instant. Real gates take ~10 ns, and races between paths are a whole category of bench bug this model cannot show you."},
+ {tag:"timing",where:"EEPROM (28C16)",
+  text:"Writes are level-sensitive and instant here. A real AT28C16 latches the byte on the WĒ rising edge, then self-times an internal write cycle (~1 ms typical, up to 10 ms) during which reads return status, not data."},
+ {tag:"timing",where:"RAM (74LS189)",
+  text:"Writes are level-sensitive with no setup/hold times: wiggle address or data while WĒ is low and every wiggle lands. Real hardware has nanosecond windows where that corrupts the word."},
+ {tag:"timing",where:"Sequential parts and the 74LS74",
+  text:"Edges are perfect and instant: no setup/hold window, no metastability. A real flip-flop clocked while D is changing can hesitate mid-voltage before deciding."},
+ {tag:"timing",where:"Clock tile",
+  text:"A perfect square wave at exactly the set rate. The bench clock module is a 555 with a potentiometer - close, drifty, and yours to tune."},
+ {tag:"electrical",where:"Powered chips",
+  text:"Power is binary here: VCC=1 and GND=0 or the chip is dark. Real TTL wants 4.75-5.25 V, draws current, and misbehaves politely in between - none of that is modelled."},
+ {tag:"electrical",where:"LEDs",
+  text:"No resistor, no current, no forward voltage: anode 1 + cathode 0 lights it. A real LED across 5 V without a resistor is a brief, bright lesson (Expert mode fries it for exactly that)."},
+ {tag:"bench",where:"EEPROM (28C16)",
+  text:"The hex editor is the programmer. On the bench you would need a programmer (or a microcontroller and patience) - and real EEPROM wears out after ~10,000 write cycles per cell. These cells do not."},
+ {tag:"bench",where:"Switches and pushbuttons",
+  text:"No contact bounce: one tap, one clean transition. Real switches bounce for milliseconds, which is why clock inputs on the bench get debounced."},
+ {tag:"bench",where:"Power rails",
+  text:"Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin."}
+];
+var ABOUT_GROUPS=[
+ {tag:"model",title:"Model — abstractions",
+  note:"Things the simulation simplifies into clean logic."},
+ {tag:"timing",title:"Timing — the missing physics",
+  note:"Delays, edges and write cycles that real hardware makes you wait for."},
+ {tag:"electrical",title:"Electrical — volts and currents ignored",
+  note:"Power and light without the analogue consequences."},
+ {tag:"bench",title:"Bench — simplified habits",
+  note:"Physical habits of the real breadboard, smoothed away."},
+ {tag:"history",title:"History — the Origins builds",
+  note:"Where each Origins build simplifies the story it tells."}
+];
+function renderAbout(){
+  var host=document.getElementById("aboutFootnotes");
+  if(!host) return;
+  var notes=HONEST_FOOTNOTES.slice();
+  if(typeof ORIGINS!=="undefined")
+    ORIGINS.forEach(function(l){
+      if(l.footnote) notes.push({tag:"history",
+        where:"Origins · "+l.year+" · "+l.title,
+        text:l.footnote.replace(/^\[history\]\s*/,"")});
+    });
+  host.innerHTML=ABOUT_GROUPS.map(function(g){
+    var items=notes.filter(function(n){ return n.tag===g.tag; });
+    if(!items.length) return "";
+    return "<h3>"+escapeHtml(g.title)+"</h3>"+
+      '<p class="about-group-note">'+escapeHtml(g.note)+"</p>"+
+      '<ul class="footnotes">'+items.map(function(n){
+        return '<li><span class="fn-where">'+escapeHtml(n.where)+"</span>"+
+          '<span class="fn-tag">['+n.tag+"]</span>"+
+          escapeHtml(n.text)+"</li>";
+      }).join("")+"</ul>";
+  }).join("");
 }
-function footnotesHTML(comp){
-  var notes=footnotesFor(comp);
-  if(!notes.length) return "";
-  return '<div class="footnotes"><h4>Honest footnotes - where this differs from hardware</h4><ul>'+
-    notes.map(function(n){
-      return '<li><span class="fn-tag">['+n.tag+"]</span>"+
-        escapeHtml(n.text)+"</li>";
-    }).join("")+"</ul></div>";
+renderAbout();
+/* The inspector's whole footnote presence: one line, linking out. */
+function footnotesHTML(){
+  return '<p class="about-link"><a href="#/about">Honest footnotes — '+
+    "where this differs from hardware, on the About page →</a></p>";
 }
 function renderInspector(){
   var host=document.getElementById("inspector");
@@ -15960,7 +16012,7 @@ if(window.IntersectionObserver){
    every page.
 
    Routes are #/board, #/panel, #/lessons, #/origins,
-   #/challenges, #/templates, #/settings. Menu clicks pushState,
+   #/challenges, #/templates, #/settings, #/about. Menu clicks pushState,
    so Back/Forward walk the pages. Share links keep their own
    namespace — #c=<payload> (and #/board&c=<payload> parses too) —
    and never collide with a page route: a share hash at boot loads
@@ -15970,10 +16022,10 @@ if(window.IntersectionObserver){
    deep links from the scroll-menu era still land, then normalize
    to #/<name>. */
 var PAGE_NAV=["board","panel","lessons","origins","challenges",
-  "templates","settings"];
+  "templates","settings","about"];
 var PAGE_TITLES={board:"Board",panel:"Module Panel",lessons:"Lessons",
   origins:"Origins",challenges:"Challenges",templates:"Templates",
-  settings:"Settings"};
+  settings:"Settings",about:"About"};
 var currentPage="board";
 function pageFromHash(){
   var h=location.hash||"";
