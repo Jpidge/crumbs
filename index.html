@@ -1453,7 +1453,7 @@
         </svg>
         <div class="pin-tip" id="pinTip" aria-hidden="true"></div>
         <div class="actionbar" id="actionbar" aria-label="Selected item actions"></div>
-        <div class="hint"><span id="hint">Tap a switch or tie cap to flip it · drag parts anywhere, wires follow · tap a wire to move its ends · tap the charger to plug / unplug</span></div>
+        <div class="hint"><span id="hint">Tap a part to select it, then drag the selected part to move it · tap a switch or tie cap to flip it · drag anywhere else to pan · tap the charger to plug / unplug</span></div>
       </div>
       <div class="statusbar" id="statusbar" aria-live="polite"></div>
       <div class="toolbar" style="border-top:1px solid var(--line);border-bottom:0">
@@ -1506,14 +1506,14 @@
           <li><b>Subcircuits</b> are defined once — the full adder from XOR/AND/OR gates, the SR latch from cross-coupled NANDs, or your own from a truth table (1–6 inputs, 1–4 outputs, X for don't-care rows that synthesis uses to simplify) — then placed as a black-box chip. <b>crumbs... recognises known circuits</b> — define your own or open one up and it matches the truth table (pin permutations included) against gates, adders, subtractors, muxes, decoders, encoders, majority, comparators and parity, calls out a one-row near miss, and explores feedback circuits for SR latch, D latch and toggle behaviour. Exact matches offer a one-tap rename; nothing ever blocks saving. <b>Double-tap one, or tap “Open inside”, to edit its gates</b>; every copy on the board updates. The old <b>Module Panel</b> page (menu, near the bottom) still lays circuits out as snapped module boards with named ports, panel data intact — but the bench above is where boards connect now, hole-to-hole. On the panel, <b>Add board</b> takes any circuit, not just subcircuits: gates, 74-series chips (VCC/GND wired internally to the board rails), displays and clocks all become boards with named ports, a subcircuit you define appears in that picker straight away, and so does every <b>template</b> — a template board encapsulates the whole template circuit, its switches, DIP bits and clock as input ports (starting at the template's own settings), its LEDs and displays as output ports, sequential state kept inside. Boards snap side by side, rails connect across the joint, and you wire them <b>port to port</b> — tap an output, then the exact input it drives (Cout → Cin for a carry chain), with fan-out and per-wire removal. Whole-module quick-join is still there, and wires collapse into a ribbon only if you want. Add a <b>Bus</b> board for a visible shared 8-bit bus — B0–B7 ports on both edges, several tri-state drivers allowed on one bit (Z lets go, 0 against 1 fights to X), the byte read out on its face; direct module-to-module wiring still works without it.</li>
           <li><b>Wires route around components</b>, never across them, and <b>don't layer on the same row</b> when there's room: Straight (the default) gives each run its own row or lane, Curved gives each jumper its own arc, and both hop around other wires' plugs instead of passing under them; even Spaghetti (a Big Bird's nest — same holes, same circuit, purely cosmetic) tangles in the clear space. <b>Settings</b> (⚙ in the toolbar) holds the power source, the LED colour, the palette, the breadboard colour, the wire style, and pin labels — mix and match freely. High is always the bright colour with the moving dashes, X is the trouble colour, and Z floats dashed.</li>
           <li><b>Pin names are on the chips</b> — small labels inside each DIP, beside the pin they name (1A, 1B, 1Y, VCC, GND…). With labels showing there is no hover tooltip — the names are already there. Turn them off in Settings for a clean body, and then hovering a hole (or pressing and dragging on touch) shows just its pin name — 1Y, VCC, + rail — and nothing else.</li>
-          <li><b>Placement is free.</b> Switches, LEDs and gate tiles can sit up in the top strip field, on the centre spine, or down in the bottom field — drag them there, or rotate a part 180°. A DIP chip dragged off the spine shorts its opposite pins through the strips, exactly like the real board.</li>
-          <li><b>Wires move.</b> Tap a wire and its ends bloom into big handles: drag a handle (the plug floats above your finger so you can see the hole), or tap a handle then tap a destination hole. Dragging the wire body slides the whole wire.</li>
-          <li><b>Wires stick to pins.</b> Drag a part and every wire plugged into one of its pin strips follows live, re-routing as it goes; rotating a part carries its wires too, and power jumpers travel to the matching rail. One wire per hole still holds: a following plug whose landing hole is taken takes the nearest free hole in the same strip, and a spot with no free hole at all is blocked — the part stays at its last clear position instead of tearing wires loose.</li>
+          <li><b>Placement is free.</b> Switches, LEDs and gate tiles can sit up in the top strip field, on the centre spine, or down in the bottom field — tap a part to select it, then drag the selected part there, or rotate a part 180°. A DIP chip dragged off the spine shorts its opposite pins through the strips, exactly like the real board. <b>Select first, then move:</b> dragging anywhere else — empty board, an unselected part, an unselected wire — pans the stage instead, so you can grab the screen and move it with your finger even when parts fill the whole view. Panning keeps your selection; tapping empty board clears it.</li>
+          <li><b>Wires move.</b> Tap a wire to select it and its ends bloom into big handles: drag a handle (the plug floats above your finger so you can see the hole), or tap a handle then tap a destination hole. Dragging the selected wire's body slides the whole wire.</li>
+          <li><b>Wires stick to pins.</b> Drag a selected part and every wire plugged into one of its pin strips follows live, re-routing as it goes; rotating a part carries its wires too, and power jumpers travel to the matching rail. One wire per hole still holds: a following plug whose landing hole is taken takes the nearest free hole in the same strip, and a spot with no free hole at all is blocked — the part stays at its last clear position instead of tearing wires loose.</li>
           <li>Rails here are continuous (no mid-board split), and switches drive their pin like a Logisim input pin.</li>
           <li><b>Expert mode is the game layer</b> (Settings, off by default — normal mode is unlimited and nothing dies). On, the palette shows your finite bin: placing a part takes one out, removing a healthy part you placed puts it back, and an empty bin blocks placement until you buy more with points in the Expert shop. Parts fry permanently, smoke and all: reversed power on a chip, the Dollar-Store 9V feeding 74-series parts, an output shorted to the opposite rail or fighting another output (it gets hot and warns you first — fix it within a couple of seconds), or an LED straight across the rails with no resistor. A fried part is scrap: removing it doesn't restock. Lessons pay 30 points each, first loading a template in Expert pays 5, and replacements cost points by part class. Cruelties are optional extra suffering: Shipping Delay makes bought parts take 30 seconds to arrive, and MB102 Jumper 3.3V leaves chips undervolted and sulking whenever the MB102 is feeding the rails. Parts already on the board when you enable Expert, and template/lesson starters, aren't from your bin — removing them doesn't restock, but they can still fry. Module-panel boards aren't stocked yet. Turning Expert off returns to unlimited placement, but fried parts stay dead — remove them and place a replacement. Dollar-Store 9V Sag and Floating Clear are listed as coming cruelties in Settings (the 74LS173 CLR already floats high and holds the register cleared, bench-true). Your bin, points and fried count are kept separately from the circuit.</li>
           <li><b>Buses bundle bits.</b> A Bus Merger packs 2, 4 or 8 parallel bits (width is an option on the part) into one multi-bit bus wire; a Bus Splitter unpacks it. The bus wire is an ordinary wire — one wire per hole, same routing — labelled with its word in hex and binary, and it works on the module panel too, where tapping an undriven BUS input counts it up. Two different words driven onto one bus wire fight to X.</li>
           <li><b>Honest footnotes</b> — where the model differs from real hardware — are collected on the <a href="#/about">About page</a>.</li>
-          <li>Keys: <kbd>V</kbd> select · <kbd>W</kbd> wire · <kbd>R</kbd> rotate · <kbd>Del</kbd> remove · <kbd>Esc</kbd> cancel · <kbd>F</kbd> fit · scroll or pinch to zoom, drag empty board to pan.</li>
+          <li>Keys: <kbd>V</kbd> select · <kbd>W</kbd> wire · <kbd>R</kbd> rotate · <kbd>Del</kbd> remove · <kbd>Esc</kbd> cancel · <kbd>F</kbd> fit · scroll or pinch to zoom, drag anywhere but the selected part to pan.</li>
         </ul>
       </details>
     </aside>
@@ -12827,8 +12827,8 @@ function renderInspector(){
   }
   if(!comp){
     html+="<h3>Nothing selected</h3><p class='desc'>"+(inSandbox()
-      ?"Tap a part on the grid to see its pins live, open a subcircuit and edit its gates, or rename it — renaming a tunnel renames its net. Parts drag anywhere on the tie-point grid and wires plugged into their pins follow; tap a wire's body in Wire mode to splice a branch into it."
-      :"Tap a part on the board to see its pins live, open a subcircuit and edit its gates, or rename it. Parts drag anywhere — top field, spine, or bottom field — and wires plugged into their pins follow; wires also move by their end handles. Drag a board by its name strip to rearrange the bench.")+"</p>";
+      ?"Tap a part on the grid to select it and see its pins live, open a subcircuit and edit its gates, or rename it — renaming a tunnel renames its net. Drag the selected part anywhere on the tie-point grid and wires plugged into its pins follow; dragging anywhere else pans. Tap a wire's body in Wire mode to splice a branch into it."
+      :"Tap a part on the board to select it and see its pins live, open a subcircuit and edit its gates, or rename it. Drag the selected part anywhere — top field, spine, or bottom field — and wires plugged into its pins follow; dragging anywhere else, even over other parts, pans the stage. Wires also move by their end handles once selected. Drag a board by its name strip to rearrange the bench.")+"</p>";
     host.innerHTML=html;
     renderActionBar();
     return;
@@ -14298,13 +14298,15 @@ function updateHint(){
   else if(state.armedWireEnd)
     h.textContent="Tap the destination hole for wire end "+state.armedWireEnd.end.toUpperCase()+" — tap the handle again to cancel";
   else if(state.selectedWireId)
-    h.textContent="Drag a big A/B handle to move that end, tap Move end then a hole, or drag the wire body to slide it";
+    h.textContent="Drag a big A/B handle to move that end, tap Move end then a hole, or drag the selected wire's body to slide it · drag anywhere else to pan";
   else if(state.selectedId&&compById(state.selectedId)&&compById(state.selectedId).type==="led")
-    h.textContent="Pick a colour for this LED in the action bar or inspector — Default follows Settings";
+    h.textContent="Pick a colour for this LED in the action bar or inspector — Default follows Settings · drag the selected LED to move it, drag anywhere else to pan";
+  else if(state.selectedId&&compById(state.selectedId))
+    h.textContent="Drag the selected part to move it, wires follow · drag anywhere else — even over other parts — to pan · tap another part to select it";
   else
     h.textContent=inSandbox()
-      ?"Tap a switch, tie cap or power source to flip it · drag parts anywhere on the grid, wires follow · rename tunnels to the same name to join nets · drag empty grid to pan, pinch or scroll to zoom"
-      :"Tap a switch, tie cap, DIP lever or power source to flip it · drag parts anywhere, wires follow · drag a board's name strip to move the board · tap a wire to move its ends · double-tap a subcircuit to edit inside";
+      ?"Tap a part to select it, then drag the selected part to move it · tap a switch, tie cap or power source to flip it · drag anywhere else to pan, pinch or scroll to zoom · rename tunnels to the same name to join nets"
+      :"Tap a part to select it, then drag the selected part to move it · tap a switch, tie cap, DIP lever or power source to flip it · drag anywhere else — even over parts — to pan · drag a board's name strip to move the board · double-tap a subcircuit to edit inside";
 }
 function startPlacing(type){
   if(state.placing===type){ setMode("select"); return; }
@@ -14411,11 +14413,57 @@ function wireHandleAt(bx,by){
   }
   return null;
 }
+/* Select-first movement: a part (or wire) must already be
+   selected before a drag moves it. Pressing anywhere else —
+   empty board, an unselected part, an unselected wire — starts
+   a possible pan; only if the press ends as a tap (under the
+   movement threshold) does it select / flip / deselect. That
+   way a finger can grab the screen and pan even when parts
+   fill the whole stage, and panning never drops the selection
+   you were about to move. */
+function tapComponent(comp,bp){
+  if(!inSandbox()) setActiveBoard(boardOfComp(comp).id);
+  state.selectedId=comp.id; state.selectedWireId=null;
+  if(comp.type==="push"){
+    if(comp.state.pressed){ comp.state.pressed=false; afterChange(false); }
+    renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+    return;
+  }
+  var now=Date.now();
+  if(lastTap.compId===comp.id&&now-lastTap.time<450&&
+     DEFS[comp.type].cat!=="io"){
+    lastTap={compId:null,time:0};
+    /* only subcircuits open; sealed parts say why instead of
+       silently doing nothing on the double-tap */
+    if(DEFS[comp.type].cat==="sub") openSubEditor(comp.type,comp);
+    else toast(sealedToast(comp));
+    renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+    return;
+  }
+  lastTap={compId:comp.id,time:now};
+  if(comp.type==="switch"||comp.type==="constant"||
+     DEFS[comp.type].cat==="power") flipSwitch(comp);
+  else if(DEFS[comp.type].dip){
+    var col=Math.max(0,Math.min(DEFS[comp.type].dip-1,
+      Math.round(bp.x-boardOfComp(comp).x-comp.anchor)));
+    flipDip(comp,comp.rot===180?DEFS[comp.type].dip-1-col:col);
+  }else{
+    renderInspector(); renderComponentList(); renderOverlay();
+  }
+  updateHint();
+}
+function releasePush(d){
+  var comp=d&&(d.kind==="comp"?d.comp:d.tapComp);
+  if(comp&&comp.type==="push"&&comp.state.pressed){
+    comp.state.pressed=false; afterChange(false);
+  }
+}
 svgEl.addEventListener("pointerdown",function(e){
   svgEl.setPointerCapture(e.pointerId);
   pointers[e.pointerId]={x:e.clientX,y:e.clientY};
   if(Object.keys(pointers).length===2){
     var pts=Object.values(pointers);
+    releasePush(drag);
     drag={kind:"pinch",dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:view.zoom};
     return;
   }
@@ -14504,15 +14552,23 @@ svgEl.addEventListener("pointerdown",function(e){
     return;
   }
   var comp2=compAt(bp.x,bp.y);
-  if(comp2){
-    if(!inSandbox()) setActiveBoard(boardOfComp(comp2).id);
-    state.selectedId=comp2.id; state.selectedWireId=null;
-    renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+  if(comp2&&state.selectedId===comp2.id){
+    /* already selected: this drag moves it, wires follow */
     if(comp2.type==="push"){ comp2.state.pressed=true; afterChange(false); }
     drag={kind:"comp",comp:comp2,startPx:{x:e.clientX,y:e.clientY},
           startAnchor:comp2.anchor,startDy:comp2.dy||0,
           attached:attachedWireEnds(comp2),
           startBoardX:bp.x,startBoardY:bp.y,moved:false,undoPushed:false,preview:null};
+    return;
+  }
+  if(comp2){
+    /* unselected part: dragging pans the stage right over it;
+       a tap (release under the threshold) selects it and still
+       flips switches / tie caps / DIP levers / power sources.
+       A push button still presses for as long as it's held. */
+    if(comp2.type==="push"){ comp2.state.pressed=true; afterChange(false); }
+    drag={kind:"maybePan",tapComp:comp2,startPx:{x:e.clientX,y:e.clientY},
+          panX:view.panX,panY:view.panY,scale:boardScale(),moved:false};
     return;
   }
   var grabBoard=boardGrabAt(bp.x,bp.y);
@@ -14528,25 +14584,27 @@ svgEl.addEventListener("pointerdown",function(e){
     return;
   }
   var wire2=wireAt(bp.x,bp.y);
-  if(wire2){
-    var wasSelected=state.selectedWireId===wire2.id;
-    state.selectedWireId=wire2.id; state.selectedId=null;
-    renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+  if(wire2&&state.selectedWireId===wire2.id){
+    /* selected wire: dragging its body slides the whole wire */
     drag={kind:"wireBody",wire:wire2,startPx:{x:e.clientX,y:e.clientY},
-          startBoardX:bp.x,startBoardY:bp.y,moved:false,preview:null,wasSelected:wasSelected};
+          startBoardX:bp.x,startBoardY:bp.y,moved:false,preview:null,wasSelected:true};
     return;
   }
-  state.selectedId=null; state.selectedWireId=null;
-  var tappedBoard=boardAtPoint(bp.x,bp.y);
-  if(tappedBoard) setActiveBoard(tappedBoard.id);
-  renderInspector(); renderComponentList(); renderOverlay(); updateHint();
-  benchBarSig=""; renderBenchBar();
-  /* tap on the bench charger (off the first board's left edge,
-     wherever that board sits) plugs / unplugs; dragging pans */
+  if(wire2){
+    /* unselected wire: drag pans, tap selects it */
+    drag={kind:"maybePan",tapWire:wire2,startPx:{x:e.clientX,y:e.clientY},
+          panX:view.panX,panY:view.panY,scale:boardScale(),moved:false};
+    return;
+  }
+  /* empty stage: drag pans (selection kept); a tap deselects
+     and makes the tapped board the active one. A tap on the
+     bench charger (off the first board's left edge, wherever
+     that board sits) plugs / unplugs instead. */
   var fb0=firstBoard();
   var onPower=!inSandbox()&&bp.x<fb0.x-1.30&&bp.x>fb0.x-5.6&&
     bp.y>fb0.y-1.65&&bp.y<fb0.y+4.6;
-  drag={kind:onPower?"maybePower":"maybePan",startPx:{x:e.clientX,y:e.clientY},
+  drag={kind:"maybePan",tapPower:onPower,tapBoard:boardAtPoint(bp.x,bp.y),
+        startPx:{x:e.clientX,y:e.clientY},
         panX:view.panX,panY:view.panY,scale:boardScale(),moved:false};
 });
 svgEl.addEventListener("pointermove",function(e){
@@ -14654,19 +14712,15 @@ svgEl.addEventListener("pointermove",function(e){
     }
     return;
   }
-  if(drag&&drag.kind==="maybePower"){
-    var pdx=e.clientX-drag.startPx.x, pdy=e.clientY-drag.startPx.y;
-    if(Math.hypot(pdx,pdy)>5) drag.moved=true;
-    if(drag.moved){
-      view.panX=drag.panX-pdx/drag.scale;
-      view.panY=drag.panY-pdy/drag.scale;
-      applyView();
-    }
-    return;
-  }
   if(drag&&drag.kind==="maybePan"){
+    /* tap vs pan: under 8px it's still a tap (select / flip /
+       deselect on release); past it, the stage pans — wherever
+       the press started, parts included */
     var dx=e.clientX-drag.startPx.x, dy=e.clientY-drag.startPx.y;
-    if(Math.hypot(dx,dy)>5) drag.moved=true;
+    if(!drag.moved&&Math.hypot(dx,dy)>8){
+      drag.moved=true;
+      releasePush(drag);
+    }
     if(drag.moved){
       view.panX=drag.panX-dx/drag.scale;
       view.panY=drag.panY-dy/drag.scale;
@@ -14680,7 +14734,6 @@ function endPointer(e){
   delete pointers[e.pointerId];
   if(e.pointerType==="touch"||e.pointerType==="pen") hover.tip=false;
   if(!drag) return;
-  if(drag.kind==="maybePower"&&!drag.moved){ drag=null; togglePower(); return; }
   var bp=boardPos(e), off=touchOffsetUnits(e);
   if(drag.kind==="wireCreate"){
     if(drag.moved&&state.pendingHole){
@@ -14737,29 +14790,27 @@ function endPointer(e){
     }else{
       updateHint(); renderOverlay();
     }
+  }else if(drag.kind==="maybePan"){
+    /* past the threshold this was a pan: selection, switches and
+       the active board all stay exactly as they were. Under it,
+       the press was a tap and does its tap job now. */
+    if(!drag.moved){
+      if(drag.tapComp) tapComponent(drag.tapComp,bp);
+      else if(drag.tapWire){
+        state.selectedWireId=drag.tapWire.id; state.selectedId=null;
+        renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+      }else if(drag.tapPower) togglePower();
+      else{
+        state.selectedId=null; state.selectedWireId=null;
+        if(drag.tapBoard) setActiveBoard(drag.tapBoard.id);
+        renderInspector(); renderComponentList(); renderOverlay(); updateHint();
+        benchBarSig=""; renderBenchBar();
+      }
+    }
   }else if(drag.kind==="comp"){
     var comp=drag.comp;
-    if(comp.type==="push"&&comp.state.pressed){
-      comp.state.pressed=false; afterChange(false);
-    }else if(!drag.moved){
-      var now=Date.now();
-      if(lastTap.compId===comp.id&&now-lastTap.time<450&&
-         DEFS[comp.type].cat!=="io"){
-        lastTap={compId:null,time:0};
-        /* only subcircuits open; sealed parts say why instead of
-           silently doing nothing on the double-tap */
-        if(DEFS[comp.type].cat==="sub") openSubEditor(comp.type,comp);
-        else toast(sealedToast(comp));
-      }else{
-        lastTap={compId:comp.id,time:now};
-        if(comp.type==="switch"||comp.type==="constant"||
-           DEFS[comp.type].cat==="power") flipSwitch(comp);
-        else if(DEFS[comp.type].dip){
-          var col=Math.max(0,Math.min(DEFS[comp.type].dip-1,
-            Math.round(bp.x-boardOfComp(comp).x-comp.anchor)));
-          flipDip(comp,comp.rot===180?DEFS[comp.type].dip-1-col:col);
-        }
-      }
+    if(!drag.moved){
+      tapComponent(comp,bp);
     }else{
       afterChange(true);
       var followedIds={};
@@ -14780,9 +14831,7 @@ svgEl.addEventListener("pointerup",endPointer);
 svgEl.addEventListener("pointercancel",function(e){
   delete pointers[e.pointerId];
   hover.tip=false;
-  if(drag&&drag.kind==="comp"&&drag.comp.type==="push"&&drag.comp.state.pressed){
-    drag.comp.state.pressed=false; afterChange(false);
-  }
+  releasePush(drag);
   drag=null; renderOverlay();
 });
 svgEl.addEventListener("pointerleave",function(){
