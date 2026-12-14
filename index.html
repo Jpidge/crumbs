@@ -1416,8 +1416,12 @@
 
     <!-- Inspector -->
     <aside class="card inspector" aria-label="Inspector">
-      <h2 style="margin-top:0">On the board</h2>
-      <ul class="compl" id="compl" style="margin-bottom:14px"></ul>
+      <div class="pal-section" data-pal-section="onboard">
+        <h2 class="pal-head" style="margin-top:0"><button class="pal-toggle" id="onboardSectionToggle" data-pal-toggle="onboard" data-pal-name="On the board" aria-expanded="false" aria-controls="pal-body-onboard" title="Expand On the board"><span class="pal-name">On the board</span><span class="pal-count" id="onboardCount" aria-label="0 parts on the board">0</span><span class="pal-chev" aria-hidden="true">▾</span></button></h2>
+        <div class="pal-body" id="pal-body-onboard" hidden>
+          <ul class="compl" id="compl" style="margin-bottom:14px"></ul>
+        </div>
+      </div>
       <div id="inspector"></div>
       <details class="how">
         <summary>How the simulation works</summary>
@@ -3783,9 +3787,10 @@ function recognitionHTML(rec,currentName){
    in snapshot() / Export JSON like the other look-and-feel settings,
    and a saved choice always wins over the collapsed default. */
 function defaultPaletteSections(){
-  /* fresh state: every palette section starts collapsed;
-     a saved expand/collapse choice overrides this on restore */
-  return {io:false,gate:false,bus:false,seq:false,chip:false,sub:false,board:false};
+  /* fresh state: every palette section starts collapsed, and so
+     does the inspector's On the board list (onboard); a saved
+     expand/collapse choice overrides this on restore */
+  return {io:false,gate:false,bus:false,seq:false,chip:false,sub:false,board:false,onboard:false};
 }
 var state={
   cols:22, depth:5,
@@ -5719,8 +5724,10 @@ function restore(json){
   applyLook();
   state.selectedId=null; state.selectedWireId=null; state.pendingHole=null; state.armedWireEnd=null;
   syncBoardControls(); refreshPalette();
-  if(typeof setPaletteSection==="function")
+  if(typeof setPaletteSection==="function"){
     setPaletteSection("board",paletteSectionOpen("board"),false);
+    setPaletteSection("onboard",paletteSectionOpen("onboard"),false);
+  }
   afterChange(true);
   if(typeof setWireStyle==="function") setWireStyle(state.wireStyle,false);
   if(typeof renderPanel==="function") renderPanel();
@@ -12591,6 +12598,13 @@ function updatePinTip(){
 var wireGroupExpanded=false;
 function renderComponentList(){
   var host=document.getElementById("compl");
+  /* the collapsed header still says how much is on the board */
+  var count=document.getElementById("onboardCount");
+  if(count){
+    count.textContent=state.components.length;
+    count.setAttribute("aria-label",state.components.length+
+      (state.components.length===1?" part":" parts")+" on the board");
+  }
   host.innerHTML="";
   if(!state.components.length){
     host.innerHTML='<li style="color:var(--muted);font-weight:800;font-size:13px">Board is empty — pick a part from the palette.</li>';
@@ -13510,6 +13524,9 @@ document.getElementById("importFile").addEventListener("change",function(e){
 
 document.getElementById("boardSectionToggle").addEventListener("click",function(){
   togglePaletteSection("board");
+});
+document.getElementById("onboardSectionToggle").addEventListener("click",function(){
+  togglePaletteSection("onboard");
 });
 
 /* board size controls */
@@ -16241,6 +16258,7 @@ function finishBoot(){
   try{ renderChallenges(true); }catch(err){ console.error(err); }
   try{ refreshPalette();
     setPaletteSection("board",paletteSectionOpen("board"),false);
+    setPaletteSection("onboard",paletteSectionOpen("onboard"),false);
   }catch(err){ console.error(err); }
   try{ renderPanel(); }catch(err){ console.error(err); }
   buildSettings();
